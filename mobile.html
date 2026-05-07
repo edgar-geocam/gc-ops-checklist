@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#042F50">
+  <title>GeoCam Field Checklist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-navy: #042F50;
+      --color-blue: #4A90D9;
+      --color-blue-hover: #5BA3E8;
+      --color-white: #FFFFFF;
+      --color-gray-50: #F5F5F5;
+      --color-gray-100: #E5E5E5;
+      --color-gray-300: #C1C1C1;
+      --color-gray-500: #6B7280;
+      --color-gray-900: #1A1A1A;
+      --color-text-primary: var(--color-navy);
+      --color-text-secondary: var(--color-gray-500);
+      --color-border: var(--color-gray-100);
+      --color-error: #B91C1C;
+      --color-error-bg: #FEE2E2;
+      --color-success: #047857;
+      --color-success-bg: #D1FAE5;
+      --color-warn: #B45309;
+      --color-warn-bg: #FEF3C7;
+      --font-display: "Degular Display", "Inter", system-ui, sans-serif;
+      --font-body: "Degular Text", "Inter", system-ui, sans-serif;
+      --font-accent: "Roc Grotesk", "Inter", system-ui, sans-serif;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --tap: 44px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--color-text-primary);
+      background: var(--color-gray-50);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ---------- header ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 14px;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      background: var(--color-navy); color: var(--color-white);
+      box-shadow: var(--shadow);
+    }
+    .topbar .back {
+      width: var(--tap); height: var(--tap);
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.1); border: 0; color: var(--color-white);
+      border-radius: var(--radius); font-size: 22px; cursor: pointer;
+    }
+    .topbar .title {
+      flex: 1; min-width: 0;
+      font-family: var(--font-display); font-weight: 800; font-size: 17px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar .progress {
+      font-family: var(--font-accent); font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.15); padding: 6px 10px; border-radius: var(--radius);
+      letter-spacing: 0.04em;
+    }
+    .topbar .profile-pill, .topbar .filter-pill {
+      background: rgba(255,255,255,0.15); color: var(--color-white);
+      border: 0; border-radius: 999px; padding: 6px 10px;
+      font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; max-width: 160px;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar .profile-pill:hover, .topbar .filter-pill:hover { background: rgba(255,255,255,0.28); }
+    .topbar .filter-pill.active { background: var(--color-blue); }
+    .topbar .filter-pill { margin-left: auto; }
+    .topbar .profile-pill { margin-left: 8px; }
+    /* progress badge already had `margin-left: auto` implicitly by being last;
+       now both pills come before it so the layout stays compact */
+
+    /* profile modal — same skeleton as the picker, just different content */
+    #profile-modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(4,47,80,0.5);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 16px;
+    }
+    #profile-modal:not([hidden]) { display: flex; }
+    #profile-modal .panel {
+      background: var(--color-white); border-radius: 12px;
+      width: min(520px, 100%); max-height: 80vh; overflow: auto;
+      padding: 18px 18px 14px;
+    }
+    #profile-modal h2 {
+      margin: 0 0 6px; font-family: var(--font-display);
+      color: var(--color-navy); font-size: 18px;
+    }
+    #profile-modal .sub {
+      margin: 0 0 14px; color: var(--color-text-secondary); font-size: 13px;
+    }
+    #profile-list { display: flex; flex-direction: column; gap: 6px; }
+    #profile-list .row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--color-border);
+      border-radius: 8px; cursor: pointer;
+      background: var(--color-white);
+    }
+    #profile-list .row:hover { background: var(--color-gray-50); }
+    #profile-list .row.active { border-color: var(--color-blue); background: rgba(74,144,217,0.06); }
+    #profile-list .row .nm   { font-weight: 600; color: var(--color-navy); }
+    #profile-list .row .em   { font-size: 12px; color: var(--color-text-secondary); }
+    #profile-list .row .roles {
+      margin-left: auto; font-family: var(--font-accent); font-size: 11px;
+      color: var(--color-text-secondary);
+    }
+    #profile-modal .footer {
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;
+    }
+    #profile-modal button.ghost {
+      background: transparent; color: var(--color-text-secondary);
+      border: 1px solid var(--color-border); border-radius: 8px;
+      padding: 6px 12px; font: inherit; cursor: pointer;
+    }
+    #profile-modal button.ghost:hover { color: var(--color-navy); }
+
+    /* ---------- generic page wrapper ---------- */
+    .view { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .empty {
+      padding: 40px 20px; text-align: center; color: var(--color-text-secondary);
+      font-size: 14px;
+    }
+
+    /* ---------- project list cards ---------- */
+    .card {
+      display: block; background: var(--color-white);
+      border: 1px solid var(--color-border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 10px;
+      box-shadow: var(--shadow-sm); cursor: pointer;
+      min-height: var(--tap);
+    }
+    .card:active { background: #FAFAFA; }
+    .card .card-title {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 16px; color: var(--color-navy);
+      margin: 0 0 4px;
+    }
+    .card .card-meta {
+      font-size: 12px; color: var(--color-text-secondary);
+      font-family: var(--font-accent);
+    }
+    .card .card-progress {
+      margin-top: 10px; display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--color-text-secondary);
+    }
+    .progress-bar {
+      flex: 1; height: 6px; background: var(--color-gray-100);
+      border-radius: 3px; overflow: hidden;
+    }
+    .progress-bar > div { height: 100%; background: var(--color-blue); transition: width 0.2s; }
+    .progress-text { font-family: var(--font-accent); font-weight: 600; min-width: 32px; text-align: right; }
+
+    /* ---------- stage / HL / leaf list ---------- */
+    .stage {
+      background: var(--color-white); border-radius: var(--radius);
+      margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+    .stage-head {
+      padding: 14px 16px; cursor: pointer; min-height: var(--tap);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .stage-head .chevron {
+      color: var(--color-gray-300); font-size: 14px; transition: transform 0.15s;
+    }
+    .stage.open .stage-head .chevron { transform: rotate(90deg); }
+    .stage-head .stage-info { flex: 1; min-width: 0; }
+    .stage-head .stage-name {
+      font-family: var(--font-display); font-weight: 700; font-size: 16px;
+      color: var(--color-navy); margin: 0;
+    }
+    .stage-head .stage-meta {
+      font-size: 11px; color: var(--color-text-secondary);
+      font-family: var(--font-accent); text-transform: uppercase; letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    .stage-head .stage-progress {
+      font-family: var(--font-accent); font-weight: 700; font-size: 13px;
+      padding: 4px 9px; border-radius: var(--radius);
+      background: var(--color-gray-50); color: var(--color-navy);
+    }
+
+    .stage-body { display: none; padding: 0 16px 12px; }
+    .stage.open .stage-body { display: block; }
+
+    /* per-stage tints (match desktop modeler) */
+    .stage[data-stage-id="Stage_PrePlan"]      { border-color: #B45309; background: #FFFBEB; }
+    .stage[data-stage-id="Stage_Collect"]      { border-color: #047857; background: #F0FDF4; }
+    .stage[data-stage-id="Stage_Process"]      { border-color: #1E40AF; background: #EFF6FF; }
+    .stage[data-stage-id="Stage_CreateGISCAD"] { border-color: #6D28D9; background: #F5F3FF; }
+    .stage[data-stage-id="Stage_ViewsAPI"]     { border-color: #0F766E; background: #F0FDFA; }
+
+    /* deep-link focus: brief pulse so the user can see where they landed */
+    .focus-flash { animation: focus-flash 2.4s ease-out 1; }
+    @keyframes focus-flash {
+      0%, 18%   { box-shadow: 0 0 0 4px rgba(74,144,217,0.55); }
+      40%, 100% { box-shadow: 0 0 0 0 rgba(74,144,217,0); }
+    }
+
+    .hl {
+      background: var(--color-white); border: 1px solid var(--color-border);
+      border-radius: var(--radius); margin-top: 8px; overflow: hidden;
+    }
+    .hl-head {
+      padding: 12px 14px; min-height: var(--tap); cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hl-head .hl-info { flex: 1; min-width: 0; }
+    .hl-head .hl-name {
+      font-family: var(--font-display); font-weight: 600; font-size: 15px;
+      color: var(--color-navy); margin: 0;
+    }
+    .hl-head .hl-meta {
+      font-size: 11px; color: var(--color-text-secondary);
+      font-family: var(--font-accent); margin-top: 2px;
+    }
+    .hl-head .hl-progress {
+      font-family: var(--font-accent); font-weight: 600; font-size: 12px;
+      padding: 3px 8px; border-radius: 4px;
+      background: var(--color-gray-50); color: var(--color-navy);
+    }
+    .hl-body { display: none; border-top: 1px solid var(--color-border); }
+    .hl.open .hl-body { display: block; }
+
+    /* leaf rows */
+    .leaf {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; min-height: var(--tap);
+      border-bottom: 1px solid var(--color-border);
+      cursor: pointer; background: var(--color-white);
+    }
+    .leaf:last-child { border-bottom: 0; }
+    .leaf:active { background: var(--color-gray-50); }
+    .leaf .leaf-icon {
+      width: 28px; height: 28px; flex: 0 0 28px;
+      border: 2px solid var(--color-gray-300); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px;
+      color: var(--color-gray-300); background: var(--color-white);
+    }
+    .leaf.done .leaf-icon { border-color: var(--color-success); background: var(--color-success); color: white; }
+    .leaf.blocked .leaf-icon { border-color: var(--color-error); background: var(--color-error); color: white; }
+    .leaf .leaf-name {
+      flex: 1; min-width: 0;
+      font-size: 14px; font-weight: 500; color: var(--color-navy);
+    }
+    .leaf.done .leaf-name { color: var(--color-text-secondary); text-decoration: line-through; }
+    .leaf .leaf-chevron { color: var(--color-gray-300); font-size: 14px; }
+    .leaf .leaf-form-badge {
+      font-size: 9px; font-family: var(--font-accent); font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 3px;
+      background: var(--color-blue); color: var(--color-white);
+    }
+    .leaf .leaf-no-form {
+      font-size: 9px; font-family: var(--font-accent);
+      color: var(--color-text-secondary);
+    }
+
+    /* edit mode (per HL) */
+    .hl-head .hl-edit {
+      flex: 0 0 auto;
+      background: rgba(74,144,217,0.18); color: var(--color-blue);
+      border: 0; border-radius: 6px; padding: 5px 9px;
+      font: inherit; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .hl-head .hl-edit:hover { background: rgba(74,144,217,0.30); }
+    .hl.editing .hl-edit { background: var(--color-blue); color: var(--color-white); }
+    .hl.editing .leaf { cursor: default; padding-right: 8px; }
+    .hl.editing .leaf .leaf-chevron,
+    .hl.editing .leaf .leaf-form-badge,
+    .hl.editing .leaf .leaf-no-form { display: none; }
+    .leaf-edit-actions {
+      display: flex; gap: 4px;
+    }
+    .hl:not(.editing) .leaf-edit-actions { display: none; }
+    .leaf-edit-actions button {
+      width: 30px; height: 30px;
+      background: var(--color-gray-50); border: 1px solid var(--color-border);
+      border-radius: 6px; cursor: pointer;
+      font-family: var(--font-accent); font-weight: 700; font-size: 14px;
+      color: var(--color-navy); padding: 0; line-height: 1;
+    }
+    .leaf-edit-actions button:hover { background: var(--color-gray-100); }
+    .leaf-edit-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .leaf-edit-actions .btn-remove { color: var(--color-error); }
+    .leaf-edit-actions .btn-remove:hover { background: var(--color-error-bg); }
+    .add-leaf-row {
+      display: none; padding: 10px 14px; gap: 8px;
+      border-top: 1px dashed var(--color-border);
+      background: var(--color-gray-50);
+    }
+    .hl.editing .add-leaf-row { display: flex; align-items: center; }
+    .add-leaf-row input {
+      flex: 1; min-width: 0; padding: 8px 10px;
+      border: 1px solid var(--color-border); border-radius: 6px;
+      font: inherit; font-size: 14px;
+    }
+    .add-leaf-row button {
+      background: var(--color-blue); color: var(--color-white);
+      border: 0; border-radius: 6px; padding: 8px 14px;
+      font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .add-leaf-row button:hover { background: var(--color-blue-hover); }
+    .add-leaf-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* inline rename — editable leaf name in edit mode */
+    .hl.editing .leaf .leaf-name {
+      cursor: text;
+      border: 1px dashed transparent;
+      border-radius: 4px; padding: 2px 4px; margin-left: -4px;
+    }
+    .hl.editing .leaf .leaf-name:hover { border-color: var(--color-blue); background: rgba(74,144,217,0.06); }
+    .leaf-name input.leaf-name-edit {
+      width: 100%; padding: 4px 6px; margin-left: -6px;
+      border: 1px solid var(--color-blue); border-radius: 4px;
+      font: inherit; color: var(--color-navy); background: var(--color-white);
+    }
+
+    /* mini badges (notes / app link indicators on leaf rows) */
+    .leaf-extra-badges {
+      display: inline-flex; gap: 3px;
+    }
+    .leaf-mini-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 4px; font-size: 12px;
+      background: var(--color-gray-50);
+      border: 1px solid var(--color-border);
+      cursor: help;
+    }
+
+    /* app link button + notes textarea on form sheet */
+    .form-app-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px; margin-bottom: 14px;
+      background: rgba(74,144,217,0.10);
+      border: 1px solid rgba(74,144,217,0.25);
+      border-radius: var(--radius);
+    }
+    .form-app-link .label {
+      font-family: var(--font-accent); font-size: 11px; font-weight: 700;
+      color: var(--color-blue); letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .form-app-link .url {
+      flex: 1; min-width: 0;
+      font-size: 12px; color: var(--color-navy);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .form-app-link a {
+      padding: 6px 12px; background: var(--color-blue); color: var(--color-white);
+      border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none;
+    }
+    .form-app-link a:hover { background: var(--color-blue-hover); }
+    .form-app-link .edit-link-btn {
+      background: transparent; border: 0; color: var(--color-blue);
+      cursor: pointer; font: inherit; font-size: 18px; padding: 4px;
+    }
+    .form-app-link .edit-link-btn:hover { color: var(--color-navy); }
+    .form-notes {
+      margin-bottom: 16px;
+    }
+    .form-notes-label {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-accent); font-size: 11px; font-weight: 700;
+      color: var(--color-text-secondary); letter-spacing: 0.05em; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .form-notes textarea {
+      width: 100%; min-height: 64px; padding: 10px 12px;
+      border: 1px solid var(--color-border); border-radius: var(--radius);
+      font: inherit; font-size: 14px; color: var(--color-navy);
+      resize: vertical; box-sizing: border-box;
+    }
+    .form-notes textarea:focus { outline: 2px solid var(--color-blue); border-color: var(--color-blue); }
+
+    /* ---------- task form sheet ---------- */
+    #form-sheet {
+      position: fixed; inset: 0; z-index: 10;
+      background: var(--color-white);
+      display: none; flex-direction: column;
+      animation: slideUp 0.2s ease-out;
+    }
+    #form-sheet.open { display: flex; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    #form-content { flex: 1; overflow-y: auto; padding: 14px 16px 100px; max-width: 600px; margin: 0 auto; width: 100%; }
+    #form-content h2 {
+      font-family: var(--font-display); font-weight: 700; font-size: 20px;
+      color: var(--color-navy); margin: 4px 0 4px;
+    }
+    #form-content .form-meta {
+      font-family: var(--font-accent); font-size: 12px; color: var(--color-text-secondary);
+      margin-bottom: 18px;
+    }
+    #form-content .form-description {
+      background: var(--color-gray-50); border-left: 3px solid var(--color-blue);
+      padding: 10px 12px; border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 14px; margin-bottom: 16px;
+    }
+
+    #form-content .field { margin-bottom: 16px; }
+    #form-content .field label.text {
+      display: block; font-size: 13px; font-weight: 500;
+      color: var(--color-navy); margin-bottom: 6px;
+    }
+    #form-content .field label.required::after {
+      content: " *"; color: var(--color-error);
+    }
+    #form-content .field input[type="text"],
+    #form-content .field input[type="number"],
+    #form-content .field textarea {
+      width: 100%; padding: 12px 14px; min-height: var(--tap);
+      border: 1px solid var(--color-border); border-radius: var(--radius);
+      font: inherit; font-family: var(--font-body); color: var(--color-text-primary);
+      background: var(--color-white);
+    }
+    #form-content .field textarea { min-height: 88px; resize: vertical; }
+    #form-content .field input:focus, #form-content .field textarea:focus {
+      outline: 2px solid var(--color-blue); outline-offset: -1px; border-color: transparent;
+    }
+
+    /* checkbox row */
+    #form-content .field.bool {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px; min-height: var(--tap);
+      background: var(--color-white); border: 1px solid var(--color-border);
+      border-radius: var(--radius); cursor: pointer;
+    }
+    #form-content .field.bool.checked { background: rgba(74,144,217,0.06); border-color: var(--color-blue); }
+    #form-content .field.bool input { display: none; }
+    #form-content .field.bool .checkbox {
+      width: 24px; height: 24px; flex: 0 0 24px;
+      border: 2px solid var(--color-gray-300); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: white; background: white;
+    }
+    #form-content .field.bool.checked .checkbox {
+      background: var(--color-blue); border-color: var(--color-blue);
+    }
+    #form-content .field.bool.checked .checkbox::after { content: "✓"; }
+    #form-content .field.bool .label-text {
+      flex: 1; font-size: 14px; color: var(--color-navy); line-height: 1.4;
+    }
+
+    .form-status { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 14px; font-size: 13px; display: none; }
+    .form-status.success { background: var(--color-success-bg); color: var(--color-success); display: block; }
+    .form-status.error { background: var(--color-error-bg); color: var(--color-error); display: block; }
+    .form-status.info { background: var(--color-warn-bg); color: var(--color-warn); display: block; }
+
+    #form-actions {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      background: var(--color-white); border-top: 1px solid var(--color-border);
+      display: flex; gap: 8px; max-width: 600px; margin: 0 auto;
+    }
+    #form-submit, #form-cancel {
+      flex: 1; min-height: var(--tap);
+      border: 0; border-radius: var(--radius); cursor: pointer;
+      font-weight: 600; font-size: 15px;
+    }
+    #form-submit { background: var(--color-blue); color: var(--color-white); }
+    #form-submit:disabled { background: var(--color-gray-300); cursor: not-allowed; }
+    #form-cancel { background: var(--color-gray-100); color: var(--color-navy); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="back" id="back-btn" style="display:none;" aria-label="Back">‹</button>
+    <div class="title" id="title">GeoCam Field Checklist</div>
+    <button id="filter-toggle" class="filter-pill" type="button" style="display:none;" title="Show only tasks assigned to me">My tasks</button>
+    <button id="profile-btn" class="profile-pill" type="button" title="Switch user"><span class="who">Users</span></button>
+    <div class="progress" id="progress" style="display:none;"></div>
+  </div>
+
+  <div class="view" id="view"></div>
+
+  <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+    <div class="panel">
+      <h2 id="profile-modal-title">Who are you?</h2>
+      <p class="sub">Pick yourself so the checklist can show your tasks and prefill the "Submitted by" field. Add yourself in the modeler's <strong>Users</strong> tab if you're not listed.</p>
+      <div id="profile-list"></div>
+      <div class="footer">
+        <button id="profile-clear" class="ghost" type="button">Sign out</button>
+        <button id="profile-close" class="ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-sheet">
+    <div class="topbar">
+      <button class="back" id="form-back" aria-label="Close">‹</button>
+      <div class="title" id="form-title"></div>
+    </div>
+    <div id="form-content"></div>
+    <div id="form-actions">
+      <button id="form-cancel">Cancel</button>
+      <button id="form-submit">Submit</button>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const view = $('view');
+const titleEl = $('title');
+const progressEl = $('progress');
+const backBtn = $('back-btn');
+const formSheet = $('form-sheet');
+const formContent = $('form-content');
+const formTitle = $('form-title');
+const formSubmit = $('form-submit');
+const formCancel = $('form-cancel');
+const formBack = $('form-back');
+
+const state = {
+  route: { view: 'home' },     // 'home' | 'project'
+  projects: [],                // list of lineages
+  tree: null,                  // current project tree
+  currentTaskId: null,         // when form sheet is open
+  editingHlId: null,           // when an HL is in edit mode
+  users: [],                   // cached users list for role resolution
+  currentUser: null,           // identity for "My tasks" filter; persists in localStorage
+  myTasksOnly: false,          // filter toggle
+};
+
+function _loadCurrentUser() {
+  try {
+    const raw = localStorage.getItem('geocam.currentUser');
+    if (raw) state.currentUser = JSON.parse(raw);
+  } catch (_) {}
+  try {
+    state.myTasksOnly = localStorage.getItem('geocam.myTasksOnly') === '1';
+  } catch (_) {}
+}
+_loadCurrentUser();
+
+function _saveCurrentUser() {
+  try {
+    if (state.currentUser) localStorage.setItem('geocam.currentUser', JSON.stringify(state.currentUser));
+    else localStorage.removeItem('geocam.currentUser');
+  } catch (_) {}
+}
+
+function userMatchesRole(user, role) {
+  if (!user || !role) return false;
+  const r = role.trim().toLowerCase();
+  return (user.roles || '').split(',').map(s => s.trim().toLowerCase()).includes(r);
+}
+
+function leafBelongsToCurrentUser(leaf) {
+  const u = state.currentUser;
+  if (!u) return true;
+  return userMatchesRole(u, leaf.owner_primary) || userMatchesRole(u, leaf.owner_secondary);
+}
+
+// Strip stages/HLs/leaves that don't match the current user. An HL is kept if
+// any of its leaves match (or the HL itself is owned by the user). A stage is
+// kept if any of its HLs survive.
+function filterTreeForCurrentUser(tree) {
+  const u = state.currentUser;
+  if (!u || !state.myTasksOnly) return tree;
+  const filteredStages = [];
+  for (const s of tree.stages) {
+    const filteredHls = [];
+    for (const hl of s.children) {
+      const hlOwn = userMatchesRole(u, hl.owner_primary) || userMatchesRole(u, hl.owner_secondary);
+      const leaves = hl.children.filter(leafBelongsToCurrentUser);
+      if (hlOwn || leaves.length) {
+        filteredHls.push({ ...hl, children: leaves });
+      }
+    }
+    const stageOwn = userMatchesRole(u, s.owner_primary) || userMatchesRole(u, s.owner_secondary);
+    if (stageOwn || filteredHls.length) {
+      filteredStages.push({ ...s, children: filteredHls });
+    }
+  }
+  return { ...tree, stages: filteredStages };
+}
+
+async function fetchUsersOnce() {
+  if (state.users.length) return state.users;
+  try {
+    const res = await fetch('/api/users');
+    if (res.ok) state.users = await res.json();
+  } catch (_) {}
+  return state.users;
+}
+
+// "PM" → "PM · Edgar (edgar@geocam.xyz)" if a single user has the role,
+// "PM · Edgar, Linus" if multiple, falls back to just the role string.
+function formatOwnerWithUsers(role) {
+  if (!role) return '';
+  const r = role.trim().toLowerCase();
+  const matched = (state.users || []).filter(u => {
+    const roles = (u.roles || '').split(',').map(s => s.trim().toLowerCase());
+    return roles.includes(r);
+  });
+  if (!matched.length) return role;
+  if (matched.length === 1) {
+    const u = matched[0];
+    return `${role} · ${u.name || u.email}${u.email ? ` (${u.email})` : ''}`;
+  }
+  const names = matched.slice(0, 3).map(u => u.name || u.email);
+  const more = matched.length - 3;
+  return `${role} · ${names.join(', ')}${more > 0 ? ` +${more}` : ''}`;
+}
+
+// ----------------------- routing ---------------------
+function parseHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  const params = Object.fromEntries(new URLSearchParams(h));
+  if (params.p) {
+    return {
+      view: 'project',
+      lineageId: params.p,
+      taskId: params.t || null,
+      focus: params.f || null,
+    };
+  }
+  return { view: 'home' };
+}
+function goto(route) {
+  let hash = '';
+  if (route.view === 'project') {
+    const parts = [`p=${encodeURIComponent(route.lineageId)}`];
+    if (route.taskId) parts.push(`t=${encodeURIComponent(route.taskId)}`);
+    if (route.focus)  parts.push(`f=${encodeURIComponent(route.focus)}`);
+    hash = '#' + parts.join('&');
+  }
+  if (location.hash !== hash) location.hash = hash;
+  else render();
+}
+window.addEventListener('hashchange', () => { state.route = parseHash(); render(); });
+
+// ----------------------- API -------------------------
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    const t = await r.text().catch(() => '');
+    throw new Error(`HTTP ${r.status}: ${t.slice(0,200)}`);
+  }
+  return r.json();
+}
+
+// ----------------------- views -----------------------
+async function renderHome() {
+  titleEl.textContent = 'GeoCam Field Checklist';
+  progressEl.style.display = 'none';
+  backBtn.style.display = 'none';
+  refreshTopbar(/*onProject=*/false);
+  view.innerHTML = '<div class="empty">Loading projects…</div>';
+  try {
+    // When a user is "signed in", scope the project list to ones they're a
+    // member of. Without identity, show every project (shared/admin device).
+    const url = state.currentUser
+      ? `/api/lineages?user_id=${encodeURIComponent(state.currentUser.id)}`
+      : '/api/lineages';
+    const lineages = await api(url);
+    state.projects = lineages;
+    if (!lineages.length) {
+      const msg = state.currentUser
+        ? `No projects assigned to ${state.currentUser.name || state.currentUser.email}. Ask an admin to add you to a project's Members in the modeler.`
+        : 'No projects yet. Create one in the desktop modeler first.';
+      view.innerHTML = `<div class="empty">${msg}</div>`;
+      return;
+    }
+    view.innerHTML = '';
+    for (const p of lineages) {
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = `#p=${encodeURIComponent(p.lineage_id)}`;
+      const cleanName = (p.latest_name || '').replace(/^[\dT:Z\-]+ - /, '');
+      card.innerHTML = `
+        <div class="card-title"></div>
+        <div class="card-meta"></div>
+      `;
+      card.querySelector('.card-title').textContent = cleanName || p.lineage_id.slice(0, 8);
+      card.querySelector('.card-meta').textContent = `${p.version_count} version${p.version_count === 1 ? '' : 's'} · ${(p.created_at || '').slice(0, 10)}`;
+      view.appendChild(card);
+    }
+  } catch (err) {
+    view.innerHTML = `<div class="empty">Couldn't load projects:<br><strong>${err.message}</strong></div>`;
+  }
+}
+
+async function renderProject(lineageId) {
+  backBtn.style.display = '';
+  view.innerHTML = '<div class="empty">Loading project…</div>';
+  // Lazily fetch users in the background — owner names will fill in as soon
+  // as the form sheet opens, and refreshes on each subsequent project render.
+  fetchUsersOnce();
+  try {
+    const fullTree = await api(`/api/project/${encodeURIComponent(lineageId)}/tree`);
+    state.tree = fullTree;
+    titleEl.textContent = fullTree.project_name || lineageId.slice(0, 8);
+    const tree = filterTreeForCurrentUser(fullTree);
+    const totalDone = tree.stages.reduce((a, s) => a + s.completed_live, 0);
+    const totalAll  = tree.stages.reduce((a, s) => a + s.total_live, 0);
+    progressEl.style.display = '';
+    progressEl.textContent = `${totalDone}/${totalAll} done`;
+    refreshTopbar(/*onProject=*/true);
+    view.innerHTML = '';
+    if (state.myTasksOnly && state.currentUser && !tree.stages.length) {
+      view.innerHTML = `<div class="empty">No tasks assigned to ${state.currentUser.name || state.currentUser.email}.<br><small>Tap "My tasks" again to see all.</small></div>`;
+      return;
+    }
+    for (const stage of tree.stages) {
+      const stageEl = document.createElement('div');
+      stageEl.className = 'stage open';
+      stageEl.dataset.stageId = stage.id;
+      stageEl.innerHTML = `
+        <div class="stage-head">
+          <span class="chevron">›</span>
+          <div class="stage-info">
+            <div class="stage-name"></div>
+            <div class="stage-meta"></div>
+          </div>
+          <span class="stage-progress"></span>
+        </div>
+        <div class="stage-body"></div>
+      `;
+      stageEl.querySelector('.stage-name').textContent = stage.name;
+      stageEl.querySelector('.stage-meta').textContent = `${stage.children.length} phase${stage.children.length === 1 ? '' : 's'} · ${stage.owner_primary || 'unassigned'}`;
+      stageEl.querySelector('.stage-progress').textContent = `${stage.completed_live}/${stage.total_live}`;
+      stageEl.querySelector('.stage-head').addEventListener('click', () => stageEl.classList.toggle('open'));
+      const body = stageEl.querySelector('.stage-body');
+      for (const hl of stage.children) {
+        const hlEl = document.createElement('div');
+        hlEl.className = 'hl';
+        hlEl.dataset.hlId = hl.id;
+        if (state.editingHlId === hl.id) hlEl.classList.add('editing');
+        const allDone = hl.completed_live === hl.total_live && hl.total_live > 0;
+        hlEl.innerHTML = `
+          <div class="hl-head">
+            <span class="chevron">›</span>
+            <div class="hl-info">
+              <div class="hl-name"></div>
+              <div class="hl-meta"></div>
+            </div>
+            <button class="hl-edit" type="button">Edit</button>
+            <span class="hl-progress"></span>
+          </div>
+          <div class="hl-body"></div>
+          <div class="add-leaf-row">
+            <input type="text" placeholder="New step name…" maxlength="120">
+            <button type="button">+ Add</button>
+          </div>
+        `;
+        hlEl.querySelector('.hl-name').textContent = hl.name;
+        hlEl.querySelector('.hl-meta').textContent = `${hl.children.length} step${hl.children.length === 1 ? '' : 's'} · ${hl.owner_primary || 'unassigned'}`;
+        hlEl.querySelector('.hl-progress').textContent = `${hl.completed_live}/${hl.total_live}`;
+        const editBtn = hlEl.querySelector('.hl-edit');
+        editBtn.textContent = state.editingHlId === hl.id ? 'Done' : 'Edit';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.editingHlId = state.editingHlId === hl.id ? null : hl.id;
+          // ensure the HL is open while editing
+          renderProject(lineageId).then(() => {
+            const hlNow = view.querySelector(`[data-hl-id="${CSS.escape(hl.id)}"]`);
+            if (hlNow) hlNow.classList.add('open');
+          });
+        });
+        hlEl.querySelector('.hl-head').addEventListener('click', () => hlEl.classList.toggle('open'));
+        if (!allDone || state.editingHlId === hl.id) hlEl.classList.add('open');
+        const hlBody = hlEl.querySelector('.hl-body');
+        for (let i = 0; i < hl.children.length; i++) {
+          const leaf = hl.children[i];
+          const leafEl = document.createElement('div');
+          leafEl.className = 'leaf' + (leaf.live_status === 'done' ? ' done' : leaf.live_status === 'blocked' ? ' blocked' : '');
+          leafEl.dataset.leafId = leaf.id;
+          const icon = leaf.live_status === 'done' ? '✓' : leaf.live_status === 'blocked' ? '✗' : '○';
+          leafEl.innerHTML = `
+            <div class="leaf-icon">${icon}</div>
+            <div class="leaf-name"></div>
+            <span class="leaf-extra-badges"></span>
+            <span class="leaf-form-badge"></span>
+            <span class="leaf-chevron">›</span>
+            <div class="leaf-edit-actions">
+              <button class="btn-up" type="button" title="Move up" ${i === 0 ? 'disabled' : ''}>⤴</button>
+              <button class="btn-down" type="button" title="Move down" ${i === hl.children.length - 1 ? 'disabled' : ''}>⤵</button>
+              <button class="btn-remove" type="button" title="Remove">×</button>
+            </div>
+          `;
+          leafEl.querySelector('.leaf-name').textContent = leaf.name;
+          const badge = leafEl.querySelector('.leaf-form-badge');
+          if (leaf.form) badge.textContent = 'FORM'; else { badge.className = 'leaf-no-form'; badge.textContent = 'no form'; }
+          const extraBadges = leafEl.querySelector('.leaf-extra-badges');
+          if (leaf.app_link) {
+            const b = document.createElement('span');
+            b.className = 'leaf-mini-badge link';
+            b.textContent = '🔗';
+            b.title = `Linked: ${leaf.app_link}`;
+            extraBadges.appendChild(b);
+          }
+          if (leaf.notes) {
+            const b = document.createElement('span');
+            b.className = 'leaf-mini-badge note';
+            b.textContent = '📝';
+            b.title = leaf.notes.slice(0, 200);
+            extraBadges.appendChild(b);
+          }
+          // In edit mode, clicking the name swaps to a rename input.
+          // Outside edit mode, clicking anywhere on the row opens the form.
+          const leafNameEl = leafEl.querySelector('.leaf-name');
+          leafNameEl.addEventListener('click', (e) => {
+            if (state.editingHlId !== hl.id) return;
+            e.stopPropagation();
+            startInlineRename(leafNameEl, leaf.id, leaf.name, lineageId);
+          });
+          leafEl.addEventListener('click', (e) => {
+            if (state.editingHlId === hl.id) return;
+            goto({ view: 'project', lineageId, taskId: leaf.id });
+          });
+          // Edit actions
+          leafEl.querySelector('.btn-up').addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleMove(lineageId, leaf.id, 'up');
+          });
+          leafEl.querySelector('.btn-down').addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleMove(lineageId, leaf.id, 'down');
+          });
+          leafEl.querySelector('.btn-remove').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (confirm(`Remove step "${leaf.name}"?`)) handleRemove(lineageId, leaf.id);
+          });
+          hlBody.appendChild(leafEl);
+        }
+        // wire the add-leaf row
+        const addRow = hlEl.querySelector('.add-leaf-row');
+        const addInput = addRow.querySelector('input');
+        const addBtn = addRow.querySelector('button');
+        const submitAdd = () => {
+          const name = (addInput.value || '').trim();
+          if (!name) return;
+          handleAdd(lineageId, hl.id, name);
+        };
+        addBtn.addEventListener('click', (e) => { e.stopPropagation(); submitAdd(); });
+        addInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitAdd(); });
+        addInput.addEventListener('click', (e) => e.stopPropagation());
+        body.appendChild(hlEl);
+      }
+      view.appendChild(stageEl);
+    }
+    applyFocus();
+  } catch (err) {
+    view.innerHTML = `<div class="empty">Couldn't load project:<br><strong>${err.message}</strong></div>`;
+  }
+}
+
+// ----------------------- edit-mode mutations -------
+async function handleAdd(lineageId, hlId, name) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/hl/${encodeURIComponent(hlId)}/leaves`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    state.editingHlId = hlId;
+    await renderProject(lineageId);
+    // re-open the HL we just edited so the user can see the new step
+    const hlNow = view.querySelector(`[data-hl-id="${CSS.escape(hlId)}"]`);
+    if (hlNow) hlNow.classList.add('open');
+  } catch (err) {
+    alert('Could not add step: ' + err.message);
+  }
+}
+
+async function handleRemove(lineageId, leafId) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/leaf/${encodeURIComponent(leafId)}/remove`, {
+      method: 'POST',
+    });
+    await renderProject(lineageId);
+  } catch (err) {
+    alert('Could not remove step: ' + err.message);
+  }
+}
+
+async function handleSetAppLink(lineageId, leafId, url) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/leaf/${encodeURIComponent(leafId)}/app-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url || '' }),
+    });
+  } catch (err) {
+    alert('Could not save app link: ' + err.message);
+    throw err;
+  }
+}
+
+async function handleSetNotes(lineageId, leafId, notes) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/leaf/${encodeURIComponent(leafId)}/notes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notes: notes || '' }),
+    });
+  } catch (err) {
+    alert('Could not save notes: ' + err.message);
+    throw err;
+  }
+}
+
+function renderAppLinkSection(data, lineageId) {
+  const wrap = document.createElement('div');
+  wrap.className = 'form-app-link';
+  let currentUrl = data.app_link || '';
+
+  function repaint() {
+    wrap.innerHTML = '';
+    if (currentUrl) {
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = 'App';
+      const url = document.createElement('span');
+      url.className = 'url';
+      url.textContent = currentUrl;
+      url.title = currentUrl;
+      const open = document.createElement('a');
+      open.href = currentUrl;
+      open.target = '_blank';
+      open.rel = 'noopener';
+      open.textContent = 'Open ↗';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'edit-link-btn';
+      edit.title = 'Edit / clear';
+      edit.textContent = '✎';
+      edit.addEventListener('click', () => promptForUrl());
+      wrap.appendChild(label);
+      wrap.appendChild(url);
+      wrap.appendChild(open);
+      wrap.appendChild(edit);
+    } else {
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = 'App link';
+      const ph = document.createElement('span');
+      ph.className = 'url';
+      ph.textContent = 'No external link set';
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'edit-link-btn';
+      add.title = 'Add an app link';
+      add.textContent = '+';
+      add.addEventListener('click', () => promptForUrl());
+      wrap.appendChild(label);
+      wrap.appendChild(ph);
+      wrap.appendChild(add);
+    }
+  }
+
+  async function promptForUrl() {
+    const next = prompt('App link URL (leave blank to remove):', currentUrl || '');
+    if (next === null) return;  // cancelled
+    const trimmed = (next || '').trim();
+    try {
+      await handleSetAppLink(lineageId, data.task_id, trimmed);
+      currentUrl = trimmed;
+      repaint();
+    } catch (_) { /* alert already shown */ }
+  }
+
+  repaint();
+  return wrap;
+}
+
+function renderNotesSection(data, lineageId) {
+  const wrap = document.createElement('div');
+  wrap.className = 'form-notes';
+  wrap.innerHTML = `
+    <div class="form-notes-label">📝 Notes</div>
+    <textarea placeholder="Notes about this task — visible to anyone working it (saves on blur)"></textarea>
+  `;
+  const textarea = wrap.querySelector('textarea');
+  textarea.value = data.notes || '';
+  let lastSaved = textarea.value;
+  textarea.addEventListener('blur', async () => {
+    if (textarea.value === lastSaved) return;
+    try {
+      await handleSetNotes(lineageId, data.task_id, textarea.value);
+      lastSaved = textarea.value;
+    } catch (_) { /* alert already shown */ }
+  });
+  return wrap;
+}
+
+async function handleRename(lineageId, leafId, newName) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/leaf/${encodeURIComponent(leafId)}/rename`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: newName }),
+    });
+    await renderProject(lineageId);
+  } catch (err) {
+    alert('Could not rename: ' + err.message);
+  }
+}
+
+function startInlineRename(nameEl, leafId, currentName, lineageId) {
+  if (nameEl.querySelector('input.leaf-name-edit')) return;  // already editing
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 200;
+  input.className = 'leaf-name-edit';
+  input.value = currentName || '';
+  nameEl.textContent = '';
+  nameEl.appendChild(input);
+  input.focus();
+  input.select();
+
+  let committed = false;
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+    const next = input.value.trim();
+    if (!next || next === (currentName || '')) {
+      nameEl.textContent = currentName || '';
+      return;
+    }
+    handleRename(lineageId, leafId, next);
+  };
+  const cancel = () => {
+    if (committed) return;
+    committed = true;
+    nameEl.textContent = currentName || '';
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    else if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+  });
+  input.addEventListener('blur', commit);
+}
+
+async function handleMove(lineageId, leafId, direction) {
+  try {
+    await api(`/api/project/${encodeURIComponent(lineageId)}/leaf/${encodeURIComponent(leafId)}/move`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ direction }),
+    });
+    await renderProject(lineageId);
+  } catch (err) {
+    alert('Could not move step: ' + err.message);
+  }
+}
+
+// If the route has a focus id (?f=<id>), expand its parents, scroll into view,
+// and pulse-highlight it. If the focus id is a leaf, open its task form.
+function applyFocus() {
+  const focusId = state.route.focus;
+  if (!focusId) return;
+  const target = view.querySelector(
+    `[data-leaf-id="${CSS.escape(focusId)}"], [data-hl-id="${CSS.escape(focusId)}"], [data-stage-id="${CSS.escape(focusId)}"]`
+  );
+  if (!target) return;
+  // Open every ancestor stage / hl so the target is actually visible
+  for (let n = target.parentElement; n; n = n.parentElement) {
+    if (n.classList && (n.classList.contains('stage') || n.classList.contains('hl'))) {
+      n.classList.add('open');
+    }
+  }
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.add('focus-flash');
+    setTimeout(() => target.classList.remove('focus-flash'), 2400);
+  });
+  // If the focused element is a leaf, also open its form.
+  if (target.dataset.leafId && !state.route.taskId) {
+    openTaskForm(state.route.lineageId, target.dataset.leafId);
+  }
+}
+
+// ----------------------- task form sheet -----------
+async function openTaskForm(lineageId, taskId) {
+  formSheet.classList.add('open');
+  formContent.innerHTML = '<div class="empty">Loading task…</div>';
+  formTitle.textContent = '';
+  state.currentTaskId = taskId;
+  try {
+    const data = await api(`/api/project/${encodeURIComponent(lineageId)}/task/${encodeURIComponent(taskId)}/form`);
+    formTitle.textContent = data.task_name;
+    renderTaskForm(data, lineageId);
+  } catch (err) {
+    formContent.innerHTML = `<div class="empty">${err.message}</div>`;
+  }
+}
+
+function closeTaskForm() {
+  formSheet.classList.remove('open');
+  state.currentTaskId = null;
+  // remove the t= param from hash but keep the project
+  if (state.route.view === 'project') goto({ view: 'project', lineageId: state.route.lineageId });
+  // refresh current view to reflect submission
+  if (state.route.view === 'project') renderProject(state.route.lineageId);
+}
+
+function renderTaskForm(data, lineageId) {
+  formContent.innerHTML = '';
+  const meta = document.createElement('div');
+  meta.className = 'form-meta';
+  // Resolve roles → people via the cached users list (populated lazily).
+  const ownerPrimary = formatOwnerWithUsers(data.owner_primary);
+  const pocResolved = formatOwnerWithUsers(data.poc);
+  meta.textContent = `Owner: ${ownerPrimary || 'unassigned'} · POC: ${pocResolved || '—'} · Type: ${data.task_type}`;
+  const h2 = document.createElement('h2');
+  h2.textContent = data.task_name;
+  formContent.appendChild(h2);
+  formContent.appendChild(meta);
+
+  const status = document.createElement('div');
+  status.className = 'form-status';
+  status.id = 'form-status';
+  formContent.appendChild(status);
+
+  if (data.last_submission) {
+    status.classList.add('info');
+    status.textContent = `Last submitted by ${data.last_submission.submitted_by || 'someone'} at ${data.last_submission.submitted_at}. Re-submitting will append a new entry.`;
+  }
+
+  // App link section — always shown, with [Open] when set and [✎] to edit/clear
+  formContent.appendChild(renderAppLinkSection(data, lineageId));
+
+  // Notes section — always shown, auto-saves on blur
+  formContent.appendChild(renderNotesSection(data, lineageId));
+
+  formSubmit.disabled = false;
+
+  if (!data.schema) {
+    const note = document.createElement('div');
+    note.className = 'form-description';
+    note.innerHTML = `<strong>${data.task_type}</strong> — no form attached.<br>Tap <em>Mark complete</em> to record a submission with no form fields.`;
+    formContent.appendChild(note);
+    formSubmit.textContent = 'Mark complete';
+    formSubmit.dataset.empty = '1';
+  } else {
+    if (data.schema.description) {
+      const desc = document.createElement('div');
+      desc.className = 'form-description';
+      desc.textContent = data.schema.description;
+      formContent.appendChild(desc);
+    }
+    formSubmit.textContent = 'Submit';
+    delete formSubmit.dataset.empty;
+    renderSchemaFields(data.schema, data.last_submission ? JSON.parse(data.last_submission.form_data || '{}') : (data.last_submission && data.last_submission.form_data) || {}, formContent);
+  }
+
+  // submitter field
+  const submitter = document.createElement('div');
+  submitter.className = 'field';
+  submitter.innerHTML = `
+    <label class="text required" for="submitted-by">Submitted by</label>
+    <input id="submitted-by" type="text" autocomplete="name" placeholder="Initials or name">
+  `;
+  formContent.appendChild(submitter);
+  const lastBy = (data.last_submission && data.last_submission.submitted_by) || localStorage.getItem('geocam.submittedBy') || '';
+  submitter.querySelector('input').value = lastBy;
+
+  formSubmit.onclick = async () => {
+    const submittedBy = ($('submitted-by').value || '').trim();
+    if (!submittedBy) {
+      status.className = 'form-status error';
+      status.textContent = 'Please enter your initials or name before submitting.';
+      $('submitted-by').focus();
+      return;
+    }
+    localStorage.setItem('geocam.submittedBy', submittedBy);
+    let formData = {};
+    if (!formSubmit.dataset.empty) formData = collectFormValues();
+    formSubmit.disabled = true;
+    formSubmit.textContent = 'Saving…';
+    try {
+      const resp = await api(`/api/project/${encodeURIComponent(lineageId)}/task/${encodeURIComponent(data.task_id)}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form_data: formData, submitted_by: submittedBy }),
+      });
+      status.className = 'form-status success';
+      status.textContent = `Submitted at ${resp.submitted_at}. Closing…`;
+      setTimeout(closeTaskForm, 600);
+    } catch (err) {
+      status.className = 'form-status error';
+      status.textContent = err.message;
+      formSubmit.disabled = false;
+      formSubmit.textContent = formSubmit.dataset.empty ? 'Mark complete' : 'Submit';
+    }
+  };
+  formCancel.onclick = closeTaskForm;
+  formBack.onclick = closeTaskForm;
+}
+
+// ----------------------- schema -> fields ----------
+function renderSchemaFields(schema, prefill, container) {
+  if (!schema || schema.type !== 'object' || !schema.properties) return;
+  const props = schema.properties;
+  const required = new Set(schema.required || []);
+  // preserve declared order if available
+  const order = Array.isArray(schema['ui:order']) ? schema['ui:order'] : Object.keys(props);
+  for (const key of order) {
+    if (!props[key]) continue;
+    const def = props[key];
+    const field = renderField(key, def, required.has(key), prefill[key]);
+    if (field) container.appendChild(field);
+  }
+}
+
+function renderField(key, def, isRequired, value) {
+  const wrap = document.createElement('div');
+  wrap.dataset.key = key;
+  const titleText = def.title || key;
+  if (def.type === 'boolean') {
+    wrap.className = 'field bool' + (value ? ' checked' : '');
+    wrap.innerHTML = `
+      <input type="checkbox" id="f-${key}">
+      <div class="checkbox"></div>
+      <div class="label-text"></div>
+    `;
+    wrap.querySelector('.label-text').textContent = titleText;
+    if (value) wrap.querySelector('input').checked = true;
+    wrap.addEventListener('click', (e) => {
+      e.preventDefault();
+      const input = wrap.querySelector('input');
+      input.checked = !input.checked;
+      wrap.classList.toggle('checked', input.checked);
+    });
+  } else if (def.type === 'string') {
+    wrap.className = 'field';
+    const isLong = /notes?|details|comments?|description/i.test(key) || /notes?|details|comments?/i.test(titleText);
+    const labelClass = 'text' + (isRequired ? ' required' : '');
+    if (isLong) {
+      wrap.innerHTML = `
+        <label class="${labelClass}" for="f-${key}"></label>
+        <textarea id="f-${key}" placeholder="${def.description || ''}"></textarea>
+      `;
+    } else {
+      wrap.innerHTML = `
+        <label class="${labelClass}" for="f-${key}"></label>
+        <input type="text" id="f-${key}" placeholder="${def.description || ''}">
+      `;
+    }
+    wrap.querySelector('label').textContent = titleText;
+    const input = wrap.querySelector('input, textarea');
+    if (value !== undefined && value !== null) input.value = String(value);
+  } else if (def.type === 'integer' || def.type === 'number') {
+    wrap.className = 'field';
+    wrap.innerHTML = `
+      <label class="text${isRequired ? ' required' : ''}" for="f-${key}"></label>
+      <input type="number" id="f-${key}" inputmode="${def.type === 'integer' ? 'numeric' : 'decimal'}" step="${def.type === 'integer' ? '1' : 'any'}">
+    `;
+    wrap.querySelector('label').textContent = titleText;
+    if (value !== undefined && value !== null) wrap.querySelector('input').value = String(value);
+  } else {
+    // unknown type — render as text
+    wrap.className = 'field';
+    wrap.innerHTML = `
+      <label class="text" for="f-${key}"></label>
+      <input type="text" id="f-${key}">
+    `;
+    wrap.querySelector('label').textContent = titleText;
+    if (value !== undefined && value !== null) wrap.querySelector('input').value = String(value);
+  }
+  return wrap;
+}
+
+function collectFormValues() {
+  const out = {};
+  for (const wrap of formContent.querySelectorAll('.field[data-key]')) {
+    const key = wrap.dataset.key;
+    const input = wrap.querySelector('input, textarea');
+    if (!input) continue;
+    if (input.type === 'checkbox') out[key] = input.checked;
+    else if (input.type === 'number') {
+      if (input.value !== '') out[key] = Number(input.value);
+    } else {
+      if (input.value !== '') out[key] = input.value;
+    }
+  }
+  return out;
+}
+
+// ----------------------- main render switch ---------
+function render() {
+  if (state.route.view === 'project') {
+    renderProject(state.route.lineageId);
+    if (state.route.taskId) openTaskForm(state.route.lineageId, state.route.taskId);
+    else if (formSheet.classList.contains('open')) formSheet.classList.remove('open');
+  } else {
+    if (formSheet.classList.contains('open')) formSheet.classList.remove('open');
+    renderHome();
+  }
+}
+
+backBtn.addEventListener('click', () => goto({ view: 'home' }));
+
+// ----------------------- profile / "my tasks" --------
+function refreshTopbar(onProject) {
+  const profileBtn = $('profile-btn');
+  const filterBtn  = $('filter-toggle');
+  const who = profileBtn.querySelector('.who');
+  if (state.currentUser) {
+    who.textContent = state.currentUser.name || state.currentUser.email;
+    profileBtn.title = `${state.currentUser.email}\nClick to switch user`;
+  } else {
+    who.textContent = 'Users';
+    profileBtn.title = 'Pick a user to scope projects + enable "My tasks" filter';
+  }
+  if (onProject && state.currentUser) {
+    filterBtn.style.display = '';
+    filterBtn.classList.toggle('active', !!state.myTasksOnly);
+    filterBtn.textContent = state.myTasksOnly ? 'All tasks' : 'My tasks';
+  } else {
+    filterBtn.style.display = 'none';
+  }
+}
+
+async function openProfilePicker() {
+  await fetchUsersOnce();
+  const list = $('profile-list');
+  list.innerHTML = '';
+  if (!state.users.length) {
+    list.innerHTML = '<div class="empty">No users yet. Add yourself in the modeler\'s Users tab first.</div>';
+  } else {
+    for (const u of state.users) {
+      const row = document.createElement('div');
+      row.className = 'row' + (state.currentUser && state.currentUser.id === u.id ? ' active' : '');
+      row.innerHTML = `
+        <div class="info">
+          <div class="nm"></div>
+          <div class="em"></div>
+        </div>
+        <div class="roles"></div>
+      `;
+      row.querySelector('.nm').textContent = u.name || '(unnamed)';
+      row.querySelector('.em').textContent = u.email || '';
+      row.querySelector('.roles').textContent = u.roles || '';
+      row.addEventListener('click', () => {
+        state.currentUser = u;
+        _saveCurrentUser();
+        // Prefill the "submitted by" field on submit forms
+        try { localStorage.setItem('geocam.submittedBy', u.name || u.email || ''); } catch (_) {}
+        $('profile-modal').setAttribute('hidden', '');
+        // Re-render so the topbar + filter reflect the new identity
+        if (state.route.view === 'project') renderProject(state.route.lineageId);
+        else renderHome();
+      });
+      list.appendChild(row);
+    }
+  }
+  $('profile-modal').removeAttribute('hidden');
+}
+
+$('profile-btn').addEventListener('click', openProfilePicker);
+$('profile-close').addEventListener('click', () => $('profile-modal').setAttribute('hidden', ''));
+$('profile-clear').addEventListener('click', () => {
+  state.currentUser = null;
+  state.myTasksOnly = false;
+  _saveCurrentUser();
+  try { localStorage.setItem('geocam.myTasksOnly', '0'); } catch (_) {}
+  $('profile-modal').setAttribute('hidden', '');
+  if (state.route.view === 'project') renderProject(state.route.lineageId);
+  else renderHome();
+});
+// click backdrop closes
+$('profile-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'profile-modal') e.target.setAttribute('hidden', '');
+});
+
+$('filter-toggle').addEventListener('click', () => {
+  state.myTasksOnly = !state.myTasksOnly;
+  try { localStorage.setItem('geocam.myTasksOnly', state.myTasksOnly ? '1' : '0'); } catch (_) {}
+  if (state.route.view === 'project') renderProject(state.route.lineageId);
+});
+
+// boot
+state.route = parseHash();
+render();
+</script>
+</body>
+</html>

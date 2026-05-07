@@ -1,0 +1,16 @@
+{
+  "title": "Test Settings - Walking Test (Option A)",
+  "description": "Indoor mode, time-based trigger. Use these settings for a walking test capture.",
+  "type": "object",
+  "properties": {
+    "project_collection_set":     { "type": "boolean", "title": "Correct Project / Collection / Collection Cell selected" },
+    "capture_mode_indoor":        { "type": "boolean", "title": "Capture Mode set to Indoor Mode (time-based trigger)" },
+    "trigger_5_sps":              { "type": "boolean", "title": "Trigger SPS set to 5 SPS" },
+    "target_shot_count":          { "type": "boolean", "title": "Target shot count: ~1,000 shots" },
+    "ntrip_configured":           { "type": "boolean", "title": "NTRIP endpoint configured (or Set NTRIP Auto applied)" },
+    "segment_type_scratch":       { "type": "boolean", "title": "Segment type set to Scratch" },
+    "project_name":               { "type": "string",  "title": "Project name" },
+    "collection_name":            { "type": "string",  "title": "Collection / Cell" }
+  },
+  "required": ["project_collection_set","capture_mode_indoor","trigger_5_sps","target_shot_count","ntrip_configured","segment_type_scratch"]
+}

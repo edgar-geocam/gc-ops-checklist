@@ -1,0 +1,17 @@
+{
+  "title": "Wrap-Up",
+  "description": "Confirm the test capture completed cleanly and is ready for upload.",
+  "type": "object",
+  "properties": {
+    "shot_count_target_met":   { "type": "boolean", "title": "Shot count reached target (~1,000 walking / ~2,000 driving)" },
+    "end_capture_pressed":     { "type": "boolean", "title": "End Capture pressed and capture finalized" },
+    "appears_in_saved":        { "type": "boolean", "title": "Capture appears in Saved Captures list (orange = raw)" },
+    "shot_count_reviewed":     { "type": "boolean", "title": "Reviewed shot count and confirmed it is as expected" },
+    "issues_noted":            { "type": "boolean", "title": "Any issues noted for follow-up with project manager (or none)" },
+    "pipeline_compressed":     { "type": "boolean", "title": "Pipeline enabled and capture has been compressed" },
+    "uploaded_to_manager":     { "type": "boolean", "title": "Capture uploaded to manager server" },
+    "issues_text":             { "type": "string",  "title": "Issues to report (free text, optional)" },
+    "final_shot_count":        { "type": "integer", "title": "Final shot count" }
+  },
+  "required": ["shot_count_target_met","end_capture_pressed","appears_in_saved","shot_count_reviewed","pipeline_compressed","uploaded_to_manager"]
+}

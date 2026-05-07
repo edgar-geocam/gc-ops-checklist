@@ -1,0 +1,16 @@
+{
+  "title": "Test Settings - Driving Test (Option B)",
+  "description": "GNSS mode, distance-based trigger. Use these settings for a driving test capture.",
+  "type": "object",
+  "properties": {
+    "project_collection_set":     { "type": "boolean", "title": "Correct Project / Collection / Collection Cell selected" },
+    "capture_mode_gnss":          { "type": "boolean", "title": "Capture Mode set to GNSS Mode (distance-based trigger)" },
+    "trigger_distance":           { "type": "boolean", "title": "Trigger Distance set to 1-1.5 meters" },
+    "target_shot_count":          { "type": "boolean", "title": "Target shot count: ~2,000 shots" },
+    "ntrip_configured":           { "type": "boolean", "title": "NTRIP endpoint configured" },
+    "segment_type_scratch":       { "type": "boolean", "title": "Segment type set to Scratch" },
+    "project_name":               { "type": "string",  "title": "Project name" },
+    "collection_name":            { "type": "string",  "title": "Collection / Cell" }
+  },
+  "required": ["project_collection_set","capture_mode_gnss","trigger_distance","target_shot_count","ntrip_configured","segment_type_scratch"]
+}

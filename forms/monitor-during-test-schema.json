@@ -1,0 +1,23 @@
+{
+  "title": "Monitor During Test",
+  "description": "Live monitoring while the capture runs. Confirm GNSS corrections, hotspot connection, and system temperatures.",
+  "type": "object",
+  "properties": {
+    "ntrip_entered":              { "type": "boolean", "title": "NTRIP endpoint entered - correction status updates on Capture page" },
+    "correction_status_ok":       { "type": "boolean", "title": "GNSS Correction Status is corrections_float or corrections_fixed (not uncorrected_gnss)" },
+    "last_correction_recent":     { "type": "boolean", "title": "Last Correction is under 5 seconds ago (ideally 0-1s)" },
+    "gps_accuracy_below_30cm":    { "type": "boolean", "title": "GPS accuracy is below 30 cm" },
+    "gps_accuracy_value_cm":      { "type": "number",  "title": "Best GPS accuracy observed (cm)" },
+    "hotspot_one_device":         { "type": "boolean", "title": "Phone hotspot still shows 1 device connected" },
+    "app_on_capture_page":        { "type": "boolean", "title": "App stays on Capture page (no drop to Device Connection)" },
+    "reconnect_recovered":        { "type": "boolean", "title": "Any disconnections recovered within ~1 minute (or marked N/A)" },
+    "shot_count_increasing":      { "type": "boolean", "title": "Shot count continues increasing throughout capture" },
+    "cpu_temp_in_range":          { "type": "boolean", "title": "CPU temperature in green range (45-70 deg C)" },
+    "disk_temp_in_range":         { "type": "boolean", "title": "Disk (NVMe) temperature in green range (40-55 deg C)" },
+    "sensors_temp_in_range":      { "type": "boolean", "title": "Sensors temperature in green range (35-45 deg C)" },
+    "no_red_temperatures":        { "type": "boolean", "title": "No temperature reading went red (capture stopped to cool if it did)" },
+    "errors_noted":               { "type": "boolean", "title": "Any error messages noted and reported (or none observed)" },
+    "errors_text":                { "type": "string",  "title": "Error messages observed (free text)" }
+  },
+  "required": ["ntrip_entered","correction_status_ok","last_correction_recent","gps_accuracy_below_30cm","hotspot_one_device","app_on_capture_page","shot_count_increasing","cpu_temp_in_range","disk_temp_in_range","sensors_temp_in_range","no_red_temperatures","errors_noted"]
+}

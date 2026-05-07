@@ -1,0 +1,14 @@
+{
+  "title": "Run Test Capture",
+  "description": "Operator performs the capture. Record start/stop times and shot count.",
+  "type": "object",
+  "properties": {
+    "capture_started":       { "type": "boolean", "title": "Capture started - red record indicator visible" },
+    "disk_writing":          { "type": "boolean", "title": "Disk write rate is normal" },
+    "capture_stopped":       { "type": "boolean", "title": "End Capture pressed and capture finalized" },
+    "start_time":            { "type": "string",  "title": "Start time (HH:MM)" },
+    "stop_time":             { "type": "string",  "title": "Stop time (HH:MM)" },
+    "shot_count":            { "type": "integer", "title": "Shot count at end of capture" }
+  },
+  "required": ["capture_started","disk_writing","capture_stopped","start_time","stop_time","shot_count"]
+}

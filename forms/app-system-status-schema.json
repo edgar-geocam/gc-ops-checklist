@@ -1,0 +1,15 @@
+{
+  "title": "App - Main Page System Status",
+  "description": "Confirm the GeoCam app reports a healthy system on the Main Page before starting any capture.",
+  "type": "object",
+  "properties": {
+    "gps_status_active":               { "type": "boolean", "title": "GPS Status shows active (not red)" },
+    "sensors_three_online":            { "type": "boolean", "title": "Sensors shows (3) cameras online" },
+    "calibration_file_present":        { "type": "boolean", "title": "Calibration file is present for this camera" },
+    "registered_manager_correct":      { "type": "boolean", "title": "Registered Manager is correct (e.g. production.geocam.io)" },
+    "no_capture_validation_issues":    { "type": "boolean", "title": "No Capture Validation Issues pop-up - or issues reviewed" },
+    "registered_manager_value":        { "type": "string",  "title": "Registered Manager value (text)" },
+    "rig_id":                          { "type": "string",  "title": "Rig ID" }
+  },
+  "required": ["gps_status_active","sensors_three_online","calibration_file_present","registered_manager_correct","no_capture_validation_issues","rig_id"]
+}

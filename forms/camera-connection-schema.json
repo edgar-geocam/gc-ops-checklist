@@ -1,0 +1,18 @@
+{
+  "title": "Camera & Connection",
+  "description": "Verify the camera and phone hotspot are connected before starting the test capture.",
+  "type": "object",
+  "properties": {
+    "camera_powered_on":          { "type": "boolean", "title": "Camera is powered on - LED solid blue when ready" },
+    "battery_16v":                { "type": "boolean", "title": "Battery set to 16V before powering on" },
+    "hotspot_active_named":       { "type": "boolean", "title": "Phone hotspot is active and named after the camera's Rig ID (e.g. 38709)" },
+    "hotspot_password":           { "type": "boolean", "title": "Hotspot password is set to geocam360" },
+    "camera_connected_to_hotspot":{ "type": "boolean", "title": "Camera connected to hotspot - phone shows 1 device connected" },
+    "no_extra_devices":           { "type": "boolean", "title": "No extra devices (laptops, other phones) connected to hotspot" },
+    "app_open_camera_visible":    { "type": "boolean", "title": "GeoCam app open, camera appears under Camera Connections" },
+    "logged_in":                  { "type": "boolean", "title": "Logged in to the app with your credentials" },
+    "operator_initials":          { "type": "string",  "title": "Initials" },
+    "notes":                      { "type": "string",  "title": "Notes (optional)" }
+  },
+  "required": ["camera_powered_on","battery_16v","hotspot_active_named","hotspot_password","camera_connected_to_hotspot","no_extra_devices","app_open_camera_visible","logged_in","operator_initials"]
+}
