@@ -208,7 +208,8 @@ def build_project_tree(xml: str, lineage_id: str) -> dict:
     if proc is None:
         return {"project_name": project_name, "stages": []}
 
-    for stage in _walk_subprocesses(proc, "stage"):
+    sub_stages = _walk_subprocesses(proc, "stage")
+    for stage in sub_stages:
         s_node = stage.pop("_node")
         hls: list = []
         for hl in _walk_subprocesses(s_node, "hl"):
@@ -225,5 +226,44 @@ def build_project_tree(xml: str, lineage_id: str) -> dict:
         stage["completed_live"] = stage_done
         stage["total_live"] = stage_total
         stages.append(stage)
+
+    # Flat-process fallback: BPMNs that don't follow the Stage→HL→Leaf shape
+    # (e.g. an imported Camunda 8 workflow with serviceTasks and userTasks
+    # directly under <bpmn:process>) still need to surface their tasks for
+    # editing. Wrap the direct leaves in one synthetic stage/HL so the mobile
+    # UI's accordion can render them without special-casing.
+    if not stages:
+        flat_leaves = [deco_leaf(l) for l in _walk_for_leaves(proc)]
+        if flat_leaves:
+            done = sum(1 for l in flat_leaves if l["submitted"])
+            label = project_name or "Tasks"
+            synthetic_hl = {
+                "id": "__flat_hl__",
+                "name": label,
+                "tier": "hl",
+                "owner_primary": "",
+                "owner_secondary": "",
+                "poc": "",
+                "completed": str(done),
+                "total": str(len(flat_leaves)),
+                "children": flat_leaves,
+                "completed_live": done,
+                "total_live": len(flat_leaves),
+                "synthetic": True,
+            }
+            stages.append({
+                "id": "__flat_stage__",
+                "name": label,
+                "tier": "stage",
+                "owner_primary": "",
+                "owner_secondary": "",
+                "poc": "",
+                "completed": str(done),
+                "total": str(len(flat_leaves)),
+                "children": [synthetic_hl],
+                "completed_live": done,
+                "total_live": len(flat_leaves),
+                "synthetic": True,
+            })
 
     return {"project_name": project_name, "stages": stages}

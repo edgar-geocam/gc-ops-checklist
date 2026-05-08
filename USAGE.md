@@ -1,6 +1,6 @@
 # GeoCam BPMN App — Usage
 
-*Last updated: 2026-05-06 · 48 tests passing*
+*Last updated: 2026-05-07 · 55 tests passing*
 
 A browser-based BPMN modeler + mobile field-checklist for GeoCam reality-capture
 projects. The modeler is for managers/PMs (canvas, templates, AI chat, team
@@ -161,6 +161,34 @@ Tap a leaf to open its form. From top to bottom:
 
 ---
 
+## Inspector tab (sidebar's first tab)
+
+The right-hand AI sidebar's first tab is **Inspector** — the in-place editor
+for whatever shape is selected on the canvas. Clicking a Stage / HL / leaf
+auto-reveals the sidebar (if collapsed) and switches the active tab to
+Inspector (unless you're currently using Chat — that's preserved so AI
+context isn't lost).
+
+The Inspector shows:
+- A **tier badge** (Stage / High-level task / Detailed task) and the BPMN id.
+- **Name** — inline edit; saves to the BPMN's `name` attribute on blur.
+- **Owner — primary / secondary / POC** — text inputs for role strings, with
+  a live "→ Edgar, Linus +N more" resolution line below each one. If no
+  users match the role, the line points you to **Team → Users**.
+- **Status** (leaves only) — three-button segmented control: Pending / Done
+  / Blocked. Tapping flips the spiff `status` property and recomputes parent
+  counters server-side. Done tints the canvas shape green via the existing
+  `restyleHierarchy` pass.
+- **Notes** — textarea, auto-saves on blur.
+- **App link** — text input, auto-saves on blur.
+- **Actions** — `📱 Open in checklist` opens the inline checklist panel
+  scoped to this node; `Drill in →` navigates the canvas root into the
+  selected Stage/HL.
+
+Every save is a new BPMN version, the version-poll picks it up within ~5 s,
+and the canvas re-imports so the rest of the diagram (counters, status
+colors, badges) reflects the change.
+
 ## Team modal (toolbar → **Team**)
 
 Three sub-tabs:
@@ -278,6 +306,8 @@ state without touching the database.
 | `POST` | `/api/project/<lid>/leaf/<tid>/remove` | Stitch out a leaf |
 | `POST` | `/api/project/<lid>/leaf/<tid>/move` | Reorder one position (body `{direction: 'up' \| 'down'}`) |
 | `POST` | `/api/project/<lid>/leaf/<tid>/rename` | Set the leaf's name (body `{name}`) |
+| `POST` | `/api/project/<lid>/leaf/<tid>/owner` | Set/clear `owner_primary`/`owner_secondary`/`poc` spiff props (body `{primary?, secondary?, poc?}`; missing keys untouched, empty string clears) |
+| `POST` | `/api/project/<lid>/leaf/<tid>/status` | Set leaf `status` (body `{status: 'pending'\|'done'\|'blocked'}`); recomputes parent counters |
 | `POST` | `/api/project/<lid>/leaf/<tid>/app-link` | Set or clear app link (body `{url}`; `javascript:` / `data:` blocked) |
 | `POST` | `/api/project/<lid>/leaf/<tid>/notes` | Set or clear `<bpmn:documentation>` (body `{notes}`) |
 
@@ -379,19 +409,20 @@ cd ~/Documents/bpmn-app
 ~/Documents/.venv/bin/pytest tests/ -v
 ```
 
-Assumes the dev server is running on `:8082`. The suite is 48 tests:
+Assumes the dev server is running on `:8082`. The suite is **55 tests**:
 
-- `test_api.py` (20) — every CRUD and mutation endpoint, the handoff trigger,
-  the dry-run path, project membership.
+- `test_api.py` (24) — every CRUD and mutation endpoint, the handoff trigger,
+  the dry-run path, project membership, owner + status endpoints.
 - `test_drilldown.py` (3) — the blue arrow drill-in + checklist activation,
   breadcrumb back, "arrows on subProcesses only".
 - `test_mobile.py` (11) — home, project tree, focus param, form submit,
   edit-mode add/remove/move/rename, notes autosave, app-link button,
   My-tasks filter.
-- `test_modeler.py` (13) — page boots without errors, templates picker,
+- `test_modeler.py` (16) — page boots without errors, templates picker,
   show/hide labels, checklist panel iframe, mobile new-tab URL helper,
   versions tab, Team modal (Users/Members/Activity sub-tabs, close paths),
-  selection-strip checklist link.
+  selection-strip checklist link, **Inspector tab** (renders for selected
+  leaf, rename persists, status buttons flip the leaf).
 - `test_probe.py` (1) — diagnostic that introspects bpmn-js to find the
   current plane-id convention. Kept around for future debugging.
 
@@ -404,9 +435,11 @@ regression catcher).
 
 ## Known gaps / not-yet-built
 
-- **Direct user assignment to a task** — currently you assign by setting the
-  task's `owner_primary` role and putting users in that role. There's no
-  per-task "Assigned to" picker yet (planned).
+- **Direct user assignment to a task** — Phase 2 added the Inspector's role
+  fields with live user-resolution, so you can edit `owner_primary`/secondary/
+  POC inline on the canvas. There's still no "pick a person" dropdown that
+  bypasses the role layer; assignment is always role → users matching that
+  role. (A single-user picker is straightforward to add if needed.)
 - **Authentication** — the mobile "Users" pill is a *picker*, not auth.
   Anyone can pick anyone. The `project_users` table scopes visibility but
   isn't a security boundary.

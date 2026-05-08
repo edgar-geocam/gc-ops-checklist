@@ -246,6 +246,70 @@ def test_set_notes(fresh_project, base_url):
 
 
 # --------------------------------------------------- users CRUD
+def test_set_owner(fresh_project, base_url):
+    leaf_id = fresh_project.leaf_id()
+    r = requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/owner",
+        json={"primary": "PM", "secondary": "FieldLead", "poc": "Office"},
+    )
+    assert r.ok, r.text
+    leaf = next(
+        l for s in fresh_project.tree()["stages"] for h in s["children"]
+        for l in h["children"] if l["id"] == leaf_id
+    )
+    assert leaf["owner_primary"] == "PM"
+    assert leaf["owner_secondary"] == "FieldLead"
+    assert leaf["poc"] == "Office"
+
+
+def test_clear_owner_secondary(fresh_project, base_url):
+    leaf_id = fresh_project.leaf_id()
+    requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/owner",
+        json={"secondary": "FieldLead"},
+    )
+    r = requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/owner",
+        json={"secondary": ""},
+    )
+    assert r.ok
+    leaf = next(
+        l for s in fresh_project.tree()["stages"] for h in s["children"]
+        for l in h["children"] if l["id"] == leaf_id
+    )
+    assert leaf["owner_secondary"] == ""
+
+
+def test_set_status(fresh_project, base_url):
+    leaf_id = fresh_project.leaf_id()
+    r = requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/status",
+        json={"status": "blocked"},
+    )
+    assert r.ok, r.text
+    leaf = next(
+        l for s in fresh_project.tree()["stages"] for h in s["children"]
+        for l in h["children"] if l["id"] == leaf_id
+    )
+    assert leaf["status"] == "blocked"
+    # Done status flips parent counters too
+    requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/status",
+        json={"status": "done"},
+    )
+    hl = fresh_project.tree()["stages"][0]["children"][0]
+    assert int(hl["completed"]) >= 1
+
+
+def test_status_validates_value(fresh_project, base_url):
+    leaf_id = fresh_project.leaf_id()
+    r = requests.post(
+        f"{base_url}/api/project/{fresh_project.lineage_id}/leaf/{leaf_id}/status",
+        json={"status": "garbage"},
+    )
+    assert r.status_code == 400
+
+
 def test_users_crud(base_url):
     # Create
     name = f"Test User {int(time.time() * 1000)}"
@@ -360,3 +424,59 @@ def test_handoff_triggers_notification(fresh_project, base_url):
         assert latest["status"] in ("sent", "dry-run")
     finally:
         requests.delete(f"{base_url}/api/users/{user['id']}")
+
+
+# --------------------------------------------------- flat-process tree fallback
+def test_flat_bpmn_surfaces_tasks_via_synthetic_stage(base_url):
+    """A BPMN that doesn't follow Stage→HL→Leaf (e.g. a Camunda 8 workflow
+    with serviceTasks + a userTask directly under <bpmn:process>) should
+    still produce a renderable tree: one synthetic stage wrapping one
+    synthetic HL whose children are the direct leaves."""
+    from pathlib import Path
+    xml = (Path(__file__).resolve().parent / "fixtures" / "pii-web-qaqc.bpmn").read_text()
+    r = requests.post(
+        f"{base_url}/api/save",
+        json={"xml": xml, "summary": "flat-bpmn test"},
+        timeout=10,
+    )
+    r.raise_for_status()
+    lid = r.json()["lineage_id"]
+    tree = requests.get(f"{base_url}/api/project/{lid}/tree", timeout=10).json()
+    assert tree["project_name"] == "PII Web QAQC"
+    assert len(tree["stages"]) == 1, tree
+    stage = tree["stages"][0]
+    assert stage.get("synthetic") is True
+    assert stage["id"] == "__flat_stage__"
+    assert len(stage["children"]) == 1
+    hl = stage["children"][0]
+    assert hl.get("synthetic") is True
+    assert hl["id"] == "__flat_hl__"
+    leaf_ids = {l["id"] for l in hl["children"]}
+    # qaqc_pii_output is the userTask we want surfaced for editing
+    assert "qaqc_pii_output" in leaf_ids, leaf_ids
+    # service tasks come along too — they're status-trackable leaves
+    assert {"download", "run_pii", "upload", "check_outputs"} <= leaf_ids
+
+
+def test_flat_bpmn_leaf_status_round_trips(base_url):
+    """Setting status on a leaf inside a synthetic-HL flat BPMN should
+    persist via the same /leaf/<id>/status mutation path used by tree BPMNs."""
+    from pathlib import Path
+    xml = (Path(__file__).resolve().parent / "fixtures" / "pii-web-qaqc.bpmn").read_text()
+    r = requests.post(
+        f"{base_url}/api/save",
+        json={"xml": xml, "summary": "flat-bpmn status test"},
+        timeout=10,
+    )
+    r.raise_for_status()
+    lid = r.json()["lineage_id"]
+    r = requests.post(
+        f"{base_url}/api/project/{lid}/leaf/qaqc_pii_output/status",
+        json={"status": "blocked"},
+        timeout=10,
+    )
+    r.raise_for_status()
+    tree = requests.get(f"{base_url}/api/project/{lid}/tree", timeout=10).json()
+    leaves = tree["stages"][0]["children"][0]["children"]
+    leaf = next(l for l in leaves if l["id"] == "qaqc_pii_output")
+    assert leaf["status"] == "blocked"

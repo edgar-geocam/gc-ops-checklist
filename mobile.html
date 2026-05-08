@@ -11,31 +11,77 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
+      /* === Brand =========================================== */
       --color-navy: #042F50;
       --color-blue: #4A90D9;
       --color-blue-hover: #5BA3E8;
       --color-white: #FFFFFF;
-      --color-gray-50: #F5F5F5;
-      --color-gray-100: #E5E5E5;
-      --color-gray-300: #C1C1C1;
+      --color-gray-50:  #F7F8FA;
+      --color-gray-100: #ECEFF3;
+      --color-gray-200: #DDE2E8;
+      --color-gray-300: #C1C8D2;
+      --color-gray-400: #8C95A2;
       --color-gray-500: #6B7280;
-      --color-gray-900: #1A1A1A;
-      --color-text-primary: var(--color-navy);
+      --color-gray-700: #374151;
+      --color-gray-900: #0F172A;
+
+      /* === Surfaces / borders / text =========================== */
+      --color-bg:               var(--color-gray-50);
+      --color-surface:          var(--color-white);
+      --color-surface-alt:      var(--color-gray-50);
+      --color-surface-elevated: var(--color-white);
+      --color-overlay:          rgba(15, 23, 42, 0.55);
+      --color-border:        var(--color-gray-200);
+      --color-border-strong: var(--color-gray-300);
+      --color-divider:       var(--color-gray-100);
+      --color-text-primary:   var(--color-gray-900);
       --color-text-secondary: var(--color-gray-500);
-      --color-border: var(--color-gray-100);
-      --color-error: #B91C1C;
+      --color-text-tertiary:  var(--color-gray-400);
+      --color-text-on-accent: var(--color-white);
+      --color-accent:        var(--color-blue);
+      --color-accent-hover:  var(--color-blue-hover);
+      --color-accent-bg:     rgba(74, 144, 217, 0.10);
+
+      /* === Status =========================================== */
+      --color-error:    #B91C1C;
       --color-error-bg: #FEE2E2;
-      --color-success: #047857;
+      --color-error-fg: #7F1D1D;
+      --color-success:    #047857;
       --color-success-bg: #D1FAE5;
-      --color-warn: #B45309;
+      --color-success-fg: #064E3B;
+      --color-warn:    #B45309;
       --color-warn-bg: #FEF3C7;
+      --color-warn-fg: #78350F;
+
+      /* === Typography ====================================== */
       --font-display: "Degular Display", "Inter", system-ui, sans-serif;
-      --font-body: "Degular Text", "Inter", system-ui, sans-serif;
-      --font-accent: "Roc Grotesk", "Inter", system-ui, sans-serif;
-      --radius: 8px;
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --font-body:    "Degular Text",    "Inter", system-ui, sans-serif;
+      --font-accent:  "Roc Grotesk",     "Inter", system-ui, sans-serif;
+      --text-xs:   11px;
+      --text-sm:   12px;
+      --text-base: 14px;
+      --text-md:   15px;
+      --text-lg:   16px;
+      --text-xl:   18px;
+      --text-2xl:  22px;
+
+      /* === Spacing / radius / shadows ====================== */
+      --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+      --space-5: 20px; --space-6: 24px; --space-8: 32px;
+      --r-sm:  4px;
+      --r-md:  6px;
+      --r-lg:  8px;
+      --r-xl:  12px;
+      --r-pill: 999px;
+      --radius: var(--r-lg);  /* legacy alias */
+      --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+      --shadow:    0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+      --shadow-lg: 0 10px 15px -3px rgb(15 23 42 / 0.10), 0 4px 6px -4px rgb(15 23 42 / 0.08);
+
+      /* === Motion ========================================== */
+      --transition-fast: 120ms ease-out;
+      --transition-base: 180ms ease-out;
+
       --tap: 44px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -91,6 +137,115 @@
        now both pills come before it so the layout stays compact */
 
     /* profile modal — same skeleton as the picker, just different content */
+    /* === Toasts ============================================ */
+    #toast-stack {
+      position: fixed;
+      left: 50%; bottom: var(--space-5);
+      transform: translateX(-50%);
+      display: flex; flex-direction: column-reverse; gap: var(--space-2);
+      z-index: 200; pointer-events: none;
+      width: min(420px, calc(100vw - var(--space-4) * 2));
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm); line-height: 1.45;
+      display: flex; align-items: flex-start; gap: var(--space-2);
+      animation: toast-in var(--transition-base);
+    }
+    .toast.toast-success { border-left-color: var(--color-success); }
+    .toast.toast-error   { border-left-color: var(--color-error); }
+    .toast.toast-warn    { border-left-color: var(--color-warn); }
+    .toast .toast-icon { flex: 0 0 auto; font-weight: 700; }
+    .toast.toast-success .toast-icon { color: var(--color-success); }
+    .toast.toast-error   .toast-icon { color: var(--color-error); }
+    .toast.toast-warn    .toast-icon { color: var(--color-warn); }
+    .toast .toast-msg { flex: 1; min-width: 0; }
+    .toast .toast-x {
+      flex: 0 0 auto; cursor: pointer;
+      background: transparent; border: 0;
+      color: var(--color-text-tertiary); font-size: 16px; padding: 0 4px;
+      border-radius: var(--r-sm);
+    }
+    .toast .toast-x:hover { color: var(--color-text-primary); background: var(--color-surface-alt); }
+    .toast.leaving { animation: toast-out var(--transition-base) forwards; }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toast-out {
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    /* === Reusable dialog (confirm / prompt) ================== */
+    #ui-dialog {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--color-overlay);
+      display: none; align-items: center; justify-content: center;
+      padding: var(--space-4);
+    }
+    #ui-dialog.open { display: flex; }
+    #ui-dialog .panel {
+      background: var(--color-surface-elevated);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      width: min(440px, 100%);
+      padding: var(--space-5) var(--space-5) var(--space-4);
+    }
+    #ui-dialog h3 {
+      margin: 0 0 var(--space-1);
+      font-family: var(--font-display); font-weight: 700;
+      font-size: var(--text-xl); color: var(--color-text-primary);
+    }
+    #ui-dialog p.sub {
+      margin: 0 0 var(--space-4);
+      color: var(--color-text-secondary); font-size: var(--text-sm);
+      line-height: 1.45;
+    }
+    #ui-dialog input.field {
+      width: 100%;
+      padding: 10px 12px; margin-bottom: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--r-md);
+      font: inherit; font-size: var(--text-base);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      box-sizing: border-box;
+    }
+    #ui-dialog input.field:focus {
+      outline: 0; border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-bg);
+    }
+    #ui-dialog .actions {
+      display: flex; justify-content: flex-end; gap: var(--space-2);
+    }
+    #ui-dialog .actions button {
+      padding: 9px 14px; border-radius: var(--r-md);
+      font: inherit; font-weight: 600; font-size: var(--text-sm);
+      cursor: pointer; border: 1px solid transparent;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    #ui-dialog .actions .btn-cancel {
+      background: transparent; color: var(--color-text-secondary);
+      border-color: var(--color-border);
+    }
+    #ui-dialog .actions .btn-cancel:hover {
+      color: var(--color-text-primary); border-color: var(--color-border-strong);
+    }
+    #ui-dialog .actions .btn-ok {
+      background: var(--color-accent); color: var(--color-text-on-accent);
+    }
+    #ui-dialog .actions .btn-ok:hover { background: var(--color-accent-hover); }
+    #ui-dialog .actions .btn-ok.danger { background: var(--color-error); }
+    #ui-dialog .actions .btn-ok.danger:hover { background: var(--color-error-fg); }
+
     #profile-modal {
       position: fixed; inset: 0; z-index: 50;
       background: rgba(4,47,80,0.5);
@@ -138,9 +293,18 @@
     /* ---------- generic page wrapper ---------- */
     .view { padding: 14px; max-width: 600px; margin: 0 auto; }
     .empty {
-      padding: 40px 20px; text-align: center; color: var(--color-text-secondary);
-      font-size: 14px;
+      padding: var(--space-8) var(--space-5);
+      text-align: center;
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      border: 1px dashed var(--color-border);
+      border-radius: var(--r-lg);
+      background: var(--color-surface-alt);
+      margin: var(--space-4) 0;
     }
+    .empty strong { color: var(--color-text-primary); display: block; margin-bottom: 4px; font-size: var(--text-base); }
+    .empty small { display: block; margin-top: var(--space-2); color: var(--color-text-tertiary); }
 
     /* ---------- project list cards ---------- */
     .card {
@@ -265,7 +429,16 @@
       flex: 1; min-width: 0;
       font-size: 14px; font-weight: 500; color: var(--color-navy);
     }
+    .leaf .leaf-owner {
+      flex: 0 0 auto;
+      font-size: 10px; font-family: var(--font-accent); font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 7px; border-radius: 999px;
+      background: var(--color-gray-100); color: var(--color-text-secondary);
+      max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .leaf.done .leaf-name { color: var(--color-text-secondary); text-decoration: line-through; }
+    .hl.editing .leaf .leaf-owner { display: none; }
     .leaf .leaf-chevron { color: var(--color-gray-300); font-size: 14px; }
     .leaf .leaf-form-badge {
       font-size: 9px; font-family: var(--font-accent); font-weight: 700;
@@ -497,6 +670,21 @@
 
   <div class="view" id="view"></div>
 
+  <!-- Phase-1 chrome: toast stack + reusable dialog -->
+  <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="ui-dialog" role="dialog" aria-modal="true" aria-labelledby="ui-dialog-title">
+    <div class="panel">
+      <h3 id="ui-dialog-title"></h3>
+      <p class="sub" id="ui-dialog-sub"></p>
+      <input type="text" class="field" id="ui-dialog-input" autocomplete="off" hidden>
+      <div class="actions">
+        <button class="btn-cancel" id="ui-dialog-cancel" type="button">Cancel</button>
+        <button class="btn-ok"     id="ui-dialog-ok"     type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
   <div id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
     <div class="panel">
       <h2 id="profile-modal-title">Who are you?</h2>
@@ -523,6 +711,96 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+
+// ----------------------------------------------------------------- ui kit
+// Same shape as the modeler: toast() + confirmDialog() + promptDialog().
+const ui = (() => {
+  const ICONS = { success: '✓', error: '!', warn: '!', info: 'i' };
+  function toast(msg, kind = 'info', { duration = 4000, title } = {}) {
+    const stack = $('toast-stack');
+    if (!stack) return;
+    const el = document.createElement('div');
+    el.className = 'toast toast-' + kind;
+    el.innerHTML = `
+      <span class="toast-icon" aria-hidden="true">${ICONS[kind] || 'i'}</span>
+      <div class="toast-msg"></div>
+      <button class="toast-x" type="button" aria-label="Dismiss">×</button>
+    `;
+    const m = el.querySelector('.toast-msg');
+    if (title) {
+      const t = document.createElement('strong');
+      t.textContent = title; t.style.display = 'block';
+      m.appendChild(t);
+    }
+    const span = document.createElement('span');
+    span.textContent = msg;
+    m.appendChild(span);
+    const close = () => {
+      if (!el.parentNode) return;
+      el.classList.add('leaving');
+      setTimeout(() => el.remove(), 200);
+    };
+    el.querySelector('.toast-x').addEventListener('click', close);
+    stack.appendChild(el);
+    if (duration > 0) setTimeout(close, duration);
+    return close;
+  }
+
+  let dialogResolve = null;
+  function _show({ title, message = '', initial, confirmText = 'OK',
+                   cancelText = 'Cancel', danger = false, prompt = false }) {
+    return new Promise((resolve) => {
+      if (dialogResolve) dialogResolve(null);
+      dialogResolve = resolve;
+      $('ui-dialog-title').textContent = title;
+      const subEl = $('ui-dialog-sub');
+      subEl.textContent = message; subEl.style.display = message ? '' : 'none';
+      const input = $('ui-dialog-input');
+      if (prompt) {
+        input.hidden = false; input.value = initial || '';
+        setTimeout(() => { input.focus(); input.select(); }, 0);
+      } else {
+        input.hidden = true; input.value = '';
+      }
+      const ok = $('ui-dialog-ok'); ok.textContent = confirmText;
+      ok.classList.toggle('danger', !!danger);
+      $('ui-dialog-cancel').textContent = cancelText;
+      $('ui-dialog').classList.add('open');
+    });
+  }
+  function _close(value) {
+    $('ui-dialog').classList.remove('open');
+    const r = dialogResolve; dialogResolve = null;
+    if (r) r(value);
+  }
+
+  function confirmDialog(title, message, opts = {}) {
+    return _show({ title, message, ...opts });
+  }
+  function promptDialog(title, message, initial = '', opts = {}) {
+    return _show({ title, message, initial, prompt: true, ...opts });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    $('ui-dialog-ok')?.addEventListener('click', () => {
+      const input = $('ui-dialog-input');
+      _close(input.hidden ? true : input.value);
+    });
+    $('ui-dialog-cancel')?.addEventListener('click', () => _close(null));
+    $('ui-dialog')?.addEventListener('click', (e) => {
+      if (e.target.id === 'ui-dialog') _close(null);
+    });
+    $('ui-dialog-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); _close(e.target.value); }
+      else if (e.key === 'Escape') { e.preventDefault(); _close(null); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('ui-dialog')?.classList.contains('open')) _close(null);
+    });
+  });
+
+  return { toast, confirmDialog, promptDialog };
+})();
 const view = $('view');
 const titleEl = $('title');
 const progressEl = $('progress');
@@ -627,6 +905,24 @@ function formatOwnerWithUsers(role) {
   return `${role} · ${names.join(', ')}${more > 0 ? ` +${more}` : ''}`;
 }
 
+// Compact chip-friendly version of formatOwnerWithUsers — uses first names
+// only, caps to two before falling back to "+N more". Returns the bare role
+// when no users are mapped. Empty string when role itself is blank.
+function ownerChipText(role) {
+  if (!role) return '';
+  const r = role.trim().toLowerCase();
+  const matched = (state.users || []).filter(u => {
+    const roles = (u.roles || '').split(',').map(s => s.trim().toLowerCase());
+    return roles.includes(r);
+  });
+  if (!matched.length) return role;
+  const firstName = (u) => (u.name || u.email || '').split(/[\s@]/)[0];
+  const names = matched.map(firstName).filter(Boolean);
+  if (names.length === 1) return `${role} · ${names[0]}`;
+  if (names.length === 2) return `${role} · ${names.join(', ')}`;
+  return `${role} · ${names[0]} +${names.length - 1}`;
+}
+
 // ----------------------- routing ---------------------
 function parseHash() {
   const h = (location.hash || '').replace(/^#/, '');
@@ -653,6 +949,47 @@ function goto(route) {
   else render();
 }
 window.addEventListener('hashchange', () => { state.route = parseHash(); render(); });
+
+// BPMN→checklist expansion sync. The modeler posts {type:'bpmn-expand',
+// expandedIds:[...]} whenever the user toggles a Stage / HL via the blue
+// arrow on the canvas. We mirror that into the accordion's `.open` classes
+// so the checklist's structure matches the canvas. We retain the latest set
+// in `state.bpmnExpanded` so subsequent re-renders (e.g. after a submission)
+// re-apply it without needing the modeler to push again.
+state.bpmnExpanded = new Set();
+function setAccordionOpen(id, open) {
+  const stage = document.querySelector(`[data-stage-id="${CSS.escape(id)}"]`);
+  if (stage) stage.classList.toggle('open', open);
+  const hl = document.querySelector(`[data-hl-id="${CSS.escape(id)}"]`);
+  if (hl) {
+    hl.classList.toggle('open', open);
+    // Opening an HL needs its parent stage open too — otherwise the HL is
+    // hidden by the closed stage body.
+    if (open) {
+      const parentStage = hl.closest('.stage');
+      if (parentStage) parentStage.classList.add('open');
+    }
+  }
+}
+function applyBpmnExpansion() {
+  // Called after renderProject rebuilds the DOM — every accordion node
+  // starts collapsed there, so we only need to OPEN matching ids. Closing
+  // is handled in the message handler's diff so manual user taps between
+  // BPMN events don't get stomped on every re-render.
+  for (const id of state.bpmnExpanded) setAccordionOpen(id, true);
+}
+window.addEventListener('message', (e) => {
+  const data = e && e.data;
+  if (!data || data.type !== 'bpmn-expand') return;
+  const next = new Set(Array.isArray(data.expandedIds) ? data.expandedIds : []);
+  // Diff the previous BPMN-expanded set against the new one so collapses
+  // on the canvas (id removed from the set) close their checklist counterpart.
+  for (const id of state.bpmnExpanded) {
+    if (!next.has(id)) setAccordionOpen(id, false);
+  }
+  for (const id of next) setAccordionOpen(id, true);
+  state.bpmnExpanded = next;
+});
 
 // ----------------------- API -------------------------
 async function api(path, opts) {
@@ -708,9 +1045,9 @@ async function renderHome() {
 async function renderProject(lineageId) {
   backBtn.style.display = '';
   view.innerHTML = '<div class="empty">Loading project…</div>';
-  // Lazily fetch users in the background — owner names will fill in as soon
-  // as the form sheet opens, and refreshes on each subsequent project render.
-  fetchUsersOnce();
+  // Wait for users so owner pills resolve to names, not just role strings,
+  // on the very first render. The cache makes subsequent calls instant.
+  await fetchUsersOnce();
   try {
     const fullTree = await api(`/api/project/${encodeURIComponent(lineageId)}/tree`);
     state.tree = fullTree;
@@ -728,7 +1065,12 @@ async function renderProject(lineageId) {
     }
     for (const stage of tree.stages) {
       const stageEl = document.createElement('div');
-      stageEl.className = 'stage open';
+      // Stages start collapsed — user opens by tapping the head, or the
+      // modeler can drive the open state via a postMessage when the matching
+      // BPMN subProcess is expanded inline. Synthetic stages (flat BPMNs)
+      // have no canvas counterpart, so we open them so the user sees the
+      // tasks immediately.
+      stageEl.className = stage.synthetic ? 'stage open' : 'stage';
       stageEl.dataset.stageId = stage.id;
       stageEl.innerHTML = `
         <div class="stage-head">
@@ -742,7 +1084,8 @@ async function renderProject(lineageId) {
         <div class="stage-body"></div>
       `;
       stageEl.querySelector('.stage-name').textContent = stage.name;
-      stageEl.querySelector('.stage-meta').textContent = `${stage.children.length} phase${stage.children.length === 1 ? '' : 's'} · ${stage.owner_primary || 'unassigned'}`;
+      stageEl.querySelector('.stage-meta').textContent =
+        `${stage.children.length} phase${stage.children.length === 1 ? '' : 's'} · ${ownerChipText(stage.owner_primary) || 'unassigned'}`;
       stageEl.querySelector('.stage-progress').textContent = `${stage.completed_live}/${stage.total_live}`;
       stageEl.querySelector('.stage-head').addEventListener('click', () => stageEl.classList.toggle('open'));
       const body = stageEl.querySelector('.stage-body');
@@ -769,9 +1112,15 @@ async function renderProject(lineageId) {
           </div>
         `;
         hlEl.querySelector('.hl-name').textContent = hl.name;
-        hlEl.querySelector('.hl-meta').textContent = `${hl.children.length} step${hl.children.length === 1 ? '' : 's'} · ${hl.owner_primary || 'unassigned'}`;
+        hlEl.querySelector('.hl-meta').textContent =
+          `${hl.children.length} step${hl.children.length === 1 ? '' : 's'} · ${ownerChipText(hl.owner_primary) || 'unassigned'}`;
         hlEl.querySelector('.hl-progress').textContent = `${hl.completed_live}/${hl.total_live}`;
         const editBtn = hlEl.querySelector('.hl-edit');
+        // Synthetic HLs (used to wrap flat-process BPMNs) have no real
+        // bpmn:subProcess to mutate — structure edits would 404 on the server.
+        // Hide the Edit button entirely; per-leaf edits (status / notes /
+        // owner / app-link) still work since each leaf has a real BPMN id.
+        if (hl.synthetic) editBtn.style.display = 'none';
         editBtn.textContent = state.editingHlId === hl.id ? 'Done' : 'Edit';
         editBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -783,7 +1132,16 @@ async function renderProject(lineageId) {
           });
         });
         hlEl.querySelector('.hl-head').addEventListener('click', () => hlEl.classList.toggle('open'));
-        if (!allDone || state.editingHlId === hl.id) hlEl.classList.add('open');
+        // HLs start collapsed too. Edit mode is the only auto-open trigger;
+        // the BPMN→checklist sync handles opening when a matching shape is
+        // expanded on the canvas. Synthetic HLs (flat BPMNs) auto-open so
+        // the user sees the tasks without having to tap anything.
+        if (state.editingHlId === hl.id || hl.synthetic) {
+          hlEl.classList.add('open');
+          // The HL's body is inside the stage body — if the stage stays
+          // closed, the HL is invisible. Force the ancestor stage open too.
+          stageEl.classList.add('open');
+        }
         const hlBody = hlEl.querySelector('.hl-body');
         for (let i = 0; i < hl.children.length; i++) {
           const leaf = hl.children[i];
@@ -794,6 +1152,7 @@ async function renderProject(lineageId) {
           leafEl.innerHTML = `
             <div class="leaf-icon">${icon}</div>
             <div class="leaf-name"></div>
+            <span class="leaf-owner"></span>
             <span class="leaf-extra-badges"></span>
             <span class="leaf-form-badge"></span>
             <span class="leaf-chevron">›</span>
@@ -804,6 +1163,15 @@ async function renderProject(lineageId) {
             </div>
           `;
           leafEl.querySelector('.leaf-name').textContent = leaf.name;
+          const ownerEl = leafEl.querySelector('.leaf-owner');
+          if (leaf.owner_primary) {
+            ownerEl.textContent = ownerChipText(leaf.owner_primary);
+            const tooltipLines = [`Primary: ${formatOwnerWithUsers(leaf.owner_primary)}`];
+            if (leaf.owner_secondary) tooltipLines.push(`Secondary: ${formatOwnerWithUsers(leaf.owner_secondary)}`);
+            ownerEl.title = tooltipLines.join('\n');
+          } else {
+            ownerEl.style.display = 'none';
+          }
           const badge = leafEl.querySelector('.leaf-form-badge');
           if (leaf.form) badge.textContent = 'FORM'; else { badge.className = 'leaf-no-form'; badge.textContent = 'no form'; }
           const extraBadges = leafEl.querySelector('.leaf-extra-badges');
@@ -842,9 +1210,14 @@ async function renderProject(lineageId) {
             e.stopPropagation();
             handleMove(lineageId, leaf.id, 'down');
           });
-          leafEl.querySelector('.btn-remove').addEventListener('click', (e) => {
+          leafEl.querySelector('.btn-remove').addEventListener('click', async (e) => {
             e.stopPropagation();
-            if (confirm(`Remove step "${leaf.name}"?`)) handleRemove(lineageId, leaf.id);
+            const ok = await ui.confirmDialog(
+              `Remove "${leaf.name}"?`,
+              'This step is removed from the BPMN and the parent counters update. Cannot be undone.',
+              { confirmText: 'Remove step', danger: true },
+            );
+            if (ok) handleRemove(lineageId, leaf.id);
           });
           hlBody.appendChild(leafEl);
         }
@@ -865,6 +1238,8 @@ async function renderProject(lineageId) {
       view.appendChild(stageEl);
     }
     applyFocus();
+    // Re-apply any BPMN-driven expansion after the accordion has been rebuilt.
+    applyBpmnExpansion();
   } catch (err) {
     view.innerHTML = `<div class="empty">Couldn't load project:<br><strong>${err.message}</strong></div>`;
   }
@@ -884,7 +1259,7 @@ async function handleAdd(lineageId, hlId, name) {
     const hlNow = view.querySelector(`[data-hl-id="${CSS.escape(hlId)}"]`);
     if (hlNow) hlNow.classList.add('open');
   } catch (err) {
-    alert('Could not add step: ' + err.message);
+    ui.toast('Could not add step: ' + err.message, 'error');
   }
 }
 
@@ -895,7 +1270,7 @@ async function handleRemove(lineageId, leafId) {
     });
     await renderProject(lineageId);
   } catch (err) {
-    alert('Could not remove step: ' + err.message);
+    ui.toast('Could not remove step: ' + err.message, 'error');
   }
 }
 
@@ -907,7 +1282,7 @@ async function handleSetAppLink(lineageId, leafId, url) {
       body: JSON.stringify({ url: url || '' }),
     });
   } catch (err) {
-    alert('Could not save app link: ' + err.message);
+    ui.toast('Could not save app link: ' + err.message, 'error');
     throw err;
   }
 }
@@ -920,7 +1295,7 @@ async function handleSetNotes(lineageId, leafId, notes) {
       body: JSON.stringify({ notes: notes || '' }),
     });
   } catch (err) {
-    alert('Could not save notes: ' + err.message);
+    ui.toast('Could not save notes: ' + err.message, 'error');
     throw err;
   }
 }
@@ -975,14 +1350,20 @@ function renderAppLinkSection(data, lineageId) {
   }
 
   async function promptForUrl() {
-    const next = prompt('App link URL (leave blank to remove):', currentUrl || '');
-    if (next === null) return;  // cancelled
+    const next = await ui.promptDialog(
+      currentUrl ? 'Edit app link' : 'Add app link',
+      'Paste a URL to the external app (Manager, Avenza, Notion page, etc.). Leave blank to remove.',
+      currentUrl || '',
+      { confirmText: currentUrl ? 'Save link' : 'Add link' },
+    );
+    if (next === null) return;
     const trimmed = (next || '').trim();
     try {
       await handleSetAppLink(lineageId, data.task_id, trimmed);
       currentUrl = trimmed;
       repaint();
-    } catch (_) { /* alert already shown */ }
+      ui.toast(trimmed ? 'App link saved' : 'App link cleared', 'success', { duration: 2500 });
+    } catch (_) { /* toast already shown */ }
   }
 
   repaint();
@@ -1018,7 +1399,7 @@ async function handleRename(lineageId, leafId, newName) {
     });
     await renderProject(lineageId);
   } catch (err) {
-    alert('Could not rename: ' + err.message);
+    ui.toast('Could not rename: ' + err.message, 'error');
   }
 }
 
@@ -1066,7 +1447,7 @@ async function handleMove(lineageId, leafId, direction) {
     });
     await renderProject(lineageId);
   } catch (err) {
-    alert('Could not move step: ' + err.message);
+    ui.toast('Could not move step: ' + err.message, 'error');
   }
 }
 

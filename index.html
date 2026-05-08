@@ -12,38 +12,110 @@
   <style>
     /* ---------------------------------- GeoCam Design System v2 (tokens) */
     :root {
-      /* colors */
+      /* === Brand =========================================== */
       --color-navy: #042F50;
       --color-blue: #4A90D9;
       --color-blue-hover: #5BA3E8;
       --color-white: #FFFFFF;
-      --color-gray-50: #F5F5F5;
-      --color-gray-100: #E5E5E5;
-      --color-gray-300: #C1C1C1;
+      --color-gray-50:  #F7F8FA;
+      --color-gray-100: #ECEFF3;
+      --color-gray-200: #DDE2E8;
+      --color-gray-300: #C1C8D2;
+      --color-gray-400: #8C95A2;
       --color-gray-500: #6B7280;
-      --color-gray-900: #1A1A1A;
-      /* semantic */
-      --color-background: var(--color-white);
-      --color-surface: var(--color-gray-50);
-      --color-text-primary: var(--color-navy);
+      --color-gray-700: #374151;
+      --color-gray-900: #0F172A;
+
+      /* === Semantic surfaces ================================= */
+      --color-bg:               var(--color-gray-50);
+      --color-background:       var(--color-white);   /* legacy alias */
+      --color-surface:          var(--color-white);
+      --color-surface-alt:      var(--color-gray-50);
+      --color-surface-elevated: var(--color-white);
+      --color-overlay:          rgba(15, 23, 42, 0.45);
+
+      /* Borders / dividers */
+      --color-border:        var(--color-gray-200);
+      --color-border-strong: var(--color-gray-300);
+      --color-divider:       var(--color-gray-100);
+
+      /* Text */
+      --color-text-primary:   var(--color-gray-900);
       --color-text-secondary: var(--color-gray-500);
-      --color-accent: var(--color-blue);
+      --color-text-tertiary:  var(--color-gray-400);
+      --color-text-on-accent: var(--color-white);
+      --color-text-link:      var(--color-blue);
+
+      /* Accent (action-primary) */
+      --color-accent:       var(--color-blue);
       --color-accent-hover: var(--color-blue-hover);
-      --color-border: var(--color-gray-100);
-      /* fonts (Degular is proprietary; Inter is the closest free fallback) */
+      --color-accent-bg:    rgba(74, 144, 217, 0.10);
+      --color-accent-bg-strong: rgba(74, 144, 217, 0.22);
+
+      /* === Status =========================================== */
+      --color-error:    #B91C1C;
+      --color-error-bg: #FEE2E2;
+      --color-error-fg: #7F1D1D;
+      --color-success:    #047857;
+      --color-success-bg: #D1FAE5;
+      --color-success-fg: #064E3B;
+      --color-warn:    #B45309;
+      --color-warn-bg: #FEF3C7;
+      --color-warn-fg: #78350F;
+      --color-info:    #1E40AF;
+      --color-info-bg: #DBEAFE;
+      --color-info-fg: #1E3A8A;
+
+      /* === Typography ====================================== */
       --font-display: "Degular Display", "Inter", system-ui, sans-serif;
       --font-body:    "Degular Text",    "Inter", system-ui, sans-serif;
       --font-accent:  "Roc Grotesk",     "Inter", system-ui, sans-serif;
-      /* radius */
-      --radius-default: 4px;
-      --radius-md: 6px;
-      /* shadows */
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow-default: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-      /* status */
-      --color-error: #b91c1c;
-      --color-error-bg: #fee2e2;
+      --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* type ramp — 1.20 modular */
+      --text-xs:   11px;
+      --text-sm:   12px;
+      --text-base: 14px;
+      --text-md:   15px;
+      --text-lg:   16px;
+      --text-xl:   18px;
+      --text-2xl:  22px;
+      --text-3xl:  26px;
+      --line-tight: 1.25;
+      --line-base:  1.45;
+
+      /* === Spacing scale (4px base) ========================= */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+
+      /* === Radius scale ==================================== */
+      --r-sm:   4px;
+      --r-md:   6px;
+      --r-lg:   8px;
+      --r-xl:   12px;
+      --r-2xl:  16px;
+      --r-pill: 999px;
+      --radius-default: var(--r-sm);   /* legacy aliases */
+      --radius-md:      var(--r-md);
+
+      /* === Shadows ========================================= */
+      --shadow-xs:      0 1px 1px 0 rgb(15 23 42 / 0.04);
+      --shadow-sm:      0 1px 2px 0 rgb(15 23 42 / 0.06);
+      --shadow-default: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+      --shadow-md:      0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+      --shadow-lg:      0 10px 15px -3px rgb(15 23 42 / 0.10), 0 4px 6px -4px rgb(15 23 42 / 0.08);
+      --shadow-xl:      0 20px 25px -5px rgb(15 23 42 / 0.10), 0 8px 10px -6px rgb(15 23 42 / 0.08);
+
+      /* === Motion ========================================== */
+      --transition-fast: 120ms ease-out;
+      --transition-base: 180ms ease-out;
+      --transition-slow: 260ms ease-out;
     }
 
     * { box-sizing: border-box; }
@@ -75,8 +147,6 @@
       color: rgba(255,255,255,0.7); font-size: 13px; margin-right: 8px;
       font-family: var(--font-accent);
     }
-    #toolbar #ai-toggle { background: var(--color-accent); border-color: var(--color-accent); }
-    #toolbar #ai-toggle:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
     #toolbar #version-pill {
       background: var(--color-accent); border-color: var(--color-accent);
       border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
@@ -119,6 +189,122 @@
     .tab-body { flex: 1; min-height: 0; overflow: hidden; display: none; flex-direction: column; }
     .tab-body.active { display: flex; }
 
+    /* === Inspector tab ===================================== */
+    #tab-inspector { padding: 0; }
+    #inspector {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: var(--space-4) var(--space-4) var(--space-6);
+    }
+    #inspector .empty-prompt {
+      padding: var(--space-6) var(--space-4);
+      text-align: center;
+      color: var(--color-text-secondary);
+      font-size: var(--text-sm); line-height: var(--line-base);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--r-lg);
+      background: var(--color-surface-alt);
+    }
+    #inspector .empty-prompt strong {
+      display: block; color: var(--color-text-primary);
+      font-size: var(--text-base); margin-bottom: var(--space-1);
+    }
+    #inspector .insp-tier {
+      display: inline-block;
+      font-family: var(--font-accent);
+      font-size: var(--text-xs); font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: var(--r-pill);
+      background: var(--color-accent-bg); color: var(--color-accent);
+      margin-bottom: var(--space-2);
+    }
+    #inspector .insp-tier.stage { background: rgba(180,83,9,0.12);  color: #B45309; }
+    #inspector .insp-tier.hl    { background: rgba(74,144,217,0.12); color: var(--color-accent); }
+    #inspector .insp-tier.leaf  { background: rgba(4,120,87,0.12);   color: var(--color-success); }
+    #inspector h3.insp-name {
+      margin: 0 0 var(--space-1);
+      font-family: var(--font-display); font-weight: 700;
+      font-size: var(--text-lg); line-height: 1.3;
+      color: var(--color-text-primary);
+    }
+    #inspector .insp-id {
+      font-family: var(--font-mono); font-size: var(--text-xs);
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-4);
+      word-break: break-all;
+    }
+    #inspector .insp-section {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-divider);
+    }
+    #inspector .insp-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+    #inspector label.insp-label {
+      display: block;
+      font-family: var(--font-accent);
+      font-size: var(--text-xs); font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-1);
+    }
+    #inspector input.insp-field,
+    #inspector textarea.insp-field {
+      width: 100%; box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--r-md);
+      font: inherit; font-size: var(--text-base);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    #inspector textarea.insp-field { min-height: 80px; resize: vertical; }
+    #inspector input.insp-field:focus,
+    #inspector textarea.insp-field:focus {
+      outline: 0; border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-bg);
+    }
+    #inspector .insp-resolved {
+      margin-top: 4px; font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      min-height: 1em;
+    }
+    #inspector .insp-resolved.has-users { color: var(--color-success); }
+    #inspector .insp-status {
+      display: flex; gap: var(--space-1); margin-top: var(--space-1);
+    }
+    #inspector .insp-status button {
+      flex: 1; padding: 7px 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: var(--r-md);
+      font: inherit; font-size: var(--text-sm); font-weight: 600;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    #inspector .insp-status button:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+    #inspector .insp-status button.active.pending { background: var(--color-gray-200); color: var(--color-text-primary); border-color: var(--color-border-strong); }
+    #inspector .insp-status button.active.done    { background: var(--color-success-bg); color: var(--color-success-fg); border-color: var(--color-success); }
+    #inspector .insp-status button.active.blocked { background: var(--color-error-bg);   color: var(--color-error-fg);   border-color: var(--color-error); }
+    #inspector .insp-actions {
+      display: flex; gap: var(--space-1); flex-wrap: wrap;
+      margin-top: var(--space-4);
+    }
+    #inspector .insp-actions a,
+    #inspector .insp-actions button {
+      padding: 7px 12px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      border-radius: var(--r-md);
+      font: inherit; font-size: var(--text-sm); font-weight: 600;
+      color: var(--color-text-primary);
+      text-decoration: none; cursor: pointer;
+    }
+    #inspector .insp-actions a:hover,
+    #inspector .insp-actions button:hover {
+      border-color: var(--color-accent); color: var(--color-accent);
+    }
+
     /* ---------------------------------- chat */
     #chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .msg {
@@ -128,7 +314,20 @@
     .msg.user { background: var(--color-accent); color: var(--color-white); align-self: flex-end; }
     .msg.assistant { background: var(--color-surface); border: 1px solid var(--color-border); align-self: flex-start; color: var(--color-text-primary); }
     .msg.error { background: var(--color-error-bg); border: 1px solid #fecaca; align-self: flex-start; color: var(--color-error); }
-    .msg.system { background: transparent; color: var(--color-text-secondary); font-style: italic; align-self: center; font-size: 12px; }
+    .msg.system {
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-style: normal;
+      align-self: stretch;
+      text-align: center;
+      font-size: var(--text-sm);
+      line-height: var(--line-base);
+      padding: var(--space-5) var(--space-4);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--r-lg);
+      background: var(--color-surface-alt);
+    }
+    .msg.system em { color: var(--color-text-primary); font-style: normal; font-weight: 600; }
     .msg .meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; opacity: 0.8; }
     .msg.user .meta { color: rgba(255,255,255,0.8); }
 
@@ -589,6 +788,132 @@
     #toolbar #btn-checklist.active { background: var(--color-accent); border-color: var(--color-accent); }
 
     /* ---------------------------------- template picker modal */
+    /* ============================================================
+       Phase 1 chrome: toolbar group dividers, toast stack,
+       reusable confirm/prompt modal. Light footprint, no deps.
+       ============================================================ */
+
+    /* Toolbar group separators — visual chunking only. */
+    #toolbar .tb-divider {
+      width: 1px; height: 22px; background: rgba(255,255,255,0.18);
+      margin: 0 4px;
+    }
+    /* Trim toolbar buttons a hair tighter for the new grouping */
+    #toolbar button {
+      padding: 6px 10px;
+      font-size: var(--text-sm);
+      letter-spacing: 0.005em;
+    }
+
+    /* === Toasts ============================================ */
+    #toast-stack {
+      position: fixed;
+      right: var(--space-4); bottom: var(--space-4);
+      display: flex; flex-direction: column-reverse; gap: var(--space-2);
+      z-index: 200; pointer-events: none;
+      max-width: min(420px, calc(100vw - var(--space-4) * 2));
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--color-surface-elevated);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm); line-height: var(--line-base);
+      display: flex; align-items: flex-start; gap: var(--space-2);
+      animation: toast-in var(--transition-base);
+    }
+    .toast.toast-success { border-left-color: var(--color-success); }
+    .toast.toast-error   { border-left-color: var(--color-error); }
+    .toast.toast-warn    { border-left-color: var(--color-warn); }
+    .toast.toast-info    { border-left-color: var(--color-info); }
+    .toast .toast-icon { flex: 0 0 auto; font-weight: 700; }
+    .toast.toast-success .toast-icon { color: var(--color-success); }
+    .toast.toast-error   .toast-icon { color: var(--color-error); }
+    .toast.toast-warn    .toast-icon { color: var(--color-warn); }
+    .toast.toast-info    .toast-icon { color: var(--color-info); }
+    .toast .toast-msg { flex: 1; min-width: 0; }
+    .toast .toast-x {
+      flex: 0 0 auto; cursor: pointer;
+      background: transparent; border: 0;
+      color: var(--color-text-tertiary); font-size: 16px; padding: 0 4px;
+      border-radius: var(--r-sm);
+    }
+    .toast .toast-x:hover { color: var(--color-text-primary); background: var(--color-surface-alt); }
+    .toast.leaving { animation: toast-out var(--transition-base) forwards; }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toast-out {
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    /* === Reusable dialog (confirm / prompt) ================== */
+    #ui-dialog {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--color-overlay);
+      display: none; align-items: center; justify-content: center;
+      padding: var(--space-4);
+    }
+    #ui-dialog.open { display: flex; }
+    #ui-dialog .panel {
+      background: var(--color-surface-elevated);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-xl);
+      width: min(440px, 100%);
+      padding: var(--space-5) var(--space-5) var(--space-4);
+    }
+    #ui-dialog h3 {
+      margin: 0 0 var(--space-1);
+      font-family: var(--font-display); font-weight: 700;
+      font-size: var(--text-xl); color: var(--color-text-primary);
+    }
+    #ui-dialog p.sub {
+      margin: 0 0 var(--space-4);
+      color: var(--color-text-secondary); font-size: var(--text-sm);
+      line-height: var(--line-base);
+    }
+    #ui-dialog input.field {
+      width: 100%;
+      padding: 9px 12px; margin-bottom: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--r-md);
+      font: inherit; font-size: var(--text-base);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    #ui-dialog input.field:focus {
+      outline: 0; border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-bg);
+    }
+    #ui-dialog .actions {
+      display: flex; justify-content: flex-end; gap: var(--space-2);
+    }
+    #ui-dialog .actions button {
+      padding: 8px 14px; border-radius: var(--r-md);
+      font: inherit; font-weight: 600; font-size: var(--text-sm);
+      cursor: pointer; border: 1px solid transparent;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    #ui-dialog .actions .btn-cancel {
+      background: transparent; color: var(--color-text-secondary);
+      border-color: var(--color-border);
+    }
+    #ui-dialog .actions .btn-cancel:hover {
+      color: var(--color-text-primary); border-color: var(--color-border-strong);
+    }
+    #ui-dialog .actions .btn-ok {
+      background: var(--color-accent); color: var(--color-text-on-accent);
+    }
+    #ui-dialog .actions .btn-ok:hover { background: var(--color-accent-hover); }
+    #ui-dialog .actions .btn-ok.danger { background: var(--color-error); }
+    #ui-dialog .actions .btn-ok.danger:hover { background: var(--color-error-fg); }
+
     #templates-modal {
       position: fixed; inset: 0; z-index: 100;
       background: rgba(4, 47, 80, 0.55);
@@ -657,17 +982,26 @@
   <div id="toolbar">
     <span class="title">BPMN Modeler</span>
     <span id="filename" class="filename">untitled.bpmn</span>
+
+    <!-- Project group -->
     <button id="btn-templates" title="Pick a starting template">Templates</button>
     <button id="btn-new">New</button>
     <button id="btn-open">Open</button>
     <button id="btn-snapshot" title="Save current diagram as a new version">Snapshot</button>
     <button id="btn-save">Download .bpmn</button>
     <button id="btn-svg">Export SVG</button>
+    <span class="tb-divider" aria-hidden="true"></span>
+
+    <!-- Checklist group -->
     <button id="btn-checklist" title="Toggle inline checklist panel">Show Checklist</button>
     <button id="btn-mobile" title="Open the field-checklist mobile UI in a new tab">Checklist (new tab) ↗</button>
     <button id="btn-team" title="Manage users, project members, and notifications">Team</button>
+    <span class="tb-divider" aria-hidden="true"></span>
+
+    <!-- View group -->
     <button id="palette-toggle" title="Show / hide drawing tools">Hide Tools</button>
-    <button id="ai-toggle">Hide AI</button>
+    <button id="owners-toggle" title="Show / hide owner role labels on the canvas">Show Owners</button>
+
     <button id="version-pill" hidden>↻ New version · click to load</button>
     <input type="file" id="file-input" accept=".bpmn,.xml">
   </div>
@@ -796,6 +1130,21 @@
     </div>
   </div>
 
+  <!-- Phase-1 chrome: toast stack + reusable dialog -->
+  <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="ui-dialog" role="dialog" aria-modal="true" aria-labelledby="ui-dialog-title">
+    <div class="panel">
+      <h3 id="ui-dialog-title"></h3>
+      <p class="sub" id="ui-dialog-sub"></p>
+      <input type="text" class="field" id="ui-dialog-input" autocomplete="off" hidden>
+      <div class="actions">
+        <button class="btn-cancel" id="ui-dialog-cancel" type="button">Cancel</button>
+        <button class="btn-ok"     id="ui-dialog-ok"     type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
   <div id="templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-modal-title">
     <div class="panel">
       <h2 id="templates-modal-title">Pick a starting template</h2>
@@ -847,12 +1196,107 @@
     lastXml: null,           // last imported xml, for re-parsing extension elements
     extProps: {},            // map: element-id -> {tier, owner_primary, completed, total, status, ...}
     users: [],               // cached users list (populated lazily for owner resolution)
+    expandedIds: new Set(),  // SubProcess ids the user has expanded inline (vertical)
+    showOwners: false,       // owner chips on the canvas — hidden by default; toolbar toggles
   };
 
   const modeler = new BpmnJS({ container: '#canvas' });
   // Expose for tests + ad-hoc DevTools poking. Not load-bearing.
   window.__modeler = modeler;
+  window.__state = state;
   const $ = (id) => document.getElementById(id);
+
+  // ----------------------------------------------------------------- ui kit
+  // Three pieces: toast(), confirmDialog(), promptDialog(). Replace native
+  // alert/confirm/prompt to avoid the OS dialog and let us style a single
+  // accessible component. Returns Promises so callers can `await` them.
+  const ui = (() => {
+    const ICONS = { success: '✓', error: '!', warn: '!', info: 'i' };
+    function toast(msg, kind = 'info', { duration = 4000, title } = {}) {
+      const stack = $('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + kind;
+      el.innerHTML = `
+        <span class="toast-icon" aria-hidden="true">${ICONS[kind] || 'i'}</span>
+        <div class="toast-msg"></div>
+        <button class="toast-x" type="button" aria-label="Dismiss">×</button>
+      `;
+      const m = el.querySelector('.toast-msg');
+      if (title) {
+        const t = document.createElement('strong');
+        t.textContent = title; t.style.display = 'block';
+        m.appendChild(t);
+      }
+      const span = document.createElement('span');
+      span.textContent = msg;
+      m.appendChild(span);
+      const close = () => {
+        if (!el.parentNode) return;
+        el.classList.add('leaving');
+        setTimeout(() => el.remove(), 200);
+      };
+      el.querySelector('.toast-x').addEventListener('click', close);
+      stack.appendChild(el);
+      if (duration > 0) setTimeout(close, duration);
+      return close;
+    }
+
+    let dialogResolve = null;
+    function _show({ title, message = '', initial, confirmText = 'OK',
+                     cancelText = 'Cancel', danger = false, prompt = false }) {
+      return new Promise((resolve) => {
+        if (dialogResolve) dialogResolve(null);  // close any prior dialog
+        dialogResolve = resolve;
+        $('ui-dialog-title').textContent = title;
+        const subEl = $('ui-dialog-sub');
+        subEl.textContent = message; subEl.style.display = message ? '' : 'none';
+        const input = $('ui-dialog-input');
+        if (prompt) {
+          input.hidden = false; input.value = initial || '';
+          setTimeout(() => { input.focus(); input.select(); }, 0);
+        } else {
+          input.hidden = true; input.value = '';
+        }
+        const ok = $('ui-dialog-ok'); ok.textContent = confirmText;
+        ok.classList.toggle('danger', !!danger);
+        $('ui-dialog-cancel').textContent = cancelText;
+        $('ui-dialog').classList.add('open');
+      });
+    }
+    function _close(value) {
+      $('ui-dialog').classList.remove('open');
+      const r = dialogResolve; dialogResolve = null;
+      if (r) r(value);
+    }
+
+    function confirmDialog(title, message, opts = {}) {
+      return _show({ title, message, ...opts });
+    }
+    function promptDialog(title, message, initial = '', opts = {}) {
+      return _show({ title, message, initial, prompt: true, ...opts });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('ui-dialog-ok')?.addEventListener('click', () => {
+        const input = $('ui-dialog-input');
+        _close(input.hidden ? true : input.value);
+      });
+      $('ui-dialog-cancel')?.addEventListener('click', () => _close(null));
+      $('ui-dialog')?.addEventListener('click', (e) => {
+        if (e.target.id === 'ui-dialog') _close(null);
+      });
+      $('ui-dialog-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); _close(e.target.value); }
+        else if (e.key === 'Escape') { e.preventDefault(); _close(null); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('ui-dialog')?.classList.contains('open')) _close(null);
+      });
+    });
+
+    return { toast, confirmDialog, promptDialog };
+  })();
   const fileLabel = $('filename');
 
   // ----------------------------------------------------------------- helpers
@@ -926,9 +1370,12 @@
   async function importXML(xml, name) {
     state.lastXml = xml;
     state.extProps = parseExtensions(xml);
-    // Pass the BPMN through unchanged — the multi-plane structure is what
-    // bpmn-js renders cleanly, and the user navigates via the drill-in arrows.
-    await modeler.importXML(xml);
+    // If the user has expanded any sub-process via the blue arrow, inline its
+    // children vertically before handing to bpmn-js.
+    const transformed = state.expandedIds && state.expandedIds.size
+      ? expandSubProcessesVertically(xml, state.expandedIds)
+      : xml;
+    await modeler.importXML(transformed);
     modeler.get('canvas').zoom('fit-viewport');
     if (name) fileLabel.textContent = name;
   }
@@ -940,7 +1387,15 @@
   const DC_NS = 'http://www.omg.org/spec/DD/20100524/DC';
   const DI_NS = 'http://www.omg.org/spec/DD/20100524/DI';
 
-  function flattenForInlineDisplay(xml) {
+  // Inline only the sub-processes whose ids are in `expandedIds` (vertical layout).
+  // Two-phase: (1) compute every expanded shape's rendered height bottom-up so
+  // we know how much vertical room each container needs, (2) place each child
+  // INSIDE its own container's bounds at its final position, (3) flatten all
+  // shapes into mainPlane so bpmn-js renders them without per-plane navigation.
+  // Step 2 is what keeps an expanded HL's leaves embedded *inside* the HL —
+  // never spilling out into its parent Stage.
+  function expandSubProcessesVertically(xml, expandedIds) {
+    if (!expandedIds || !expandedIds.size) return xml;
     let doc;
     try { doc = new DOMParser().parseFromString(xml, 'application/xml'); }
     catch (_) { return xml; }
@@ -949,221 +1404,144 @@
     const mainPlane = diagrams[0].getElementsByTagNameNS(BPMNDI_NS, 'BPMNPlane')[0];
     if (!mainPlane) return xml;
 
-    // Index every BPMNDiagram by the bpmnElement its plane represents.
-    const childPlaneFor = new Map();   // subProcessId -> BPMNDiagram
+    // index child diagrams by the sub-process they represent
+    const childPlaneFor = new Map();
     for (let i = 1; i < diagrams.length; i++) {
       const plane = diagrams[i].getElementsByTagNameNS(BPMNDI_NS, 'BPMNPlane')[0];
       if (plane && plane.getAttribute('bpmnElement')) {
-        childPlaneFor.set(plane.getAttribute('bpmnElement'), diagrams[i]);
+        childPlaneFor.set(plane.getAttribute('bpmnElement'), { diagram: diagrams[i], plane });
       }
     }
     if (!childPlaneFor.size) return xml;
 
-    // Recursive merger: given a plane, find any of its shapes that have a
-    // child plane, and inline that child plane's contents inside the shape.
-    const processedPlanes = new Set();
-    function inlineChildrenInto(plane) {
-      if (processedPlanes.has(plane)) return;
-      processedPlanes.add(plane);
+    // Layout constants. Heights in particular have to leave room for the
+    // bpmn-js renderer's internals: a task draws a top-left type icon, a
+    // centered name label, and bottom-right owner badges — those collide if
+    // the bounds are too tight. The HL TITLE strip also has to be tall
+    // enough to clear the count pill (e.g. "0/3") that sits in its corner.
+    const TITLE = 44;
+    const PAD_X = 22;
+    const PAD_BOTTOM = 20;
+    const ROW_GAP = 14;
+    const TASK_W = 240, TASK_H = 80;
+    const SUB_COLLAPSED_H = 80;
+    const EVENT_SIZE = 36;
+    const GATEWAY_SIZE = 50;
 
-      const shapes = [...plane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
+    function structuralChildren(plane) {
+      return [...plane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
         .filter(s => s.parentNode === plane);
-      for (const shape of shapes) {
-        const elementId = shape.getAttribute('bpmnElement');
-        const childDiagram = childPlaneFor.get(elementId);
-        if (!childDiagram) continue;
-        const childPlane = childDiagram.getElementsByTagNameNS(BPMNDI_NS, 'BPMNPlane')[0];
-        if (!childPlane) continue;
+    }
 
-        // Recurse first so the deepest planes get inlined into their parents
-        // before we inline this level into the grandparent.
-        inlineChildrenInto(childPlane);
+    function rowHeightFor(cid) {
+      if (childPlaneFor.has(cid)) return computeHeight(cid);
+      if (cid.startsWith('StartEvent_') || cid.startsWith('EndEvent_')) return EVENT_SIZE;
+      if (cid.startsWith('Gateway_')) return GATEWAY_SIZE;
+      return TASK_H;
+    }
 
-        // Mark the shape as expanded
-        shape.setAttribute('isExpanded', 'true');
+    // Phase 1: bottom-up heights, cached.
+    const heightCache = new Map();
+    function computeHeight(shapeId) {
+      if (heightCache.has(shapeId)) return heightCache.get(shapeId);
+      // Collapsed: fixed height
+      if (!expandedIds.has(shapeId) || !childPlaneFor.has(shapeId)) {
+        heightCache.set(shapeId, SUB_COLLAPSED_H);
+        return SUB_COLLAPSED_H;
+      }
+      const childInfo = childPlaneFor.get(shapeId);
+      const kids = structuralChildren(childInfo.plane);
+      let total = TITLE + PAD_BOTTOM;
+      for (const cs of kids) {
+        total += rowHeightFor(cs.getAttribute('bpmnElement') || '') + ROW_GAP;
+      }
+      if (kids.length) total -= ROW_GAP;
+      total = Math.max(80, total);
+      heightCache.set(shapeId, total);
+      return total;
+    }
 
-        const parentBounds = shape.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-        if (!parentBounds) continue;
-        const px = parseFloat(parentBounds.getAttribute('x'));
-        const py = parseFloat(parentBounds.getAttribute('y'));
+    // Phase 2: place children of an expanded shape at their final positions
+    // INSIDE the parent's bounds. Recurses for nested expansions.
+    function placeChildren(shapeId, parentBounds) {
+      const childInfo = childPlaneFor.get(shapeId);
+      if (!childInfo) return;
+      const px = parseFloat(parentBounds.getAttribute('x'));
+      const py = parseFloat(parentBounds.getAttribute('y'));
+      const pw = parseFloat(parentBounds.getAttribute('width'));
+      const innerW = Math.max(40, pw - PAD_X * 2);
 
-        // Pull all shapes and edges that are direct children of the child plane
-        const childShapes = [...childPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
-          .filter(n => n.parentNode === childPlane);
-        const childEdges = [...childPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNEdge')]
-          .filter(n => n.parentNode === childPlane);
-
-        // Compute the bounding box of the child shapes.
-        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        for (const cs of childShapes) {
-          const b = cs.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-          if (!b) continue;
-          const x = parseFloat(b.getAttribute('x'));
-          const y = parseFloat(b.getAttribute('y'));
-          const w = parseFloat(b.getAttribute('width')) || 0;
-          const h = parseFloat(b.getAttribute('height')) || 0;
-          if (x < minX) minX = x;
-          if (y < minY) minY = y;
-          if (x + w > maxX) maxX = x + w;
-          if (y + h > maxY) maxY = y + h;
+      let cursorY = py + TITLE;
+      for (const cs of structuralChildren(childInfo.plane)) {
+        const b = cs.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
+        if (!b) continue;
+        const cid = cs.getAttribute('bpmnElement') || '';
+        let w, h;
+        if (childPlaneFor.has(cid)) {
+          w = innerW;
+          h = computeHeight(cid);
+        } else if (cid.startsWith('StartEvent_') || cid.startsWith('EndEvent_')) {
+          w = h = EVENT_SIZE;
+        } else if (cid.startsWith('Gateway_')) {
+          w = h = GATEWAY_SIZE;
+        } else {
+          w = innerW;
+          h = TASK_H;
         }
-        if (minX === Infinity) continue;
-
-        // Translate children so their top-left lands inside the parent's
-        // bounds with some padding. Resize the parent to fit.
-        const padTop = 36, padX = 18, padBottom = 18;
-        const dx = (px + padX) - minX;
-        const dy = (py + padTop) - minY;
-        const newW = Math.max(parseFloat(parentBounds.getAttribute('width')) || 0,
-                              (maxX - minX) + 2 * padX);
-        const newH = (maxY - minY) + padTop + padBottom;
-        parentBounds.setAttribute('width', String(newW));
-        parentBounds.setAttribute('height', String(newH));
-
-        for (const cs of childShapes) {
-          const b = cs.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-          if (b) {
-            b.setAttribute('x', String(parseFloat(b.getAttribute('x')) + dx));
-            b.setAttribute('y', String(parseFloat(b.getAttribute('y')) + dy));
-          }
-          // Move into the *parent* plane (not just append to plane — append
-          // makes them direct children of `plane`, which is what we want).
-          plane.appendChild(cs);
+        b.setAttribute('x', String(px + PAD_X));
+        b.setAttribute('y', String(cursorY));
+        b.setAttribute('width', String(w));
+        b.setAttribute('height', String(h));
+        // If this child is itself expanded, mark it and lay out its children
+        // INSIDE its just-set bounds — leaves stay embedded in their HL.
+        if (expandedIds.has(cid) && childPlaneFor.has(cid)) {
+          cs.setAttribute('isExpanded', 'true');
+          placeChildren(cid, b);
         }
-        for (const ce of childEdges) {
-          const waypoints = [...ce.getElementsByTagNameNS(DI_NS, 'waypoint')];
-          for (const w of waypoints) {
-            w.setAttribute('x', String(parseFloat(w.getAttribute('x')) + dx));
-            w.setAttribute('y', String(parseFloat(w.getAttribute('y')) + dy));
-          }
-          plane.appendChild(ce);
-        }
-
-        // Remove the child diagram (now empty)
-        if (childDiagram.parentNode) childDiagram.parentNode.removeChild(childDiagram);
+        cursorY += h + ROW_GAP;
       }
     }
 
-    inlineChildrenInto(mainPlane);
-
-    // Re-position the top-level expanded subProcesses (Stages) vertically so
-    // they stack top-to-bottom rather than sprawling on a single horizontal
-    // strip. Flow within each Stage stays horizontal — natural BPMN reading.
-    const topShapes = [...mainPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
-      .filter(s => s.parentNode === mainPlane && s.getAttribute('isExpanded') === 'true');
-    const sorted = topShapes
-      .map(s => ({ s, b: s.getElementsByTagNameNS(DC_NS, 'Bounds')[0] }))
-      .filter(o => o.b)
-      .map(o => ({ ...o, y: parseFloat(o.b.getAttribute('y')) }))
-      .sort((a, b) => a.y - b.y);
-    const COLUMN_X = 80;       // consistent left margin so all stages line up
-    const STAGE_GAP = 80;
-    let cursorY = sorted.length ? Math.min(...sorted.map(o => parseFloat(o.b.getAttribute('y')))) : 0;
-    for (const { s, b } of sorted) {
-      const oldX = parseFloat(b.getAttribute('x'));
-      const oldY = parseFloat(b.getAttribute('y'));
-      const dx = COLUMN_X - oldX;
-      const dy = cursorY - oldY;
-      translateSubtree(mainPlane, s, dx, dy);
-      const h = parseFloat(b.getAttribute('height')) || 0;
-      cursorY = cursorY + h + STAGE_GAP;
-    }
-
-    // Reposition any free-floating start/end events (the project-level
-    // StartEvent_Project / EndEvent_Project that aren't inside any subProcess)
-    // off to the side so they don't overlap the column.
-    const standaloneShapes = [...mainPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
-      .filter(s => s.parentNode === mainPlane && s.getAttribute('isExpanded') !== 'true'
-                   && !isShapeForParticipant(s));
-    for (const s of standaloneShapes) {
-      const b = s.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-      if (!b) continue;
-      // Push them to the left of the stage column so the canvas isn't dominated
-      // by a single Project Start dot at random coordinates.
-      const x = parseFloat(b.getAttribute('x'));
-      if (x > COLUMN_X) {
-        b.setAttribute('x', String(COLUMN_X - 80));
+    // Phase 3: move all shapes from child planes into mainPlane (positions
+    // already finalized) and drop the visual edges + empty child diagrams.
+    function flatten(shapeId) {
+      const childInfo = childPlaneFor.get(shapeId);
+      if (!childInfo) return;
+      // Recurse first so grandchildren bubble up too.
+      for (const cs of structuralChildren(childInfo.plane)) {
+        const cid = cs.getAttribute('bpmnElement') || '';
+        if (expandedIds.has(cid) && childPlaneFor.has(cid)) flatten(cid);
+      }
+      for (const cs of structuralChildren(childInfo.plane)) {
+        mainPlane.appendChild(cs);
+      }
+      // Drop visual edges — sequence-flow geometry doesn't translate to a
+      // vertical list. The bpmn:sequenceFlow elements survive in the model.
+      const edges = [...childInfo.plane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNEdge')]
+        .filter(e => e.parentNode === childInfo.plane);
+      for (const e of edges) e.parentNode.removeChild(e);
+      if (childInfo.diagram.parentNode) {
+        childInfo.diagram.parentNode.removeChild(childInfo.diagram);
       }
     }
 
-    // The participant pool wraps everything — resize it to enclose the
-    // re-laid-out stages so bpmn-js doesn't render a huge empty pool.
-    const participantShape = [...mainPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')]
-      .find(s => isShapeForParticipant(s));
-    if (participantShape) {
-      const pBounds = participantShape.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-      if (pBounds) {
-        // Compute extents from all top-level shapes
-        let maxR = 0, maxB = 0, minL = Infinity, minT = Infinity;
-        for (const sh of mainPlane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape')) {
-          if (sh === participantShape) continue;
-          const bb = sh.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-          if (!bb) continue;
-          const x = parseFloat(bb.getAttribute('x'));
-          const y = parseFloat(bb.getAttribute('y'));
-          const w = parseFloat(bb.getAttribute('width')) || 0;
-          const h = parseFloat(bb.getAttribute('height')) || 0;
-          minL = Math.min(minL, x);
-          minT = Math.min(minT, y);
-          maxR = Math.max(maxR, x + w);
-          maxB = Math.max(maxB, y + h);
-        }
-        if (minL !== Infinity) {
-          const PAD = 40;
-          pBounds.setAttribute('x', String(minL - PAD));
-          pBounds.setAttribute('y', String(minT - PAD));
-          pBounds.setAttribute('width',  String((maxR - minL) + 2 * PAD));
-          pBounds.setAttribute('height', String((maxB - minT) + 2 * PAD));
-        }
-      }
+    // Drive the three phases off the top-level expanded shapes in mainPlane.
+    // Top-level stages keep their original width — widening would push them
+    // into neighboring stages on the canvas. Children fit at innerW =
+    // origW - PAD_X*2 instead of forcing TASK_W (the owner chip is hidden
+    // by default so tasks don't need the wider footprint anyway).
+    for (const shape of structuralChildren(mainPlane)) {
+      const id = shape.getAttribute('bpmnElement');
+      if (!expandedIds.has(id) || !childPlaneFor.has(id)) continue;
+      shape.setAttribute('isExpanded', 'true');
+      const bounds = shape.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
+      if (!bounds) continue;
+      bounds.setAttribute('height', String(computeHeight(id)));
+      placeChildren(id, bounds);
+      flatten(id);
     }
 
     return new XMLSerializer().serializeToString(doc);
-  }
-
-  function isShapeForParticipant(shape) {
-    // Best-effort check: bpmndi attribute isHorizontal is set on participant
-    // shapes in our templates. Falls back to id-prefix match.
-    if (shape.getAttribute('isHorizontal')) return true;
-    const ref = shape.getAttribute('bpmnElement') || '';
-    return ref.startsWith('Participant_');
-  }
-
-  function translateSubtree(plane, parentShape, dx, dy) {
-    const parentBounds = parentShape.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-    if (!parentBounds) return;
-    const px = parseFloat(parentBounds.getAttribute('x'));
-    const py = parseFloat(parentBounds.getAttribute('y'));
-    const pw = parseFloat(parentBounds.getAttribute('width')) || 0;
-    const ph = parseFloat(parentBounds.getAttribute('height')) || 0;
-    parentBounds.setAttribute('x', String(px + dx));
-    parentBounds.setAttribute('y', String(py + dy));
-    // Translate every shape/edge whose bounds fall within the parent's bounds.
-    const allShapes = plane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNShape');
-    const allEdges  = plane.getElementsByTagNameNS(BPMNDI_NS, 'BPMNEdge');
-    const inParent = (x, y) => x >= px && x < px + pw && y >= py && y < py + ph;
-    for (const s of allShapes) {
-      if (s === parentShape) continue;
-      const b = s.getElementsByTagNameNS(DC_NS, 'Bounds')[0];
-      if (!b) continue;
-      const bx = parseFloat(b.getAttribute('x'));
-      const by = parseFloat(b.getAttribute('y'));
-      if (inParent(bx, by)) {
-        b.setAttribute('x', String(bx + dx));
-        b.setAttribute('y', String(by + dy));
-      }
-    }
-    for (const e of allEdges) {
-      const waypoints = e.getElementsByTagNameNS(DI_NS, 'waypoint');
-      for (const w of waypoints) {
-        const wx = parseFloat(w.getAttribute('x'));
-        const wy = parseFloat(w.getAttribute('y'));
-        if (inParent(wx, wy)) {
-          w.setAttribute('x', String(wx + dx));
-          w.setAttribute('y', String(wy + dy));
-        }
-      }
-    }
   }
 
   // Parse spiff extension elements out of the BPMN XML directly. bpmn-js's
@@ -1359,7 +1737,17 @@
 
   async function saveSnapshot(summaryHint) {
     const xml = await getCurrentXML();
-    const summary = summaryHint || prompt('Snapshot label', 'Manual edit') || 'Manual edit';
+    let summary = summaryHint;
+    if (!summary) {
+      summary = await ui.promptDialog(
+        'Save snapshot',
+        'Give this version a short label so you can find it later.',
+        'Manual edit',
+        { confirmText: 'Save snapshot' },
+      );
+      if (summary === null) return null;          // user cancelled
+      summary = (summary || '').trim() || 'Manual edit';
+    }
     const res = await fetch('/api/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1479,9 +1867,16 @@
   }
 
   async function loadTemplateFromUrl(url, label) {
-    const projectName = (prompt(`Project name for this ${label}?`, '') || '').trim();
+    const raw = await ui.promptDialog(
+      `New ${label}`,
+      `What should we call this project? You can rename it later by editing the participant in the BPMN.`,
+      '',
+      { confirmText: 'Create project' },
+    );
+    if (raw === null) return;                     // user cancelled
+    const projectName = (raw || '').trim();
     if (!projectName) {
-      // Cancelled — leave the picker visible so they can try again.
+      ui.toast('Project name is required', 'warn');
       return;
     }
     closeTemplatesPicker();
@@ -1495,9 +1890,8 @@
       state.versions = [];
       await importXML(xml, projectName);
       await saveSnapshot(`Created project '${projectName}' from ${label}`);
-      openChecklistPanel();
     } catch (err) {
-      alert('Could not load template: ' + err.message);
+      ui.toast('Could not load template: ' + err.message, 'error');
     }
   }
 
@@ -1546,8 +1940,20 @@
 
   // ---------------------------------------------------- inline checklist panel
   // The same mobile.html, hosted in an iframe so its render/state code is
-  // shared with the standalone /m page. Communication back to the modeler is
-  // already handled by the version-poll (no postMessage needed).
+  // shared with the standalone /m page. The iframe polls /api/versions itself
+  // for tree refreshes; the only thing we push down is the current set of
+  // BPMN-expanded ids so the checklist's accordion mirrors the canvas state.
+  function postExpansionToFrame() {
+    const frame = $('checklist-frame');
+    if (!frame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({
+        type: 'bpmn-expand',
+        expandedIds: [...state.expandedIds],
+      }, '*');
+    } catch (_) { /* iframe may still be navigating */ }
+  }
+
   function openChecklistPanel(focusId) {
     const lid = state.lineageId || localStorage.getItem('bpmn.lastLineageId');
     if (!lid) {
@@ -1561,6 +1967,11 @@
     if (frame.dataset.url !== url) {
       frame.src = url;
       frame.dataset.url = url;
+      // Wait for the new doc to load before pushing expansion state.
+      frame.addEventListener('load', postExpansionToFrame, { once: true });
+    } else {
+      // Same doc — push the latest expansion immediately.
+      postExpansionToFrame();
     }
     newTabLink.href = url;
     $('checklist-panel').classList.add('open');
@@ -1572,6 +1983,13 @@
     $('checklist-panel').classList.remove('open');
     $('btn-checklist').classList.remove('active');
     $('btn-checklist').textContent = 'Show Checklist';
+    // Bidirectional: closing the checklist also collapses any inline-expanded
+    // sub-process so the canvas returns to its top-level view. Skip the
+    // re-import if there's nothing to collapse — keeps toolbar toggles cheap.
+    if (state.expandedIds && state.expandedIds.size && state.lastXml) {
+      state.expandedIds.clear();
+      importXML(state.lastXml);
+    }
   }
 
   function toggleChecklistPanel() {
@@ -1626,12 +2044,6 @@
     if (Number.isFinite(id)) await loadVersion(id);
   });
 
-  $('ai-toggle').addEventListener('click', () => {
-    const sb = $('sidebar');
-    sb.classList.toggle('hidden');
-    $('ai-toggle').textContent = sb.classList.contains('hidden') ? 'Show AI' : 'Hide AI';
-  });
-
   function setPaletteHidden(hidden) {
     document.body.classList.toggle('palette-hidden', hidden);
     $('palette-toggle').textContent = hidden ? 'Show Tools' : 'Hide Tools';
@@ -1642,6 +2054,16 @@
   });
   // restore palette state from prior session
   if (localStorage.getItem('bpmn.paletteHidden') === '1') setPaletteHidden(true);
+
+  function setShowOwners(show) {
+    state.showOwners = !!show;
+    $('owners-toggle').textContent = state.showOwners ? 'Hide Owners' : 'Show Owners';
+    $('owners-toggle').classList.toggle('active', state.showOwners);
+    localStorage.setItem('bpmn.showOwners', state.showOwners ? '1' : '0');
+    requestAnimationFrame(restyleHierarchy);
+  }
+  $('owners-toggle').addEventListener('click', () => setShowOwners(!state.showOwners));
+  if (localStorage.getItem('bpmn.showOwners') === '1') setShowOwners(true);
 
   // tabs
   for (const btn of document.querySelectorAll('#tabs button')) {
@@ -1733,15 +2155,21 @@
             });
             if (!res.ok) throw new Error((await res.json()).error || ('HTTP ' + res.status));
             u[field] = value;
-          } catch (err) { alert('Could not save: ' + err.message); refreshUsers(); }
+          } catch (err) { ui.toast('Could not save user: ' + err.message, 'error'); refreshUsers(); }
         };
         row.querySelector('.u-name').addEventListener('blur',  () => onBlur('name'));
         row.querySelector('.u-email').addEventListener('blur', () => onBlur('email'));
         row.querySelector('.u-roles').addEventListener('blur', () => onBlur('roles'));
         row.querySelector('button').addEventListener('click', async () => {
-          if (!confirm(`Remove user ${u.name}?`)) return;
+          const ok = await ui.confirmDialog(
+            `Remove ${u.name}?`,
+            'Their global identity is deleted and they\'re removed from every project they were a member of. This cannot be undone.',
+            { confirmText: 'Remove user', danger: true },
+          );
+          if (!ok) return;
           await fetch('/api/users/' + u.id, { method: 'DELETE' });
           refreshUsers();
+          ui.toast(`Removed ${u.name}`, 'success');
         });
         list.appendChild(row);
       }
@@ -1767,7 +2195,7 @@
       if (!res.ok) throw new Error((await res.json()).error || ('HTTP ' + res.status));
       $('user-name').value = ''; $('user-email').value = ''; $('user-roles').value = '';
       refreshUsers();
-    } catch (err) { alert('Could not add user: ' + err.message); }
+    } catch (err) { ui.toast('Could not add user: ' + err.message, 'error'); }
   });
 
   async function refreshMembers() {
@@ -1847,7 +2275,7 @@
       });
       if (!res.ok) throw new Error((await res.json()).error || ('HTTP ' + res.status));
       refreshMembers();
-    } catch (err) { alert('Could not add member: ' + err.message); }
+    } catch (err) { ui.toast('Could not add member: ' + err.message, 'error'); }
   });
 
   async function refreshActivity() {
@@ -1961,6 +2389,228 @@
     try { modeler.get('selection').select([]); } catch (err) {}
     renderSelection();
   });
+
+  function inspectorTier(s) {
+    if (!s) return null;
+    if (s.id && s.id.startsWith('Stage_')) return 'stage';
+    if (s.id && s.id.startsWith('HL_'))    return 'hl';
+    if (s.type === 'bpmn:SubProcess')      return 'hl';
+    if (CHECKLIST_TYPES.has(s.type))       return 'leaf';
+    return null;
+  }
+
+  function renderInspector() {
+    const root = $('inspector');
+    if (!root) return;
+    const sel = state.selection;
+    const tier = inspectorTier(sel);
+    if (!sel || !tier) {
+      root.innerHTML = `
+        <div class="empty-prompt">
+          <strong>Nothing selected</strong>
+          Click a Stage, HL, or task on the canvas to inspect and edit it.
+        </div>
+      `;
+      return;
+    }
+    const props = state.extProps[sel.id] || {};
+    const lid = state.lineageId;
+    const tierLabel = tier === 'stage' ? 'Stage' : tier === 'hl' ? 'High-level task' : 'Detailed task';
+
+    // Build the panel
+    root.innerHTML = `
+      <span class="insp-tier ${tier}">${tierLabel}</span>
+      <h3 class="insp-name" id="insp-name-display"></h3>
+      <div class="insp-id" id="insp-id"></div>
+
+      <div class="insp-section">
+        <label class="insp-label" for="insp-name">Name</label>
+        <input class="insp-field" id="insp-name" type="text" maxlength="200">
+      </div>
+
+      <div class="insp-section">
+        <label class="insp-label" for="insp-owner-primary">Owner — primary</label>
+        <input class="insp-field" id="insp-owner-primary" type="text" placeholder="Role string (e.g. PM, Operator)">
+        <div class="insp-resolved" id="insp-owner-primary-resolved"></div>
+
+        <label class="insp-label" for="insp-owner-secondary" style="margin-top:var(--space-3);">Owner — secondary</label>
+        <input class="insp-field" id="insp-owner-secondary" type="text" placeholder="Optional">
+        <div class="insp-resolved" id="insp-owner-secondary-resolved"></div>
+
+        <label class="insp-label" for="insp-poc" style="margin-top:var(--space-3);">POC</label>
+        <input class="insp-field" id="insp-poc" type="text" placeholder="Point of contact (role)">
+        <div class="insp-resolved" id="insp-poc-resolved"></div>
+      </div>
+
+      ${tier === 'leaf' ? `
+        <div class="insp-section">
+          <label class="insp-label">Status</label>
+          <div class="insp-status" id="insp-status">
+            <button type="button" data-status="pending">Pending</button>
+            <button type="button" data-status="done">Done</button>
+            <button type="button" data-status="blocked">Blocked</button>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="insp-section">
+        <label class="insp-label" for="insp-notes">Notes</label>
+        <textarea class="insp-field" id="insp-notes" placeholder="Notes about this ${tierLabel.toLowerCase()} (auto-saves on blur)"></textarea>
+      </div>
+
+      <div class="insp-section">
+        <label class="insp-label" for="insp-app-link">App link</label>
+        <input class="insp-field" id="insp-app-link" type="text" placeholder="https://…">
+      </div>
+
+      <div class="insp-actions">
+        <a href="#" id="insp-open-checklist" target="_blank" rel="noopener">📱 Open in checklist</a>
+        ${tier !== 'leaf' ? '<button type="button" id="insp-drill">Drill in →</button>' : ''}
+      </div>
+    `;
+
+    // Populate values
+    $('insp-name-display').textContent = sel.name || '(no name)';
+    $('insp-id').textContent = sel.id;
+    $('insp-name').value = sel.name || '';
+    $('insp-owner-primary').value   = props.owner_primary   || '';
+    $('insp-owner-secondary').value = props.owner_secondary || '';
+    $('insp-poc').value             = props.poc             || '';
+    $('insp-notes').value           = props.notes || '';
+    $('insp-app-link').value        = props.app_link || '';
+
+    // Status segmented control
+    if (tier === 'leaf') {
+      const status = (props.status || 'pending');
+      const group = $('insp-status');
+      for (const b of group.querySelectorAll('button')) {
+        b.classList.toggle('active', b.dataset.status === status);
+        if (b.classList.contains('active')) b.classList.add(status);
+      }
+      group.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const s = btn.dataset.status;
+        try {
+          await api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: s }),
+          });
+          ui.toast(`Status set to ${s}`, 'success', { duration: 2000 });
+          // poll picks up the new version + re-imports XML
+        } catch (err) {
+          ui.toast('Could not save status: ' + err.message, 'error');
+        }
+      });
+    }
+
+    // Resolve role → users (live as the user types)
+    function resolveRow(role, target) {
+      const el = $(target);
+      const r = (role || '').trim();
+      if (!r) { el.textContent = ''; el.classList.remove('has-users'); return; }
+      const users = usersForRole(r);
+      if (!users.length) {
+        el.textContent = `No users mapped to "${r}". Add one in Team → Users.`;
+        el.classList.remove('has-users');
+      } else {
+        const names = users.slice(0, 3).map(u => u.name || u.email);
+        const more = users.length - 3;
+        el.textContent = `→ ${names.join(', ')}${more > 0 ? ` +${more} more` : ''}`;
+        el.classList.add('has-users');
+      }
+    }
+    resolveRow($('insp-owner-primary').value,   'insp-owner-primary-resolved');
+    resolveRow($('insp-owner-secondary').value, 'insp-owner-secondary-resolved');
+    resolveRow($('insp-poc').value,             'insp-poc-resolved');
+
+    $('insp-owner-primary').addEventListener('input',
+      e => resolveRow(e.target.value, 'insp-owner-primary-resolved'));
+    $('insp-owner-secondary').addEventListener('input',
+      e => resolveRow(e.target.value, 'insp-owner-secondary-resolved'));
+    $('insp-poc').addEventListener('input',
+      e => resolveRow(e.target.value, 'insp-poc-resolved'));
+
+    // Save handlers — debounce-on-blur for text fields, immediate for status.
+    function saveOwner(field, value) {
+      const body = {};
+      body[field] = value;
+      return api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/owner`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    }
+    function bindBlurSave(inputId, original, onSave) {
+      const input = $(inputId);
+      let lastSaved = original;
+      input.addEventListener('blur', async () => {
+        const v = input.value;
+        if (v === lastSaved) return;
+        try {
+          await onSave(v);
+          lastSaved = v;
+          ui.toast('Saved', 'success', { duration: 1600 });
+        } catch (err) {
+          ui.toast('Could not save: ' + err.message, 'error');
+        }
+      });
+    }
+    bindBlurSave('insp-name', sel.name || '', async (v) => {
+      const value = (v || '').trim();
+      if (!value) throw new Error('Name cannot be empty');
+      await api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/rename`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: value }),
+      });
+      $('insp-name-display').textContent = value;
+    });
+    bindBlurSave('insp-owner-primary',   props.owner_primary   || '', v => saveOwner('primary',   v));
+    bindBlurSave('insp-owner-secondary', props.owner_secondary || '', v => saveOwner('secondary', v));
+    bindBlurSave('insp-poc',             props.poc             || '', v => saveOwner('poc',       v));
+    bindBlurSave('insp-notes',           props.notes           || '', async (v) => {
+      await api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/notes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: v }),
+      });
+    });
+    bindBlurSave('insp-app-link',        props.app_link        || '', async (v) => {
+      await api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/app-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: (v || '').trim() }),
+      });
+    });
+
+    // Open in checklist deep-link
+    const openLink = $('insp-open-checklist');
+    if (openLink && lid) {
+      openLink.href = `/m#p=${encodeURIComponent(lid)}&f=${encodeURIComponent(sel.id)}`;
+      openLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        openChecklistPanel(sel.id);
+      });
+    }
+
+    // Drill-in for Stages / HLs
+    const drillBtn = $('insp-drill');
+    if (drillBtn) {
+      drillBtn.addEventListener('click', () => drillInto(sel.id));
+    }
+  }
+
+  // Tiny fetch-helper used by the inspector. Mirrors the mobile helper.
+  async function api(path, opts) {
+    const r = await fetch(path, opts);
+    if (!r.ok) {
+      const t = await r.text().catch(() => '');
+      throw new Error(`HTTP ${r.status}: ${t.slice(0, 200)}`);
+    }
+    return r.json();
+  }
 
   // Re-orient legacy lane labels (horizontal, top-left) for diagrams that
   // still use bpmn:lane. The new GeoCam model has no lanes, but old diagrams
@@ -2095,7 +2745,9 @@
 
       // Owner chip (bottom-right). Resolves the role against the users table
       // so the canvas shows the actual person, not just the role label.
-      if (props.owner_primary) {
+      // Hidden by default — owners live in the checklist where they don't
+      // crowd the canvas. The toolbar's Show/Hide Owners button toggles.
+      if (state.showOwners && props.owner_primary) {
         const og = ensureSvgChild(gfx, 'geocam-owner');
         const primary = formatOwner(props.owner_primary, { max: 2 });
         const secondary = props.owner_secondary && props.owner_secondary !== props.owner_primary
@@ -2108,6 +2760,10 @@
           t2.setAttribute('text-anchor', 'end');
           t2.setAttribute('opacity', '0.7');
         }
+      } else {
+        // Toggle was turned off — drop any previously-rendered owner chip.
+        const og = gfx.querySelector(':scope > .geocam-owner');
+        if (og) og.remove();
       }
     }
   }
@@ -2213,17 +2869,69 @@
     if (!el) return;
     const bo = el.businessObject || {};
     if (bo.$type !== 'bpmn:SubProcess') return;
-    // After flattenForInlineDisplay, multi-plane diagrams are merged into a
-    // single plane so there's nothing to navigate to — the children are
-    // already visible inline. Falls back to plane-navigation for diagrams
-    // imported without flattening (e.g. legacy single-plane subProcesses).
     const plane = reg.get(el.id + '_plane');
     if (plane) canvas.setRootElement(plane);
-    // Otherwise: the subProcess is already expanded inline; the click was
-    // handled by openChecklistPanel and the user can see the children below.
-    // Zoom-to-fit on the clicked subProcess so the user's eye lands there.
     else if (typeof canvas.scrollToElement === 'function') {
       canvas.scrollToElement(el);
+    }
+  }
+
+  // Walk state.lastXml to find the bpmn:subProcess element with the given id.
+  function findSubProcessNodeById(doc, id) {
+    if (!doc || !id) return null;
+    const subs = doc.getElementsByTagNameNS(BPMN_MODEL_NS, 'subProcess');
+    for (const s of subs) if (s.getAttribute('id') === id) return s;
+    return null;
+  }
+
+  // Remove the id and any of its bpmn:subProcess descendants from expandedIds —
+  // so collapsing a Stage also forgets which inner HL the user had expanded.
+  function collapseDescendantIds(doc, id) {
+    state.expandedIds.delete(id);
+    const node = findSubProcessNodeById(doc, id);
+    if (!node) return;
+    const nested = node.getElementsByTagNameNS(BPMN_MODEL_NS, 'subProcess');
+    for (const n of nested) {
+      const nid = n.getAttribute('id');
+      if (nid) state.expandedIds.delete(nid);
+    }
+  }
+
+  // Find every sibling of the given subProcess id that's currently expanded
+  // and collapse it (along with its descendants). Enforces "only one expanded
+  // at this level" so the canvas stays readable.
+  function collapseSiblingIds(doc, id) {
+    const node = findSubProcessNodeById(doc, id);
+    if (!node || !node.parentNode) return;
+    for (const sib of [...node.parentNode.childNodes]) {
+      if (sib.nodeType !== 1 || sib === node) continue;
+      const sid = sib.getAttribute && sib.getAttribute('id');
+      if (sid && state.expandedIds.has(sid)) collapseDescendantIds(doc, sid);
+    }
+  }
+
+  // Toggle inline-expanded state for a subProcess id. Re-imports the canvas
+  // with the new layout and syncs the side-panel checklist visibility.
+  async function toggleInlineExpand(id) {
+    if (!id || !state.lastXml) return;
+    let doc;
+    try { doc = new DOMParser().parseFromString(state.lastXml, 'application/xml'); }
+    catch (_) { return; }
+    if (state.expandedIds.has(id)) {
+      collapseDescendantIds(doc, id);
+    } else {
+      collapseSiblingIds(doc, id);
+      state.expandedIds.add(id);
+    }
+    await importXML(state.lastXml);
+    if (state.expandedIds.size) {
+      openChecklistPanel(id);
+      // Panel may have been open already — push the new set so the iframe's
+      // accordion matches the canvas without waiting for openChecklistPanel's
+      // load handler.
+      postExpansionToFrame();
+    } else {
+      closeChecklistPanel();
     }
   }
 
@@ -2245,13 +2953,10 @@
       const node = document.querySelector(`.drilldown-arrow[data-drill-target="${el.id}"]`);
       if (node) {
         node.addEventListener('mousedown', (e) => { e.stopPropagation(); });
-        node.addEventListener('click', (e) => {
+        node.addEventListener('click', async (e) => {
           e.stopPropagation();
           e.preventDefault();
-          drillInto(el.id);
-          // Also open the inline checklist side panel scoped to this subProcess,
-          // so the user sees both the inner BPMN flow AND the checklist for it.
-          openChecklistPanel(el.id);
+          await toggleInlineExpand(el.id);
         });
       }
     }
@@ -2300,19 +3005,10 @@
   loadSettings();
   fetchUsers().then(() => requestAnimationFrame(restyleHierarchy));
 
-  // Default to the Versions tab on first load so the AI chat isn't the first
-  // thing a new user sees. Users/Members/Activity now live in the Team modal,
-  // not the sidebar — opened via the toolbar.
-  (function defaultToVersionsTab() {
-    for (const b of document.querySelectorAll('#tabs button')) b.classList.remove('active');
-    for (const t of document.querySelectorAll('aside#sidebar .tab-body')) t.classList.remove('active');
-    const target = document.querySelector('#tabs button[data-tab="versions"]');
-    if (target) {
-      target.classList.add('active');
-      $('tab-versions').classList.add('active');
-      refreshVersions();
-    }
-  })();
+  // Sidebar (Chat / Versions / Settings) starts hidden and stays hidden —
+  // there's no toolbar toggle anymore. The checklist panel is the primary
+  // editing surface for selected shapes (tree-shaped or flat).
+  $('sidebar').classList.add('hidden');
 
   (async function init() {
     const params = new URLSearchParams(location.search);
@@ -2321,7 +3017,6 @@
 
     if (versionParam) {
       await loadVersion(versionParam);
-      openChecklistPanel();
       return;
     }
     if (fileParam) {
@@ -2331,11 +3026,10 @@
         const xml = await r.text();
         await importXML(xml, fileParam);
         await saveSnapshot(`Loaded ${fileParam}`);
-        openChecklistPanel();
         refreshMembers();
         return;
       } catch (err) {
-        alert('Could not load ' + fileParam + ': ' + err.message);
+        ui.toast('Could not load ' + fileParam + ': ' + err.message, 'error');
       }
     }
     await importXML(EMPTY_DIAGRAM, 'untitled.bpmn');

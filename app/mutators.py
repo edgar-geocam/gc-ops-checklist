@@ -341,6 +341,67 @@ def mutate_set_notes(xml: str, leaf_id: str, notes: str) -> tuple[str, str]:
     return _xml_out(root), leaf.get("name") or leaf_id
 
 
+# ---------------------------------------------------------- owner / status
+_VALID_STATUSES = {"pending", "done", "blocked"}
+
+
+def mutate_set_owner(xml: str, leaf_id: str, *, primary=None, secondary=None,
+                    poc=None) -> tuple[str, str, dict]:
+    """Set any of the owner spiff props on a leaf or subProcess. Each kwarg
+    is optional — None means "don't change", empty string means "clear".
+    Returns (new_xml, element_name, {primary, secondary, poc} as actually set)."""
+    if primary is None and secondary is None and poc is None:
+        raise ValueError("at least one of primary/secondary/poc must be set")
+    root = ET.fromstring(xml)
+    chain = find_with_chain(root, leaf_id)
+    if not chain:
+        raise ValueError(f"element {leaf_id} not found")
+    el = chain[-1]
+    ln = local_name(el.tag)
+    if ln not in LEAF_TAGS and ln != "subProcess":
+        raise ValueError(f"{leaf_id} is not a task or subProcess")
+
+    final = {}
+    for key, value in [("owner_primary", primary), ("owner_secondary", secondary), ("poc", poc)]:
+        if value is None:
+            continue
+        v = (value or "").strip()
+        if v:
+            set_spiff_prop(el, key, v)
+            final[key] = v
+        else:
+            # remove the prop entirely
+            ext = el.find(f"{{{BPMN_NS}}}extensionElements")
+            if ext is not None:
+                props = ext.find(f"{{{SPIFF_NS}}}properties")
+                if props is not None:
+                    for p in list(props.findall(f"{{{SPIFF_NS}}}property")):
+                        if p.get("name") == key:
+                            props.remove(p)
+            final[key] = ""
+    return _xml_out(root), el.get("name") or leaf_id, final
+
+
+def mutate_set_status(xml: str, leaf_id: str, status: str) -> tuple[str, str, str]:
+    """Set status (pending|done|blocked) on a leaf and recompute parent
+    counters. Returns (new_xml, leaf_name, normalized_status)."""
+    s = (status or "").strip().lower()
+    if s not in _VALID_STATUSES:
+        raise ValueError(f"status must be one of {sorted(_VALID_STATUSES)}")
+    root = ET.fromstring(xml)
+    chain = find_with_chain(root, leaf_id)
+    if not chain:
+        raise ValueError(f"leaf {leaf_id} not found")
+    leaf = chain[-1]
+    if local_name(leaf.tag) not in LEAF_TAGS:
+        raise ValueError(f"{leaf_id} is not a leaf task")
+    set_spiff_prop(leaf, "status", s)
+    proc = root.find(f"{{{BPMN_NS}}}process")
+    if proc is not None:
+        _recompute_subprocess_counters(proc)
+    return _xml_out(root), leaf.get("name") or leaf_id, s
+
+
 # ---------------------------------------------------------- save helper
 def save_after_mutation(lineage_id: str, parent_vid, new_xml: str, summary: str):
     """Convenience: persist a mutator's output as a new version under the

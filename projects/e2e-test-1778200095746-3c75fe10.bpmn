@@ -1,0 +1,1045 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:spiffworkflow="http://spiffworkflow.org/bpmn/schema/1.0/core" id="Definitions_IndoorWalking" targetNamespace="http://geocam.xyz/bpmn/indoor-walking">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_GeoCam" name="E2E test 1778200095746" processRef="Process_IndoorWalking" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_IndoorWalking" isExecutable="true">
+
+    <bpmn:startEvent id="StartEvent_Project" name="Project Start">
+      <bpmn:outgoing>Flow_Proj_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    
+    <bpmn:subProcess id="Stage_PrePlan" name="Pre-Plan">
+      <bpmn:extensionElements>
+        <spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="stage" />
+          <spiffworkflow:property name="owner_primary" value="PM" />
+          <spiffworkflow:property name="owner_secondary" value="Dispatcher" />
+          <spiffworkflow:property name="poc" value="PM" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="3" />
+        </spiffworkflow:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Proj_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proj_2</bpmn:outgoing>
+
+      <bpmn:startEvent id="StartEvent_Stage_PrePlan"><bpmn:outgoing>Flow_PrePlan_1</bpmn:outgoing></bpmn:startEvent>
+
+      <bpmn:subProcess id="HL_JobIntakeScope" name="Project &amp; Cell Map Setup">
+        <bpmn:extensionElements>
+          <spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="hl" />
+            <spiffworkflow:property name="owner_primary" value="Dispatcher" />
+            <spiffworkflow:property name="owner_secondary" value="PM" />
+            <spiffworkflow:property name="poc" value="PM" />
+            <spiffworkflow:property name="completed" value="0" />
+            <spiffworkflow:property name="total" value="3" />
+          </spiffworkflow:properties>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_PrePlan_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_PrePlan_2</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_JobIntakeScope"><bpmn:outgoing>Flow_JIS_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_DefineScope" name="Define Site Scope (floors / AOI)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Dispatcher" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_JIS_1</bpmn:incoming><bpmn:outgoing>Flow_JIS_2</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_PlanRoute" name="Configure NTRIP &amp; Markers">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Dispatcher" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_JIS_2</bpmn:incoming><bpmn:outgoing>Flow_JIS_3</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:sendTask id="SendTask_Dispatch" name="Build Collection Cell Map (≤15k shots / cell)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Dispatcher" />
+            <spiffworkflow:property name="poc" value="Dispatcher" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_JIS_3</bpmn:incoming><bpmn:outgoing>Flow_JIS_4</bpmn:outgoing>
+        </bpmn:sendTask>
+        <bpmn:endEvent id="EndEvent_HL_JobIntakeScope"><bpmn:incoming>Flow_JIS_4</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_JIS_1" sourceRef="StartEvent_HL_JobIntakeScope" targetRef="UserTask_DefineScope" />
+        <bpmn:sequenceFlow id="Flow_JIS_2" sourceRef="UserTask_DefineScope" targetRef="UserTask_PlanRoute" />
+        <bpmn:sequenceFlow id="Flow_JIS_3" sourceRef="UserTask_PlanRoute" targetRef="SendTask_Dispatch" />
+        <bpmn:sequenceFlow id="Flow_JIS_4" sourceRef="SendTask_Dispatch" targetRef="EndEvent_HL_JobIntakeScope" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_PreTripEquipment" name="Pre-Trip Kit Check">
+        <bpmn:extensionElements>
+          <spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="hl" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="owner_secondary" value="PM" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            <spiffworkflow:property name="completed" value="0" />
+            <spiffworkflow:property name="total" value="2" />
+          </spiffworkflow:properties>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_PrePlan_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_PrePlan_3</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_PreTripEquipment"><bpmn:outgoing>Flow_PTE_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_PreTripChecks" name="Kit Inventory + Charge Batteries &amp; Phone">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_PTE_1</bpmn:incoming>
+          <bpmn:incoming>Flow_PTE_5</bpmn:incoming>
+          <bpmn:outgoing>Flow_PTE_2</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_EquipmentReady" name="Kit Ready?">
+          <bpmn:incoming>Flow_PTE_2</bpmn:incoming>
+          <bpmn:outgoing>Flow_PTE_3</bpmn:outgoing>
+          <bpmn:outgoing>Flow_PTE_4</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:userTask id="UserTask_RemediateEquipment" name="Remediate Kit Issues">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_PTE_4</bpmn:incoming><bpmn:outgoing>Flow_PTE_5</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:endEvent id="EndEvent_HL_PreTripEquipment"><bpmn:incoming>Flow_PTE_3</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_PTE_1" sourceRef="StartEvent_HL_PreTripEquipment" targetRef="UserTask_PreTripChecks" />
+        <bpmn:sequenceFlow id="Flow_PTE_2" sourceRef="UserTask_PreTripChecks" targetRef="Gateway_EquipmentReady" />
+        <bpmn:sequenceFlow id="Flow_PTE_3" name="Ready" sourceRef="Gateway_EquipmentReady" targetRef="EndEvent_HL_PreTripEquipment" />
+        <bpmn:sequenceFlow id="Flow_PTE_4" name="Not ready" sourceRef="Gateway_EquipmentReady" targetRef="UserTask_RemediateEquipment" />
+        <bpmn:sequenceFlow id="Flow_PTE_5" sourceRef="UserTask_RemediateEquipment" targetRef="UserTask_PreTripChecks" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_TestCapture" name="Test Capture &amp; Calibration">
+        <bpmn:extensionElements>
+          <spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="hl" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="owner_secondary" value="PM" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            <spiffworkflow:property name="completed" value="0" />
+            <spiffworkflow:property name="total" value="7" />
+          </spiffworkflow:properties>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_PrePlan_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_PrePlan_4</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_TestCaptureStart"><bpmn:outgoing>Flow_TC_Start</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_CameraConnection" name="Camera Power-On &amp; Hotspot Connect">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_Start</bpmn:incoming>
+          <bpmn:incoming>Flow_TC_Fail</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_Camera</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_AppSystemStatus" name="App Main-Page System Status">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_Camera</bpmn:incoming><bpmn:outgoing>Flow_TC_App</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_TestType" name="Capture Type?">
+          <bpmn:incoming>Flow_TC_App</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_Walking</bpmn:outgoing>
+          <bpmn:outgoing>Flow_TC_Driving</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:userTask id="UserTask_WalkingTestSettings" name="Indoor Test Settings (Indoor Mode, 5 SPS)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_Walking</bpmn:incoming><bpmn:outgoing>Flow_TC_WalkMerge</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_DrivingTestSettings" name="Calibration Capture (Wall + 2× CW + 2× CCW)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_Driving</bpmn:incoming><bpmn:outgoing>Flow_TC_DriveMerge</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_TestTypeMerge">
+          <bpmn:incoming>Flow_TC_WalkMerge</bpmn:incoming>
+          <bpmn:incoming>Flow_TC_DriveMerge</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_TypeOK</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:parallelGateway id="Gateway_RunFork">
+          <bpmn:incoming>Flow_TC_TypeOK</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_RunBranch</bpmn:outgoing>
+          <bpmn:outgoing>Flow_TC_MonitorBranch</bpmn:outgoing>
+        </bpmn:parallelGateway>
+        <bpmn:userTask id="UserTask_RunTestCapture" name="Run Test / Calibration Capture">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_RunBranch</bpmn:incoming><bpmn:outgoing>Flow_TC_RunJoin</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_MonitorDuringTest" name="Monitor Temps, GPS &amp; Hotspot">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_MonitorBranch</bpmn:incoming><bpmn:outgoing>Flow_TC_MonitorJoin</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:parallelGateway id="Gateway_RunJoin">
+          <bpmn:incoming>Flow_TC_RunJoin</bpmn:incoming>
+          <bpmn:incoming>Flow_TC_MonitorJoin</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_Joined</bpmn:outgoing>
+        </bpmn:parallelGateway>
+        <bpmn:userTask id="UserTask_WrapUp" name="Test Wrap-Up &amp; Upload">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+            </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_TC_Joined</bpmn:incoming><bpmn:outgoing>Flow_TC_Wrap</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_TestPass" name="Test Pass?">
+          <bpmn:incoming>Flow_TC_Wrap</bpmn:incoming>
+          <bpmn:outgoing>Flow_TC_Pass</bpmn:outgoing>
+          <bpmn:outgoing>Flow_TC_Fail</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:endEvent id="EndEvent_TestPass"><bpmn:incoming>Flow_TC_Pass</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_TC_Start" sourceRef="StartEvent_TestCaptureStart" targetRef="UserTask_CameraConnection" />
+        <bpmn:sequenceFlow id="Flow_TC_Camera" sourceRef="UserTask_CameraConnection" targetRef="UserTask_AppSystemStatus" />
+        <bpmn:sequenceFlow id="Flow_TC_App" sourceRef="UserTask_AppSystemStatus" targetRef="Gateway_TestType" />
+        <bpmn:sequenceFlow id="Flow_TC_Walking" name="Indoor test" sourceRef="Gateway_TestType" targetRef="UserTask_WalkingTestSettings" />
+        <bpmn:sequenceFlow id="Flow_TC_Driving" name="Calibration" sourceRef="Gateway_TestType" targetRef="UserTask_DrivingTestSettings" />
+        <bpmn:sequenceFlow id="Flow_TC_WalkMerge" sourceRef="UserTask_WalkingTestSettings" targetRef="Gateway_TestTypeMerge" />
+        <bpmn:sequenceFlow id="Flow_TC_DriveMerge" sourceRef="UserTask_DrivingTestSettings" targetRef="Gateway_TestTypeMerge" />
+        <bpmn:sequenceFlow id="Flow_TC_TypeOK" sourceRef="Gateway_TestTypeMerge" targetRef="Gateway_RunFork" />
+        <bpmn:sequenceFlow id="Flow_TC_RunBranch" sourceRef="Gateway_RunFork" targetRef="UserTask_RunTestCapture" />
+        <bpmn:sequenceFlow id="Flow_TC_MonitorBranch" sourceRef="Gateway_RunFork" targetRef="UserTask_MonitorDuringTest" />
+        <bpmn:sequenceFlow id="Flow_TC_RunJoin" sourceRef="UserTask_RunTestCapture" targetRef="Gateway_RunJoin" />
+        <bpmn:sequenceFlow id="Flow_TC_MonitorJoin" sourceRef="UserTask_MonitorDuringTest" targetRef="Gateway_RunJoin" />
+        <bpmn:sequenceFlow id="Flow_TC_Joined" sourceRef="Gateway_RunJoin" targetRef="UserTask_WrapUp" />
+        <bpmn:sequenceFlow id="Flow_TC_Wrap" sourceRef="UserTask_WrapUp" targetRef="Gateway_TestPass" />
+        <bpmn:sequenceFlow id="Flow_TC_Pass" name="Pass" sourceRef="Gateway_TestPass" targetRef="EndEvent_TestPass" />
+        <bpmn:sequenceFlow id="Flow_TC_Fail" name="Re-do test" sourceRef="Gateway_TestPass" targetRef="UserTask_CameraConnection" />
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="EndEvent_Stage_PrePlan"><bpmn:incoming>Flow_PrePlan_4</bpmn:incoming></bpmn:endEvent>
+
+      <bpmn:sequenceFlow id="Flow_PrePlan_1" sourceRef="StartEvent_Stage_PrePlan" targetRef="HL_JobIntakeScope" />
+      <bpmn:sequenceFlow id="Flow_PrePlan_2" sourceRef="HL_JobIntakeScope" targetRef="HL_PreTripEquipment" />
+      <bpmn:sequenceFlow id="Flow_PrePlan_3" sourceRef="HL_PreTripEquipment" targetRef="HL_TestCapture" />
+      <bpmn:sequenceFlow id="Flow_PrePlan_4" sourceRef="HL_TestCapture" targetRef="EndEvent_Stage_PrePlan" />
+    </bpmn:subProcess>
+
+    
+    <bpmn:subProcess id="Stage_Collect" name="Collect">
+      <bpmn:extensionElements>
+        <spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="stage" />
+          <spiffworkflow:property name="owner_primary" value="FieldOps" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="FieldOps" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="3" />
+        </spiffworkflow:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Proj_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proj_3</bpmn:outgoing>
+
+      <bpmn:startEvent id="StartEvent_Stage_Collect"><bpmn:outgoing>Flow_Collect_1</bpmn:outgoing></bpmn:startEvent>
+
+      <bpmn:subProcess id="HL_Mobilize" name="On-Site Setup">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="FieldLead" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="FieldLead" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="1" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Collect_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_Collect_2</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_Mobilize"><bpmn:outgoing>Flow_Mob_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:manualTask id="ManualTask_Drive" name="Travel to Site &amp; Meet POC">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Mob_1</bpmn:incoming><bpmn:outgoing>Flow_Mob_2</bpmn:outgoing>
+        </bpmn:manualTask>
+        <bpmn:endEvent id="EndEvent_HL_Mobilize"><bpmn:incoming>Flow_Mob_2</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Mob_1" sourceRef="StartEvent_HL_Mobilize" targetRef="ManualTask_Drive" />
+        <bpmn:sequenceFlow id="Flow_Mob_2" sourceRef="ManualTask_Drive" targetRef="EndEvent_HL_Mobilize" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_FieldCapture" name="Indoor Capture">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="FieldLead" />
+          <spiffworkflow:property name="owner_secondary" value="Operator" />
+          <spiffworkflow:property name="poc" value="FieldLead" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="7" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Collect_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_Collect_3</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_CaptureStart"><bpmn:outgoing>Flow_Cap1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_ParkAndMount" name="Site Tour + Place QR Codes">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap1</bpmn:incoming><bpmn:outgoing>Flow_Cap2</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_GPSWarmup" name="Lights On, Doors Propped, Plan Trunk/Branches">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap2</bpmn:incoming><bpmn:outgoing>Flow_Cap3</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_StartRecording" name="Start Capture (Outdoor Trunk for Level 1)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap3</bpmn:incoming><bpmn:outgoing>Flow_Cap4</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:manualTask id="ManualTask_DriveSegments" name="Walk Trunks, Branches &amp; Links">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap4</bpmn:incoming><bpmn:outgoing>Flow_Cap5</bpmn:outgoing>
+        </bpmn:manualTask>
+        <bpmn:userTask id="UserTask_MonitorCapture" name="Monitor Shot Count, Temps &amp; Hotspot">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap5</bpmn:incoming><bpmn:outgoing>Flow_Cap6</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_StopRecording" name="End Capture at QR / 15k Shots">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap6</bpmn:incoming><bpmn:outgoing>Flow_Cap7</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_VerifyFileCount" name="Verify Captures, Markers &amp; Lens Cleanliness">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Cap7</bpmn:incoming><bpmn:outgoing>Flow_Cap8</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:endEvent id="EndEvent_CaptureEnd"><bpmn:incoming>Flow_Cap8</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Cap1" sourceRef="StartEvent_CaptureStart" targetRef="UserTask_ParkAndMount" />
+        <bpmn:sequenceFlow id="Flow_Cap2" sourceRef="UserTask_ParkAndMount" targetRef="UserTask_GPSWarmup" />
+        <bpmn:sequenceFlow id="Flow_Cap3" sourceRef="UserTask_GPSWarmup" targetRef="UserTask_StartRecording" />
+        <bpmn:sequenceFlow id="Flow_Cap4" sourceRef="UserTask_StartRecording" targetRef="ManualTask_DriveSegments" />
+        <bpmn:sequenceFlow id="Flow_Cap5" sourceRef="ManualTask_DriveSegments" targetRef="UserTask_MonitorCapture" />
+        <bpmn:sequenceFlow id="Flow_Cap6" sourceRef="UserTask_MonitorCapture" targetRef="UserTask_StopRecording" />
+        <bpmn:sequenceFlow id="Flow_Cap7" sourceRef="UserTask_StopRecording" targetRef="UserTask_VerifyFileCount" />
+        <bpmn:sequenceFlow id="Flow_Cap8" sourceRef="UserTask_VerifyFileCount" targetRef="EndEvent_CaptureEnd" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_Demobilize" name="On-Site QC &amp; Demobilize">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="FieldLead" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="FieldLead" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="1" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Collect_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_Collect_4</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_Demobilize"><bpmn:outgoing>Flow_Dem_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:manualTask id="ManualTask_Return" name="Demobilize &amp; Return Kit">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Operator" />
+            <spiffworkflow:property name="poc" value="Operator" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_Dem_1</bpmn:incoming><bpmn:outgoing>Flow_Dem_2</bpmn:outgoing>
+        </bpmn:manualTask>
+        <bpmn:endEvent id="EndEvent_HL_Demobilize"><bpmn:incoming>Flow_Dem_2</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_Dem_1" sourceRef="StartEvent_HL_Demobilize" targetRef="ManualTask_Return" />
+        <bpmn:sequenceFlow id="Flow_Dem_2" sourceRef="ManualTask_Return" targetRef="EndEvent_HL_Demobilize" />
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="EndEvent_Stage_Collect"><bpmn:incoming>Flow_Collect_4</bpmn:incoming></bpmn:endEvent>
+
+      <bpmn:sequenceFlow id="Flow_Collect_1" sourceRef="StartEvent_Stage_Collect" targetRef="HL_Mobilize" />
+      <bpmn:sequenceFlow id="Flow_Collect_2" sourceRef="HL_Mobilize" targetRef="HL_FieldCapture" />
+      <bpmn:sequenceFlow id="Flow_Collect_3" sourceRef="HL_FieldCapture" targetRef="HL_Demobilize" />
+      <bpmn:sequenceFlow id="Flow_Collect_4" sourceRef="HL_Demobilize" targetRef="EndEvent_Stage_Collect" />
+    </bpmn:subProcess>
+
+    
+    <bpmn:subProcess id="Stage_Process" name="Process">
+      <bpmn:extensionElements><spiffworkflow:properties>
+        <spiffworkflow:property name="tier" value="stage" />
+        <spiffworkflow:property name="owner_primary" value="Office" />
+        <spiffworkflow:property name="owner_secondary" value="PM" />
+        <spiffworkflow:property name="poc" value="Office" />
+        <spiffworkflow:property name="completed" value="0" />
+        <spiffworkflow:property name="total" value="3" />
+      </spiffworkflow:properties></bpmn:extensionElements>
+      <bpmn:incoming>Flow_Proj_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proj_4</bpmn:outgoing>
+
+      <bpmn:startEvent id="StartEvent_Stage_Process"><bpmn:outgoing>Flow_Process_1</bpmn:outgoing></bpmn:startEvent>
+
+      <bpmn:subProcess id="HL_IngestQuality" name="Upload &amp; Registration QAQC">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="Office" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="Office" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="3" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Process_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_Process_2</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_IngestQuality"><bpmn:outgoing>Flow_IQ_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:serviceTask id="ServiceTask_Ingest" name="Ingest Capture to Manager">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Office" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_IQ_1</bpmn:incoming><bpmn:outgoing>Flow_IQ_2</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="ServiceTask_DataQualityCheck" name="Data Quality Check (Manager)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Office" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_IQ_2</bpmn:incoming><bpmn:outgoing>Flow_IQ_3</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:exclusiveGateway id="Gateway_QualityFilter" name="All captures registered?">
+          <bpmn:incoming>Flow_IQ_3</bpmn:incoming>
+          <bpmn:outgoing>Flow_IQ_Valid</bpmn:outgoing>
+          <bpmn:outgoing>Flow_IQ_Invalid</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:userTask id="UserTask_TriageInvalidPaths" name="Triage Unassigned / Offline Captures">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Office" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_IQ_Invalid</bpmn:incoming><bpmn:outgoing>Flow_IQ_TriageMerge</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_QualityMerge">
+          <bpmn:incoming>Flow_IQ_Valid</bpmn:incoming>
+          <bpmn:incoming>Flow_IQ_TriageMerge</bpmn:incoming>
+          <bpmn:outgoing>Flow_IQ_Done</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:endEvent id="EndEvent_HL_IngestQuality"><bpmn:incoming>Flow_IQ_Done</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_IQ_1" sourceRef="StartEvent_HL_IngestQuality" targetRef="ServiceTask_Ingest" />
+        <bpmn:sequenceFlow id="Flow_IQ_2" sourceRef="ServiceTask_Ingest" targetRef="ServiceTask_DataQualityCheck" />
+        <bpmn:sequenceFlow id="Flow_IQ_3" sourceRef="ServiceTask_DataQualityCheck" targetRef="Gateway_QualityFilter" />
+        <bpmn:sequenceFlow id="Flow_IQ_Valid" name="All registered" sourceRef="Gateway_QualityFilter" targetRef="Gateway_QualityMerge" />
+        <bpmn:sequenceFlow id="Flow_IQ_Invalid" name="Some unassigned" sourceRef="Gateway_QualityFilter" targetRef="UserTask_TriageInvalidPaths" />
+        <bpmn:sequenceFlow id="Flow_IQ_TriageMerge" sourceRef="UserTask_TriageInvalidPaths" targetRef="Gateway_QualityMerge" />
+        <bpmn:sequenceFlow id="Flow_IQ_Done" sourceRef="Gateway_QualityMerge" targetRef="EndEvent_HL_IngestQuality" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_CoverageCheck" name="Preprocessing &amp; GPS PP">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="Office" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="Office" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="1" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Process_2</bpmn:incoming>
+        <bpmn:outgoing>Flow_Process_3</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_CoverageCheck"><bpmn:outgoing>Flow_CC_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:serviceTask id="ServiceTask_Coverage" name="Run Preprocessing &amp; Coverage Check">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Office" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_CC_1</bpmn:incoming><bpmn:outgoing>Flow_CC_2</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:endEvent id="EndEvent_HL_CoverageCheck"><bpmn:incoming>Flow_CC_2</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_CC_1" sourceRef="StartEvent_HL_CoverageCheck" targetRef="ServiceTask_Coverage" />
+        <bpmn:sequenceFlow id="Flow_CC_2" sourceRef="ServiceTask_Coverage" targetRef="EndEvent_HL_CoverageCheck" />
+      </bpmn:subProcess>
+
+      <bpmn:subProcess id="HL_OfficeQA" name="SFM, QAQC &amp; Accuracy">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="Office" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="Office" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="4" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_Process_3</bpmn:incoming>
+        <bpmn:outgoing>Flow_Process_4</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_OfficeQA"><bpmn:outgoing>Flow_OQA_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_ReviewCoverageReport" name="Trigger GPS Post Processing">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Edgar" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_OQA_1</bpmn:incoming><bpmn:outgoing>Flow_OQA_2</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_SpotCheckTiles" name="GPS PP QAQC (Linus)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Linus" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_OQA_2</bpmn:incoming><bpmn:outgoing>Flow_OQA_3</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_VerifyGPSAccuracy" name="SFM QAQC via Selkies (Myles)">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Myles" />
+            <spiffworkflow:property name="poc" value="Office" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_OQA_3</bpmn:incoming><bpmn:outgoing>Flow_OQA_4</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:userTask id="UserTask_OfficeQASignoff" name="Accuracy Analysis Sign-Off">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="PM" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_OQA_4</bpmn:incoming><bpmn:outgoing>Flow_OQA_5</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="Gateway_CoveragePass" name="Accuracy meets spec?">
+          <bpmn:incoming>Flow_OQA_5</bpmn:incoming>
+          <bpmn:outgoing>Flow_OQA_Pass</bpmn:outgoing>
+          <bpmn:outgoing>Flow_OQA_Fail</bpmn:outgoing>
+        </bpmn:exclusiveGateway>
+        <bpmn:endEvent id="EndEvent_HL_OfficeQA_Pass"><bpmn:incoming>Flow_OQA_Pass</bpmn:incoming></bpmn:endEvent>
+        <bpmn:endEvent id="EndEvent_HL_OfficeQA_Fail" name="Recapture loop">
+          <bpmn:incoming>Flow_OQA_Fail</bpmn:incoming>
+          <bpmn:errorEventDefinition id="Error_NeedRecapture" />
+        </bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_OQA_1" sourceRef="StartEvent_HL_OfficeQA" targetRef="UserTask_ReviewCoverageReport" />
+        <bpmn:sequenceFlow id="Flow_OQA_2" sourceRef="UserTask_ReviewCoverageReport" targetRef="UserTask_SpotCheckTiles" />
+        <bpmn:sequenceFlow id="Flow_OQA_3" sourceRef="UserTask_SpotCheckTiles" targetRef="UserTask_VerifyGPSAccuracy" />
+        <bpmn:sequenceFlow id="Flow_OQA_4" sourceRef="UserTask_VerifyGPSAccuracy" targetRef="UserTask_OfficeQASignoff" />
+        <bpmn:sequenceFlow id="Flow_OQA_5" sourceRef="UserTask_OfficeQASignoff" targetRef="Gateway_CoveragePass" />
+        <bpmn:sequenceFlow id="Flow_OQA_Pass" name="Pass" sourceRef="Gateway_CoveragePass" targetRef="EndEvent_HL_OfficeQA_Pass" />
+        <bpmn:sequenceFlow id="Flow_OQA_Fail" name="Fail" sourceRef="Gateway_CoveragePass" targetRef="EndEvent_HL_OfficeQA_Fail" />
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="EndEvent_Stage_Process"><bpmn:incoming>Flow_Process_4</bpmn:incoming></bpmn:endEvent>
+
+      <bpmn:sequenceFlow id="Flow_Process_1" sourceRef="StartEvent_Stage_Process" targetRef="HL_IngestQuality" />
+      <bpmn:sequenceFlow id="Flow_Process_2" sourceRef="HL_IngestQuality" targetRef="HL_CoverageCheck" />
+      <bpmn:sequenceFlow id="Flow_Process_3" sourceRef="HL_CoverageCheck" targetRef="HL_OfficeQA" />
+      <bpmn:sequenceFlow id="Flow_Process_4" sourceRef="HL_OfficeQA" targetRef="EndEvent_Stage_Process" />
+    </bpmn:subProcess>
+
+    
+    <bpmn:subProcess id="Stage_CreateGISCAD" name="Create GIS / CAD">
+      <bpmn:extensionElements><spiffworkflow:properties>
+        <spiffworkflow:property name="tier" value="stage" />
+        <spiffworkflow:property name="owner_primary" value="GIS" />
+        <spiffworkflow:property name="owner_secondary" value="Office" />
+        <spiffworkflow:property name="poc" value="GIS" />
+        <spiffworkflow:property name="completed" value="0" />
+        <spiffworkflow:property name="total" value="1" />
+      </spiffworkflow:properties></bpmn:extensionElements>
+      <bpmn:incoming>Flow_Proj_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proj_5</bpmn:outgoing>
+
+      <bpmn:startEvent id="StartEvent_Stage_CreateGISCAD"><bpmn:outgoing>Flow_CGC_1</bpmn:outgoing></bpmn:startEvent>
+
+      <bpmn:subProcess id="HL_ProcessingPipeline" name="GIS Editing &amp; QAQC">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="Jerram" />
+          <spiffworkflow:property name="owner_secondary" value="GIS" />
+          <spiffworkflow:property name="poc" value="GIS" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="3" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_CGC_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_CGC_2</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_ProcessingPipeline"><bpmn:outgoing>Flow_PP_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:serviceTask id="ServiceTask_GenerateOrtho" name="Generate 360 Viewer Tiles">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="GIS" />
+            <spiffworkflow:property name="poc" value="GIS" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_PP_1</bpmn:incoming><bpmn:outgoing>Flow_PP_2</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:serviceTask id="ServiceTask_GenerateMesh" name="Generate Point Cloud / Mesh">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="GIS" />
+            <spiffworkflow:property name="poc" value="GIS" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_PP_2</bpmn:incoming><bpmn:outgoing>Flow_PP_3</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:userTask id="UserTask_PackageDeliverable" name="GIS Editing Sessions + QAQC Review">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Jerram" />
+            <spiffworkflow:property name="poc" value="GIS" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_PP_3</bpmn:incoming><bpmn:outgoing>Flow_PP_4</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:endEvent id="EndEvent_HL_ProcessingPipeline"><bpmn:incoming>Flow_PP_4</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_PP_1" sourceRef="StartEvent_HL_ProcessingPipeline" targetRef="ServiceTask_GenerateOrtho" />
+        <bpmn:sequenceFlow id="Flow_PP_2" sourceRef="ServiceTask_GenerateOrtho" targetRef="ServiceTask_GenerateMesh" />
+        <bpmn:sequenceFlow id="Flow_PP_3" sourceRef="ServiceTask_GenerateMesh" targetRef="UserTask_PackageDeliverable" />
+        <bpmn:sequenceFlow id="Flow_PP_4" sourceRef="UserTask_PackageDeliverable" targetRef="EndEvent_HL_ProcessingPipeline" />
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="EndEvent_Stage_CreateGISCAD"><bpmn:incoming>Flow_CGC_2</bpmn:incoming></bpmn:endEvent>
+
+      <bpmn:sequenceFlow id="Flow_CGC_1" sourceRef="StartEvent_Stage_CreateGISCAD" targetRef="HL_ProcessingPipeline" />
+      <bpmn:sequenceFlow id="Flow_CGC_2" sourceRef="HL_ProcessingPipeline" targetRef="EndEvent_Stage_CreateGISCAD" />
+    </bpmn:subProcess>
+
+    
+    <bpmn:subProcess id="Stage_ViewsAPI" name="Views / API">
+      <bpmn:extensionElements><spiffworkflow:properties>
+        <spiffworkflow:property name="tier" value="stage" />
+        <spiffworkflow:property name="owner_primary" value="PM" />
+        <spiffworkflow:property name="owner_secondary" value="Office" />
+        <spiffworkflow:property name="poc" value="PM" />
+        <spiffworkflow:property name="completed" value="0" />
+        <spiffworkflow:property name="total" value="1" />
+      </spiffworkflow:properties></bpmn:extensionElements>
+      <bpmn:incoming>Flow_Proj_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proj_6</bpmn:outgoing>
+
+      <bpmn:startEvent id="StartEvent_Stage_ViewsAPI"><bpmn:outgoing>Flow_VAPI_1</bpmn:outgoing></bpmn:startEvent>
+
+      <bpmn:subProcess id="HL_DeliverClose" name="Viewer Delivery">
+        <bpmn:extensionElements><spiffworkflow:properties>
+          <spiffworkflow:property name="tier" value="hl" />
+          <spiffworkflow:property name="owner_primary" value="Jerram" />
+          <spiffworkflow:property name="owner_secondary" value="PM" />
+          <spiffworkflow:property name="poc" value="PM" />
+          <spiffworkflow:property name="completed" value="0" />
+          <spiffworkflow:property name="total" value="3" />
+        </spiffworkflow:properties></bpmn:extensionElements>
+        <bpmn:incoming>Flow_VAPI_1</bpmn:incoming>
+        <bpmn:outgoing>Flow_VAPI_2</bpmn:outgoing>
+
+        <bpmn:startEvent id="StartEvent_HL_DeliverClose"><bpmn:outgoing>Flow_DC_1</bpmn:outgoing></bpmn:startEvent>
+        <bpmn:userTask id="UserTask_DeliverableReview" name="Configure Viewer Cell Map &amp; Web Map">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="Jerram" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_DC_1</bpmn:incoming><bpmn:outgoing>Flow_DC_2</bpmn:outgoing>
+        </bpmn:userTask>
+        <bpmn:sendTask id="SendTask_DeliverToClient" name="Publish &amp; Confirm Customer Access">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="PM" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_DC_2</bpmn:incoming><bpmn:outgoing>Flow_DC_3</bpmn:outgoing>
+        </bpmn:sendTask>
+        <bpmn:receiveTask id="ReceiveTask_SignOff" name="Await Customer Sign-Off">
+          <bpmn:extensionElements><spiffworkflow:properties>
+            <spiffworkflow:property name="tier" value="leaf" />
+            <spiffworkflow:property name="status" value="pending" />
+            <spiffworkflow:property name="owner_primary" value="PM" />
+            <spiffworkflow:property name="poc" value="PM" />
+          </spiffworkflow:properties></bpmn:extensionElements>
+          <bpmn:incoming>Flow_DC_3</bpmn:incoming><bpmn:outgoing>Flow_DC_4</bpmn:outgoing>
+        </bpmn:receiveTask>
+        <bpmn:endEvent id="EndEvent_HL_DeliverClose"><bpmn:incoming>Flow_DC_4</bpmn:incoming></bpmn:endEvent>
+
+        <bpmn:sequenceFlow id="Flow_DC_1" sourceRef="StartEvent_HL_DeliverClose" targetRef="UserTask_DeliverableReview" />
+        <bpmn:sequenceFlow id="Flow_DC_2" sourceRef="UserTask_DeliverableReview" targetRef="SendTask_DeliverToClient" />
+        <bpmn:sequenceFlow id="Flow_DC_3" sourceRef="SendTask_DeliverToClient" targetRef="ReceiveTask_SignOff" />
+        <bpmn:sequenceFlow id="Flow_DC_4" sourceRef="ReceiveTask_SignOff" targetRef="EndEvent_HL_DeliverClose" />
+      </bpmn:subProcess>
+
+      <bpmn:endEvent id="EndEvent_Stage_ViewsAPI"><bpmn:incoming>Flow_VAPI_2</bpmn:incoming></bpmn:endEvent>
+
+      <bpmn:sequenceFlow id="Flow_VAPI_1" sourceRef="StartEvent_Stage_ViewsAPI" targetRef="HL_DeliverClose" />
+      <bpmn:sequenceFlow id="Flow_VAPI_2" sourceRef="HL_DeliverClose" targetRef="EndEvent_Stage_ViewsAPI" />
+    </bpmn:subProcess>
+
+    <bpmn:endEvent id="EndEvent_Project" name="Project Complete">
+      <bpmn:incoming>Flow_Proj_6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Proj_1" sourceRef="StartEvent_Project" targetRef="Stage_PrePlan" />
+    <bpmn:sequenceFlow id="Flow_Proj_2" sourceRef="Stage_PrePlan" targetRef="Stage_Collect" />
+    <bpmn:sequenceFlow id="Flow_Proj_3" sourceRef="Stage_Collect" targetRef="Stage_Process" />
+    <bpmn:sequenceFlow id="Flow_Proj_4" sourceRef="Stage_Process" targetRef="Stage_CreateGISCAD" />
+    <bpmn:sequenceFlow id="Flow_Proj_5" sourceRef="Stage_CreateGISCAD" targetRef="Stage_ViewsAPI" />
+    <bpmn:sequenceFlow id="Flow_Proj_6" sourceRef="Stage_ViewsAPI" targetRef="EndEvent_Project" />
+  </bpmn:process>
+
+  
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Project">
+    <bpmndi:BPMNPlane id="BPMNPlane_Project" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_GeoCam_di" bpmnElement="Participant_GeoCam" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1480" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Project_di" bpmnElement="StartEvent_Project">
+        <dc:Bounds x="250" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="228" y="225" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stage_PrePlan_di" bpmnElement="Stage_PrePlan" isExpanded="false">
+        <dc:Bounds x="340" y="150" width="200" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stage_Collect_di" bpmnElement="Stage_Collect" isExpanded="false">
+        <dc:Bounds x="590" y="150" width="200" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stage_Process_di" bpmnElement="Stage_Process" isExpanded="false">
+        <dc:Bounds x="840" y="150" width="200" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stage_CreateGISCAD_di" bpmnElement="Stage_CreateGISCAD" isExpanded="false">
+        <dc:Bounds x="1090" y="150" width="200" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Stage_ViewsAPI_di" bpmnElement="Stage_ViewsAPI" isExpanded="false">
+        <dc:Bounds x="1340" y="150" width="200" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Project_di" bpmnElement="EndEvent_Project">
+        <dc:Bounds x="1582" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1560" y="225" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Proj_1_di" bpmnElement="Flow_Proj_1"><di:waypoint x="286" y="200" /><di:waypoint x="340" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proj_2_di" bpmnElement="Flow_Proj_2"><di:waypoint x="540" y="200" /><di:waypoint x="590" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proj_3_di" bpmnElement="Flow_Proj_3"><di:waypoint x="790" y="200" /><di:waypoint x="840" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proj_4_di" bpmnElement="Flow_Proj_4"><di:waypoint x="1040" y="200" /><di:waypoint x="1090" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proj_5_di" bpmnElement="Flow_Proj_5"><di:waypoint x="1290" y="200" /><di:waypoint x="1340" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proj_6_di" bpmnElement="Flow_Proj_6"><di:waypoint x="1540" y="200" /><di:waypoint x="1582" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage_PrePlan">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage_PrePlan" bpmnElement="Stage_PrePlan">
+      <bpmndi:BPMNShape id="StartEvent_Stage_PrePlan_di" bpmnElement="StartEvent_Stage_PrePlan"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_JobIntakeScope_di" bpmnElement="HL_JobIntakeScope" isExpanded="false"><dc:Bounds x="240" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_PreTripEquipment_di" bpmnElement="HL_PreTripEquipment" isExpanded="false"><dc:Bounds x="490" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_TestCapture_di" bpmnElement="HL_TestCapture" isExpanded="false"><dc:Bounds x="740" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Stage_PrePlan_di" bpmnElement="EndEvent_Stage_PrePlan"><dc:Bounds x="982" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PrePlan_1_di" bpmnElement="Flow_PrePlan_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrePlan_2_di" bpmnElement="Flow_PrePlan_2"><di:waypoint x="440" y="200" /><di:waypoint x="490" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrePlan_3_di" bpmnElement="Flow_PrePlan_3"><di:waypoint x="690" y="200" /><di:waypoint x="740" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrePlan_4_di" bpmnElement="Flow_PrePlan_4"><di:waypoint x="940" y="200" /><di:waypoint x="982" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage_Collect">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage_Collect" bpmnElement="Stage_Collect">
+      <bpmndi:BPMNShape id="StartEvent_Stage_Collect_di" bpmnElement="StartEvent_Stage_Collect"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_Mobilize_di" bpmnElement="HL_Mobilize" isExpanded="false"><dc:Bounds x="240" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_FieldCapture_di" bpmnElement="HL_FieldCapture" isExpanded="false"><dc:Bounds x="490" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_Demobilize_di" bpmnElement="HL_Demobilize" isExpanded="false"><dc:Bounds x="740" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Stage_Collect_di" bpmnElement="EndEvent_Stage_Collect"><dc:Bounds x="982" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Collect_1_di" bpmnElement="Flow_Collect_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_2_di" bpmnElement="Flow_Collect_2"><di:waypoint x="440" y="200" /><di:waypoint x="490" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_3_di" bpmnElement="Flow_Collect_3"><di:waypoint x="690" y="200" /><di:waypoint x="740" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Collect_4_di" bpmnElement="Flow_Collect_4"><di:waypoint x="940" y="200" /><di:waypoint x="982" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage_Process">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage_Process" bpmnElement="Stage_Process">
+      <bpmndi:BPMNShape id="StartEvent_Stage_Process_di" bpmnElement="StartEvent_Stage_Process"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_IngestQuality_di" bpmnElement="HL_IngestQuality" isExpanded="false"><dc:Bounds x="240" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_CoverageCheck_di" bpmnElement="HL_CoverageCheck" isExpanded="false"><dc:Bounds x="490" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_OfficeQA_di" bpmnElement="HL_OfficeQA" isExpanded="false"><dc:Bounds x="740" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Stage_Process_di" bpmnElement="EndEvent_Stage_Process"><dc:Bounds x="982" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Process_1_di" bpmnElement="Flow_Process_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Process_2_di" bpmnElement="Flow_Process_2"><di:waypoint x="440" y="200" /><di:waypoint x="490" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Process_3_di" bpmnElement="Flow_Process_3"><di:waypoint x="690" y="200" /><di:waypoint x="740" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Process_4_di" bpmnElement="Flow_Process_4"><di:waypoint x="940" y="200" /><di:waypoint x="982" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage_CreateGISCAD">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage_CreateGISCAD" bpmnElement="Stage_CreateGISCAD">
+      <bpmndi:BPMNShape id="StartEvent_Stage_CreateGISCAD_di" bpmnElement="StartEvent_Stage_CreateGISCAD"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_ProcessingPipeline_di" bpmnElement="HL_ProcessingPipeline" isExpanded="false"><dc:Bounds x="240" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Stage_CreateGISCAD_di" bpmnElement="EndEvent_Stage_CreateGISCAD"><dc:Bounds x="482" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_CGC_1_di" bpmnElement="Flow_CGC_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CGC_2_di" bpmnElement="Flow_CGC_2"><di:waypoint x="440" y="200" /><di:waypoint x="482" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Stage_ViewsAPI">
+    <bpmndi:BPMNPlane id="BPMNPlane_Stage_ViewsAPI" bpmnElement="Stage_ViewsAPI">
+      <bpmndi:BPMNShape id="StartEvent_Stage_ViewsAPI_di" bpmnElement="StartEvent_Stage_ViewsAPI"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="HL_DeliverClose_di" bpmnElement="HL_DeliverClose" isExpanded="false"><dc:Bounds x="240" y="150" width="200" height="100" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Stage_ViewsAPI_di" bpmnElement="EndEvent_Stage_ViewsAPI"><dc:Bounds x="482" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_VAPI_1_di" bpmnElement="Flow_VAPI_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_VAPI_2_di" bpmnElement="Flow_VAPI_2"><di:waypoint x="440" y="200" /><di:waypoint x="482" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_JobIntakeScope">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_JobIntakeScope" bpmnElement="HL_JobIntakeScope">
+      <bpmndi:BPMNShape id="StartEvent_HL_JobIntakeScope_di" bpmnElement="StartEvent_HL_JobIntakeScope"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_DefineScope_di" bpmnElement="UserTask_DefineScope"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_PlanRoute_di" bpmnElement="UserTask_PlanRoute"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_Dispatch_di" bpmnElement="SendTask_Dispatch"><dc:Bounds x="540" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_JobIntakeScope_di" bpmnElement="EndEvent_HL_JobIntakeScope"><dc:Bounds x="682" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_JIS_1_di" bpmnElement="Flow_JIS_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_JIS_2_di" bpmnElement="Flow_JIS_2"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_JIS_3_di" bpmnElement="Flow_JIS_3"><di:waypoint x="490" y="200" /><di:waypoint x="540" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_JIS_4_di" bpmnElement="Flow_JIS_4"><di:waypoint x="640" y="200" /><di:waypoint x="682" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_PreTripEquipment">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_PreTripEquipment" bpmnElement="HL_PreTripEquipment">
+      <bpmndi:BPMNShape id="StartEvent_HL_PreTripEquipment_di" bpmnElement="StartEvent_HL_PreTripEquipment"><dc:Bounds x="162" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_PreTripChecks_di" bpmnElement="UserTask_PreTripChecks"><dc:Bounds x="240" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EquipmentReady_di" bpmnElement="Gateway_EquipmentReady" isMarkerVisible="true"><dc:Bounds x="395" y="215" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="375" y="185" width="91" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_RemediateEquipment_di" bpmnElement="UserTask_RemediateEquipment"><dc:Bounds x="370" y="80" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_PreTripEquipment_di" bpmnElement="EndEvent_HL_PreTripEquipment"><dc:Bounds x="502" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PTE_1_di" bpmnElement="Flow_PTE_1"><di:waypoint x="198" y="240" /><di:waypoint x="240" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PTE_2_di" bpmnElement="Flow_PTE_2"><di:waypoint x="340" y="240" /><di:waypoint x="395" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PTE_3_di" bpmnElement="Flow_PTE_3"><di:waypoint x="445" y="240" /><di:waypoint x="502" y="240" /><bpmndi:BPMNLabel><dc:Bounds x="455" y="222" width="32" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PTE_4_di" bpmnElement="Flow_PTE_4"><di:waypoint x="420" y="215" /><di:waypoint x="420" y="160" /><bpmndi:BPMNLabel><dc:Bounds x="424" y="180" width="55" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PTE_5_di" bpmnElement="Flow_PTE_5"><di:waypoint x="370" y="120" /><di:waypoint x="290" y="120" /><di:waypoint x="290" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_TestCapture">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_TestCapture" bpmnElement="HL_TestCapture">
+      <bpmndi:BPMNShape id="StartEvent_TestCaptureStart_di" bpmnElement="StartEvent_TestCaptureStart"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_CameraConnection_di" bpmnElement="UserTask_CameraConnection"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_AppSystemStatus_di" bpmnElement="UserTask_AppSystemStatus"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestType_di" bpmnElement="Gateway_TestType" isMarkerVisible="true"><dc:Bounds x="565" y="175" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="555" y="145" width="70" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_WalkingTestSettings_di" bpmnElement="UserTask_WalkingTestSettings"><dc:Bounds x="690" y="90" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_DrivingTestSettings_di" bpmnElement="UserTask_DrivingTestSettings"><dc:Bounds x="690" y="230" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestTypeMerge_di" bpmnElement="Gateway_TestTypeMerge" isMarkerVisible="true"><dc:Bounds x="865" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RunFork_di" bpmnElement="Gateway_RunFork"><dc:Bounds x="965" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_RunTestCapture_di" bpmnElement="UserTask_RunTestCapture"><dc:Bounds x="1090" y="90" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_MonitorDuringTest_di" bpmnElement="UserTask_MonitorDuringTest"><dc:Bounds x="1090" y="230" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RunJoin_di" bpmnElement="Gateway_RunJoin"><dc:Bounds x="1265" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_WrapUp_di" bpmnElement="UserTask_WrapUp"><dc:Bounds x="1390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_TestPass_di" bpmnElement="Gateway_TestPass" isMarkerVisible="true"><dc:Bounds x="1565" y="175" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1555" y="145" width="70" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_TestPass_di" bpmnElement="EndEvent_TestPass"><dc:Bounds x="1700" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_TC_Start_di" bpmnElement="Flow_TC_Start"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Camera_di" bpmnElement="Flow_TC_Camera"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_App_di" bpmnElement="Flow_TC_App"><di:waypoint x="490" y="200" /><di:waypoint x="565" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Walking_di" bpmnElement="Flow_TC_Walking"><di:waypoint x="590" y="175" /><di:waypoint x="590" y="130" /><di:waypoint x="690" y="130" /><bpmndi:BPMNLabel><dc:Bounds x="600" y="135" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Driving_di" bpmnElement="Flow_TC_Driving"><di:waypoint x="590" y="225" /><di:waypoint x="590" y="270" /><di:waypoint x="690" y="270" /><bpmndi:BPMNLabel><dc:Bounds x="600" y="252" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_WalkMerge_di" bpmnElement="Flow_TC_WalkMerge"><di:waypoint x="790" y="130" /><di:waypoint x="890" y="130" /><di:waypoint x="890" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_DriveMerge_di" bpmnElement="Flow_TC_DriveMerge"><di:waypoint x="790" y="270" /><di:waypoint x="890" y="270" /><di:waypoint x="890" y="225" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_TypeOK_di" bpmnElement="Flow_TC_TypeOK"><di:waypoint x="915" y="200" /><di:waypoint x="965" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_RunBranch_di" bpmnElement="Flow_TC_RunBranch"><di:waypoint x="990" y="175" /><di:waypoint x="990" y="130" /><di:waypoint x="1090" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_MonitorBranch_di" bpmnElement="Flow_TC_MonitorBranch"><di:waypoint x="990" y="225" /><di:waypoint x="990" y="270" /><di:waypoint x="1090" y="270" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_RunJoin_di" bpmnElement="Flow_TC_RunJoin"><di:waypoint x="1190" y="130" /><di:waypoint x="1290" y="130" /><di:waypoint x="1290" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_MonitorJoin_di" bpmnElement="Flow_TC_MonitorJoin"><di:waypoint x="1190" y="270" /><di:waypoint x="1290" y="270" /><di:waypoint x="1290" y="225" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Joined_di" bpmnElement="Flow_TC_Joined"><di:waypoint x="1315" y="200" /><di:waypoint x="1390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Wrap_di" bpmnElement="Flow_TC_Wrap"><di:waypoint x="1490" y="200" /><di:waypoint x="1565" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Pass_di" bpmnElement="Flow_TC_Pass"><di:waypoint x="1615" y="200" /><di:waypoint x="1700" y="200" /><bpmndi:BPMNLabel><dc:Bounds x="1635" y="182" width="22" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_TC_Fail_di" bpmnElement="Flow_TC_Fail"><di:waypoint x="1590" y="175" /><di:waypoint x="1590" y="50" /><di:waypoint x="290" y="50" /><di:waypoint x="290" y="160" /><bpmndi:BPMNLabel><dc:Bounds x="900" y="32" width="60" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_Mobilize">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_Mobilize" bpmnElement="HL_Mobilize">
+      <bpmndi:BPMNShape id="StartEvent_HL_Mobilize_di" bpmnElement="StartEvent_HL_Mobilize"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManualTask_Drive_di" bpmnElement="ManualTask_Drive"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_Mobilize_di" bpmnElement="EndEvent_HL_Mobilize"><dc:Bounds x="382" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Mob_1_di" bpmnElement="Flow_Mob_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Mob_2_di" bpmnElement="Flow_Mob_2"><di:waypoint x="340" y="200" /><di:waypoint x="382" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_FieldCapture">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_FieldCapture" bpmnElement="HL_FieldCapture">
+      <bpmndi:BPMNShape id="StartEvent_CaptureStart_di" bpmnElement="StartEvent_CaptureStart"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ParkAndMount_di" bpmnElement="UserTask_ParkAndMount"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_GPSWarmup_di" bpmnElement="UserTask_GPSWarmup"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_StartRecording_di" bpmnElement="UserTask_StartRecording"><dc:Bounds x="540" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManualTask_DriveSegments_di" bpmnElement="ManualTask_DriveSegments"><dc:Bounds x="690" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_MonitorCapture_di" bpmnElement="UserTask_MonitorCapture"><dc:Bounds x="840" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_StopRecording_di" bpmnElement="UserTask_StopRecording"><dc:Bounds x="990" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_VerifyFileCount_di" bpmnElement="UserTask_VerifyFileCount"><dc:Bounds x="1140" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CaptureEnd_di" bpmnElement="EndEvent_CaptureEnd"><dc:Bounds x="1290" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Cap1_di" bpmnElement="Flow_Cap1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap2_di" bpmnElement="Flow_Cap2"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap3_di" bpmnElement="Flow_Cap3"><di:waypoint x="490" y="200" /><di:waypoint x="540" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap4_di" bpmnElement="Flow_Cap4"><di:waypoint x="640" y="200" /><di:waypoint x="690" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap5_di" bpmnElement="Flow_Cap5"><di:waypoint x="790" y="200" /><di:waypoint x="840" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap6_di" bpmnElement="Flow_Cap6"><di:waypoint x="940" y="200" /><di:waypoint x="990" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap7_di" bpmnElement="Flow_Cap7"><di:waypoint x="1090" y="200" /><di:waypoint x="1140" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cap8_di" bpmnElement="Flow_Cap8"><di:waypoint x="1240" y="200" /><di:waypoint x="1290" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_Demobilize">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_Demobilize" bpmnElement="HL_Demobilize">
+      <bpmndi:BPMNShape id="StartEvent_HL_Demobilize_di" bpmnElement="StartEvent_HL_Demobilize"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ManualTask_Return_di" bpmnElement="ManualTask_Return"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_Demobilize_di" bpmnElement="EndEvent_HL_Demobilize"><dc:Bounds x="382" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Dem_1_di" bpmnElement="Flow_Dem_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Dem_2_di" bpmnElement="Flow_Dem_2"><di:waypoint x="340" y="200" /><di:waypoint x="382" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_IngestQuality">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_IngestQuality" bpmnElement="HL_IngestQuality">
+      <bpmndi:BPMNShape id="StartEvent_HL_IngestQuality_di" bpmnElement="StartEvent_HL_IngestQuality"><dc:Bounds x="162" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_Ingest_di" bpmnElement="ServiceTask_Ingest"><dc:Bounds x="240" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_DataQualityCheck_di" bpmnElement="ServiceTask_DataQualityCheck"><dc:Bounds x="390" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_QualityFilter_di" bpmnElement="Gateway_QualityFilter" isMarkerVisible="true"><dc:Bounds x="545" y="215" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="525" y="185" width="91" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_TriageInvalidPaths_di" bpmnElement="UserTask_TriageInvalidPaths"><dc:Bounds x="520" y="80" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_QualityMerge_di" bpmnElement="Gateway_QualityMerge" isMarkerVisible="true"><dc:Bounds x="675" y="215" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_IngestQuality_di" bpmnElement="EndEvent_HL_IngestQuality"><dc:Bounds x="772" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_IQ_1_di" bpmnElement="Flow_IQ_1"><di:waypoint x="198" y="240" /><di:waypoint x="240" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_2_di" bpmnElement="Flow_IQ_2"><di:waypoint x="340" y="240" /><di:waypoint x="390" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_3_di" bpmnElement="Flow_IQ_3"><di:waypoint x="490" y="240" /><di:waypoint x="545" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_Valid_di" bpmnElement="Flow_IQ_Valid"><di:waypoint x="595" y="240" /><di:waypoint x="675" y="240" /><bpmndi:BPMNLabel><dc:Bounds x="610" y="222" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_Invalid_di" bpmnElement="Flow_IQ_Invalid"><di:waypoint x="570" y="215" /><di:waypoint x="570" y="160" /><bpmndi:BPMNLabel><dc:Bounds x="576" y="180" width="80" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_TriageMerge_di" bpmnElement="Flow_IQ_TriageMerge"><di:waypoint x="620" y="120" /><di:waypoint x="700" y="120" /><di:waypoint x="700" y="215" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IQ_Done_di" bpmnElement="Flow_IQ_Done"><di:waypoint x="725" y="240" /><di:waypoint x="772" y="240" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_CoverageCheck">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_CoverageCheck" bpmnElement="HL_CoverageCheck">
+      <bpmndi:BPMNShape id="StartEvent_HL_CoverageCheck_di" bpmnElement="StartEvent_HL_CoverageCheck"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_Coverage_di" bpmnElement="ServiceTask_Coverage"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_CoverageCheck_di" bpmnElement="EndEvent_HL_CoverageCheck"><dc:Bounds x="382" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_CC_1_di" bpmnElement="Flow_CC_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_CC_2_di" bpmnElement="Flow_CC_2"><di:waypoint x="340" y="200" /><di:waypoint x="382" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_OfficeQA">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_OfficeQA" bpmnElement="HL_OfficeQA">
+      <bpmndi:BPMNShape id="StartEvent_HL_OfficeQA_di" bpmnElement="StartEvent_HL_OfficeQA"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_ReviewCoverageReport_di" bpmnElement="UserTask_ReviewCoverageReport"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_SpotCheckTiles_di" bpmnElement="UserTask_SpotCheckTiles"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_VerifyGPSAccuracy_di" bpmnElement="UserTask_VerifyGPSAccuracy"><dc:Bounds x="540" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_OfficeQASignoff_di" bpmnElement="UserTask_OfficeQASignoff"><dc:Bounds x="690" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CoveragePass_di" bpmnElement="Gateway_CoveragePass" isMarkerVisible="true"><dc:Bounds x="845" y="175" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="840" y="145" width="60" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_OfficeQA_Pass_di" bpmnElement="EndEvent_HL_OfficeQA_Pass"><dc:Bounds x="952" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_OfficeQA_Fail_di" bpmnElement="EndEvent_HL_OfficeQA_Fail"><dc:Bounds x="852" y="62" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="827" y="40" width="86" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_OQA_1_di" bpmnElement="Flow_OQA_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_2_di" bpmnElement="Flow_OQA_2"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_3_di" bpmnElement="Flow_OQA_3"><di:waypoint x="490" y="200" /><di:waypoint x="540" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_4_di" bpmnElement="Flow_OQA_4"><di:waypoint x="640" y="200" /><di:waypoint x="690" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_5_di" bpmnElement="Flow_OQA_5"><di:waypoint x="790" y="200" /><di:waypoint x="845" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_Pass_di" bpmnElement="Flow_OQA_Pass"><di:waypoint x="895" y="200" /><di:waypoint x="952" y="200" /><bpmndi:BPMNLabel><dc:Bounds x="905" y="182" width="22" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OQA_Fail_di" bpmnElement="Flow_OQA_Fail"><di:waypoint x="870" y="175" /><di:waypoint x="870" y="98" /><bpmndi:BPMNLabel><dc:Bounds x="876" y="130" width="22" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_ProcessingPipeline">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_ProcessingPipeline" bpmnElement="HL_ProcessingPipeline">
+      <bpmndi:BPMNShape id="StartEvent_HL_ProcessingPipeline_di" bpmnElement="StartEvent_HL_ProcessingPipeline"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_GenerateOrtho_di" bpmnElement="ServiceTask_GenerateOrtho"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_GenerateMesh_di" bpmnElement="ServiceTask_GenerateMesh"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_PackageDeliverable_di" bpmnElement="UserTask_PackageDeliverable"><dc:Bounds x="540" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_ProcessingPipeline_di" bpmnElement="EndEvent_HL_ProcessingPipeline"><dc:Bounds x="682" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PP_1_di" bpmnElement="Flow_PP_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PP_2_di" bpmnElement="Flow_PP_2"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PP_3_di" bpmnElement="Flow_PP_3"><di:waypoint x="490" y="200" /><di:waypoint x="540" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PP_4_di" bpmnElement="Flow_PP_4"><di:waypoint x="640" y="200" /><di:waypoint x="682" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_HL_DeliverClose">
+    <bpmndi:BPMNPlane id="BPMNPlane_HL_DeliverClose" bpmnElement="HL_DeliverClose">
+      <bpmndi:BPMNShape id="StartEvent_HL_DeliverClose_di" bpmnElement="StartEvent_HL_DeliverClose"><dc:Bounds x="162" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_DeliverableReview_di" bpmnElement="UserTask_DeliverableReview"><dc:Bounds x="240" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SendTask_DeliverToClient_di" bpmnElement="SendTask_DeliverToClient"><dc:Bounds x="390" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ReceiveTask_SignOff_di" bpmnElement="ReceiveTask_SignOff"><dc:Bounds x="540" y="160" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_HL_DeliverClose_di" bpmnElement="EndEvent_HL_DeliverClose"><dc:Bounds x="682" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_DC_1_di" bpmnElement="Flow_DC_1"><di:waypoint x="198" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DC_2_di" bpmnElement="Flow_DC_2"><di:waypoint x="340" y="200" /><di:waypoint x="390" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DC_3_di" bpmnElement="Flow_DC_3"><di:waypoint x="490" y="200" /><di:waypoint x="540" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_DC_4_di" bpmnElement="Flow_DC_4"><di:waypoint x="640" y="200" /><di:waypoint x="682" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</bpmn:definitions>

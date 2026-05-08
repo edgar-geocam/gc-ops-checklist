@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0ad00a3" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.23.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.4.0">
+  <bpmn:process id="pii-web-qaqc" name="PII Web QAQC" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_1dypwok</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="download" name="Download">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="=&#34;bot:dockerScriptTask-&#34;+string(priority)" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=[&#34;images&#34;]" target="required" />
+          <zeebe:input source="=&#34;/geocam_software/workflow-scripts/run_sh.sh&#34;" target="script" />
+          <zeebe:input source="=&#34;-m /scratch/$sitename/&#34; + reference + &#34; -v &#34;+version + &#34; -s download_to_scratch.sh&#34; + &#34; -- -i &#34; + string(workflowId) + &#34; -f &#39;&#34; + string join(required,&#34;,&#34;) + &#34;&#39;&#34;" target="scriptArguments" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1dypwok</bpmn:incoming>
+      <bpmn:outgoing>Flow_130ey96</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="run_pii" name="Run PII">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="=&#34;bot:dockerGCMLTask-&#34;+string(priority)" retries="0" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#34;/geocam_software/workflow-scripts/run_pii.sh&#34;" target="script" />
+          <zeebe:input source="=&#34;-m /scratch/$sitename/&#34; + reference + &#34; -v &#34;+version + &#34; -s &#34;+slug" target="scriptArguments" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_130ey96</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ssxn0f</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1dypwok" sourceRef="StartEvent_1" targetRef="download" />
+    <bpmn:sequenceFlow id="Flow_130ey96" sourceRef="download" targetRef="run_pii" />
+    <bpmn:endEvent id="Event_14mkfcv">
+      <bpmn:incoming>Flow_qaqc_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="upload" name="upload">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="=&#34;bot:dockerScriptTask-&#34;+string(priority)" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#34;/geocam_software/workflow-scripts/run_sh.sh&#34;" target="script" />
+          <zeebe:input source="=&#34;-m /scratch/$sitename/&#34; + reference + &#34; -v &#34;+version + &#34; -s upload_to_storage.sh&#34; + &#34; -- -i &#34; + slug + &#34; -k &#34; + string(piKey)" target="scriptArguments" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ssxn0f</bpmn:incoming>
+      <bpmn:outgoing>Flow_00i5l3c</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="check_outputs" name="Check outputs">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="manager:checkOutputs" retries="0" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=[&#34;images&#34;,&#34;image_service&#34;,&#34;segmentations&#34;]" target="required" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_04ysk3z</bpmn:incoming>
+      <bpmn:outgoing>Flow_11ry3qj</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="qaqc_pii_output" name="QAQC PII blurring (faces + plates)">
+      <bpmn:documentation>Sample-review the PII output for this cell. Open the cell in the Manager and the map viewer in the Viewer, then sweep the imagery for missed or insufficient blurring of faces and license plates.
+
+Cell editor:  https://production.geocam.io/projects/{projectSlug}/cells/{slug}/edit
+Map viewer:   https://production.geocam.io/viewer/map/cell+{slug}+{version}
+
+Reject criteria - re-run PII if any are true:
+  - Any recognisable face (frontal or 3/4 profile) within ~20 m of the camera
+  - Any readable license plate (US/EU plates, &#62;= ~30 px wide on shot)
+  - Systematic miss (entire side of street unblurred, blurring stops at a known point)
+
+Accept criteria - sign off if:
+  - Distant pedestrians / faces &lt;15 px tall acceptable un-blurred
+  - Plates that are angled / blurred by motion already are OK
+  - At least 50 sample shots across the cell reviewed (use the segmentations layer to find pedestrian / vehicle hits)
+
+Record outcome, reviewer initials, and any reject reasons in the comments.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition assignee="qaqc_pii_reviewer" />
+        <zeebe:taskHeaders>
+          <zeebe:header key="cell_editor_url" value="=&#34;https://production.geocam.io/projects/&#34; + projectSlug + &#34;/cells/&#34; + slug + &#34;/edit&#34;" />
+          <zeebe:header key="map_viewer_url" value="=&#34;https://production.geocam.io/viewer/map/cell+&#34; + slug + &#34;+&#34; + string(version)" />
+          <zeebe:header key="reviewer_role" value="qaqc_pii" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_11ry3qj</bpmn:incoming>
+      <bpmn:outgoing>Flow_qaqc_to_end</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_00i5l3c" sourceRef="upload" targetRef="register_image_service" />
+    <bpmn:sequenceFlow id="Flow_11ry3qj" sourceRef="check_outputs" targetRef="qaqc_pii_output" />
+    <bpmn:sequenceFlow id="Flow_qaqc_to_end" sourceRef="qaqc_pii_output" targetRef="Event_14mkfcv" />
+    <bpmn:sequenceFlow id="Flow_0ssxn0f" sourceRef="run_pii" targetRef="upload" />
+    <bpmn:serviceTask id="register_image_service" name="Register image service">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="manager:registerImageService" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_00i5l3c</bpmn:incoming>
+      <bpmn:outgoing>Flow_04ysk3z</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_04ysk3z" sourceRef="register_image_service" targetRef="check_outputs" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="pii-web-qaqc">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="179" y="99" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1wx7yqg_di" bpmnElement="download">
+        <dc:Bounds x="270" y="77" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_043tvq5_di" bpmnElement="run_pii">
+        <dc:Bounds x="500" y="77" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_14mkfcv_di" bpmnElement="Event_14mkfcv">
+        <dc:Bounds x="1322" y="99" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1aonx8s_di" bpmnElement="upload">
+        <dc:Bounds x="680" y="77" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_0tll3v0" bpmnElement="check_outputs">
+        <dc:Bounds x="1010" y="77" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_04va7zv_di" bpmnElement="register_image_service">
+        <dc:Bounds x="840" y="77" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="qaqc_pii_output_di" bpmnElement="qaqc_pii_output">
+        <dc:Bounds x="1170" y="77" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1dypwok_di" bpmnElement="Flow_1dypwok">
+        <di:waypoint x="215" y="117" />
+        <di:waypoint x="270" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_130ey96_di" bpmnElement="Flow_130ey96">
+        <di:waypoint x="370" y="117" />
+        <di:waypoint x="500" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00i5l3c_di" bpmnElement="Flow_00i5l3c">
+        <di:waypoint x="780" y="117" />
+        <di:waypoint x="840" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11ry3qj_di" bpmnElement="Flow_11ry3qj">
+        <di:waypoint x="1110" y="117" />
+        <di:waypoint x="1170" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_qaqc_to_end_di" bpmnElement="Flow_qaqc_to_end">
+        <di:waypoint x="1270" y="117" />
+        <di:waypoint x="1322" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ssxn0f_di" bpmnElement="Flow_0ssxn0f">
+        <di:waypoint x="600" y="117" />
+        <di:waypoint x="680" y="117" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04ysk3z_di" bpmnElement="Flow_04ysk3z">
+        <di:waypoint x="940" y="117" />
+        <di:waypoint x="1010" y="117" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

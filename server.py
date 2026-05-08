@@ -37,6 +37,8 @@ from app.mutators import (
     mutate_rename_leaf,
     mutate_set_app_link,
     mutate_set_notes,
+    mutate_set_owner,
+    mutate_set_status,
     save_after_mutation,
 )
 from app.tree import build_project_tree, latest_version_xml, save_version
@@ -619,6 +621,57 @@ def project_rename_leaf(lineage_id, task_id):
         summary=f"Renamed '{old_name}' → '{new_name}'",
     )
     return jsonify(saved)
+
+
+@app.post("/api/project/<lineage_id>/leaf/<task_id>/owner")
+def project_set_owner(lineage_id, task_id):
+    data = request.get_json(silent=True) or {}
+    primary   = data.get("primary",   None)
+    secondary = data.get("secondary", None)
+    poc       = data.get("poc",       None)
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, leaf_name, final = mutate_set_owner(
+            latest_xml, task_id,
+            primary=primary, secondary=secondary, poc=poc,
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+
+    parts = []
+    if "owner_primary"   in final: parts.append(f"owner={final['owner_primary'] or '∅'}")
+    if "owner_secondary" in final: parts.append(f"2nd={final['owner_secondary'] or '∅'}")
+    if "poc"             in final: parts.append(f"poc={final['poc'] or '∅'}")
+    summary = f"Set {', '.join(parts)} on '{leaf_name}'"
+    saved = save_after_mutation(lineage_id, parent_vid, new_xml, summary=summary)
+    return jsonify({**saved, **final})
+
+
+@app.post("/api/project/<lineage_id>/leaf/<task_id>/status")
+def project_set_status(lineage_id, task_id):
+    data = request.get_json(silent=True) or {}
+    status = (data.get("status") or "").strip().lower()
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, leaf_name, final = mutate_set_status(latest_xml, task_id, status)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+
+    saved = save_after_mutation(
+        lineage_id, parent_vid, new_xml,
+        summary=f"Set status={final} on '{leaf_name}'",
+    )
+    return jsonify({**saved, "status": final})
 
 
 @app.post("/api/project/<lineage_id>/leaf/<task_id>/move")

@@ -39,27 +39,24 @@ def test_templates_picker_button_reopens(page, base_url):
 def test_show_hide_button_labels(page, fresh_project, base_url):
     page.goto(f"{base_url}/?version={fresh_project.first_version_id}")
     page.wait_for_selector("#canvas", state="visible")
-    # Sidebar visible (so tabs are reachable); checklist auto-opens.
-    expect(page.locator("#ai-toggle")).to_have_text("Hide AI")
-    expect(page.locator("#btn-checklist")).to_have_text("Hide Checklist", timeout=5_000)
-    page.click("#btn-checklist")
-    expect(page.locator("#btn-checklist")).to_have_text("Show Checklist")
+    # Checklist starts hidden — only opens once the user expands a Stage/HL
+    # inline or clicks Show Checklist. The AI-sidebar toggle was removed, so
+    # there's nothing else to assert here besides the checklist + palette.
+    expect(page.locator("#ai-toggle")).to_have_count(0)
+    expect(page.locator("#btn-checklist")).to_have_text("Show Checklist", timeout=5_000)
     page.click("#btn-checklist")
     expect(page.locator("#btn-checklist")).to_have_text("Hide Checklist")
-    # toggle AI sidebar (collapses the whole right pane)
-    page.click("#ai-toggle")
-    expect(page.locator("#ai-toggle")).to_have_text("Show AI")
-    page.click("#ai-toggle")
-    expect(page.locator("#ai-toggle")).to_have_text("Hide AI")
+    page.click("#btn-checklist")
+    expect(page.locator("#btn-checklist")).to_have_text("Show Checklist")
     page.click("#palette-toggle")
     page.click("#palette-toggle")
 
 
 def _open_sidebar(page):
-    """The sidebar is visible by default now; reveal it if a previous step closed it."""
-    if page.locator("#sidebar").evaluate("el => el.classList.contains('hidden')"):
-        page.click("#ai-toggle")
-        expect(page.locator("#sidebar")).not_to_have_class(re.compile(r"\bhidden\b"))
+    """The sidebar is hidden by default and the toggle button was removed.
+    Tests that need it (Chat / Versions / Settings tabs) un-hide it directly."""
+    page.evaluate("document.getElementById('sidebar').classList.remove('hidden')")
+    expect(page.locator("#sidebar")).not_to_have_class(re.compile(r"\bhidden\b"))
 
 
 def _close_checklist(page):
@@ -74,8 +71,10 @@ def _close_checklist(page):
 def test_checklist_panel_opens_with_iframe(page, fresh_project, base_url):
     page.goto(f"{base_url}/?version={fresh_project.first_version_id}")
     page.wait_for_selector("#canvas", state="visible")
-    # Auto-opens on project load
-    expect(page.locator("#checklist-panel")).to_have_class(re.compile(r"\bopen\b"), timeout=5_000)
+    # Starts closed — user has to click Show Checklist or expand a Stage inline.
+    expect(page.locator("#checklist-panel")).not_to_have_class(re.compile(r"\bopen\b"), timeout=5_000)
+    page.click("#btn-checklist")
+    expect(page.locator("#checklist-panel")).to_have_class(re.compile(r"\bopen\b"))
     src = page.locator("#checklist-frame").get_attribute("src")
     assert src and "/m#p=" in src, src
     # close
@@ -200,6 +199,38 @@ def test_team_modal_close_via_x_and_escape(page, fresh_project, base_url):
 
 
 # --------------------------------------------------- selection-strip checklist link
+def _drill_and_select(page, target_id):
+    """Walk the BPMN ancestor chain from a leaf id up to the top plane, drill
+    in via canvas.setRootElement at every level so the leaf is on the active
+    plane, then programmatically select it. Returns once the Inspector is
+    populated."""
+    page.evaluate(f"""
+        () => {{
+            const reg    = window.__modeler.get('elementRegistry');
+            const canvas = window.__modeler.get('canvas');
+            const sel    = window.__modeler.get('selection');
+            const leaf = reg.get({target_id!r});
+            if (!leaf) return;
+            // Walk up the bpmn-moddle $parent chain to find the enclosing HL,
+            // then drill into that plane so the leaf becomes selectable.
+            let bo = leaf.businessObject;
+            const containers = [];
+            let p = bo && bo.$parent;
+            while (p) {{
+                if (p.$type === 'bpmn:SubProcess' && p.id) containers.unshift(p.id);
+                p = p.$parent;
+            }}
+            // Drill from the outermost SubProcess inward
+            for (const cid of containers) {{
+                const plane = reg.get(cid + '_plane');
+                if (plane) canvas.setRootElement(plane);
+            }}
+            const fresh = reg.get({target_id!r});
+            if (fresh) sel.select(fresh);
+        }}
+    """)
+
+
 def test_selection_strip_shows_checklist_link_on_subprocess(page, fresh_project, base_url):
     page.goto(f"{base_url}/?version={fresh_project.first_version_id}")
     page.wait_for_function(

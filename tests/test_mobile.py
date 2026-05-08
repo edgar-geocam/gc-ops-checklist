@@ -8,6 +8,22 @@ import requests
 from playwright.sync_api import expect
 
 
+def _open_stage_and_hl(page, stage_id, hl_id):
+    """Stages and HLs default to collapsed in mobile.html. Tests that need to
+    interact with leaves inside them must open both ancestors first."""
+    page.evaluate(
+        """
+        ([sid, hid]) => {
+            const s = document.querySelector(`[data-stage-id="${CSS.escape(sid)}"]`);
+            if (s) s.classList.add('open');
+            const h = document.querySelector(`[data-hl-id="${CSS.escape(hid)}"]`);
+            if (h) h.classList.add('open');
+        }
+        """,
+        [stage_id, hl_id],
+    )
+
+
 def test_mobile_home_lists_projects(page, fresh_project, base_url):
     page.goto(base_url + "/m")
     expect(page.locator("#view")).to_be_visible()
@@ -48,8 +64,13 @@ def test_mobile_focus_leaf_opens_form(page, fresh_project, base_url):
 
 
 def test_mobile_submit_marks_done(page, fresh_project, base_url):
+    tree = fresh_project.tree()
+    stage_id = tree["stages"][0]["id"]
+    hl_id = fresh_project.hl_id()
     leaf_id = fresh_project.leaf_id()
     page.goto(f"{base_url}/m#p={fresh_project.lineage_id}")
+    page.wait_for_selector(f'[data-stage-id="{stage_id}"]', timeout=5_000)
+    _open_stage_and_hl(page, stage_id, hl_id)
     page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', state="visible", timeout=5_000)
     page.click(f'[data-leaf-id="{leaf_id}"]')
     expect(page.locator("#form-sheet")).to_have_class(re.compile(r"\bopen\b"), timeout=3_000)
@@ -69,9 +90,13 @@ def test_mobile_submit_marks_done(page, fresh_project, base_url):
 
 
 def test_mobile_edit_mode_add_step(page, fresh_project, base_url):
+    tree = fresh_project.tree()
+    stage_id = tree["stages"][0]["id"]
     hl_id = fresh_project.hl_id()
     page.goto(f"{base_url}/m#p={fresh_project.lineage_id}")
-    page.wait_for_selector(f'[data-hl-id="{hl_id}"]', timeout=5_000)
+    page.wait_for_selector(f'[data-stage-id="{stage_id}"]', timeout=5_000)
+    _open_stage_and_hl(page, stage_id, hl_id)
+    page.wait_for_selector(f'[data-hl-id="{hl_id}"]', state="visible", timeout=5_000)
     # Click the HL's Edit button
     hl_locator = page.locator(f'[data-hl-id="{hl_id}"]')
     hl_locator.locator(".hl-edit").click()
@@ -95,6 +120,8 @@ def test_mobile_edit_mode_add_step(page, fresh_project, base_url):
 def test_mobile_edit_mode_remove_step(page, fresh_project, base_url):
     """Add then remove via the API (server-side already verified) but
     drive the remove via the UI."""
+    tree = fresh_project.tree()
+    stage_id = tree["stages"][0]["id"]
     hl_id = fresh_project.hl_id()
     # Add a leaf via API so we have a known one to remove
     new_leaf = requests.post(
@@ -103,19 +130,24 @@ def test_mobile_edit_mode_remove_step(page, fresh_project, base_url):
     ).json()
     leaf_id = new_leaf["leaf_id"]
     page.goto(f"{base_url}/m#p={fresh_project.lineage_id}")
-    page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', timeout=5_000)
+    page.wait_for_selector(f'[data-stage-id="{stage_id}"]', timeout=5_000)
+    _open_stage_and_hl(page, stage_id, hl_id)
+    page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', state="visible", timeout=5_000)
     hl_locator = page.locator(f'[data-hl-id="{hl_id}"]')
     hl_locator.locator(".hl-edit").click()
-    # Accept the confirm() dialog
-    page.once("dialog", lambda d: d.accept())
     leaf_locator = page.locator(f'[data-leaf-id="{leaf_id}"]')
     leaf_locator.locator(".btn-remove").click()
+    # Confirm dialog is now an in-app modal — click the OK button.
+    page.wait_for_selector("#ui-dialog.open", timeout=2_000)
+    page.click("#ui-dialog-ok")
     # Leaf disappears
     page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', state="detached", timeout=5_000)
 
 
 def test_mobile_edit_mode_inline_rename(page, fresh_project, base_url):
     """Add a leaf via API, then rename via the inline input in edit mode."""
+    tree = fresh_project.tree()
+    stage_id = tree["stages"][0]["id"]
     hl_id = fresh_project.hl_id()
     new_leaf = requests.post(
         f"{base_url}/api/project/{fresh_project.lineage_id}/hl/{hl_id}/leaves",
@@ -123,7 +155,9 @@ def test_mobile_edit_mode_inline_rename(page, fresh_project, base_url):
     ).json()
     leaf_id = new_leaf["leaf_id"]
     page.goto(f"{base_url}/m#p={fresh_project.lineage_id}")
-    page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', timeout=5_000)
+    page.wait_for_selector(f'[data-stage-id="{stage_id}"]', timeout=5_000)
+    _open_stage_and_hl(page, stage_id, hl_id)
+    page.wait_for_selector(f'[data-leaf-id="{leaf_id}"]', state="visible", timeout=5_000)
     page.locator(f'[data-hl-id="{hl_id}"]').locator(".hl-edit").click()
     # Tap the leaf name to swap to input
     page.locator(f'[data-leaf-id="{leaf_id}"]').locator(".leaf-name").click()

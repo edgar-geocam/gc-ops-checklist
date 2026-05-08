@@ -56,6 +56,10 @@ so you can develop without sending real mail.
   (round-trip via `<bpmn:documentation>`), app-link to external systems.
 - **Edit mode in mobile** — add / remove / reorder / inline-rename leaves
   without leaving the field UI. All edits become new versions in the BPMN.
+- **Inspector tab** (modeler sidebar) — click any Stage / HL / leaf and
+  edit name, owner roles (with live user-resolution below each input),
+  status (pending / done / blocked), notes, and app-link inline. Auto-reveals
+  on selection so you can always see what's editable about the current node.
 - **Team management** — Users (master list, role-based) and Members
   (per-project visibility) live in a dedicated **Team** modal off the
   toolbar. Notification activity log surfaces SMTP status + send history.
@@ -64,7 +68,7 @@ so you can develop without sending real mail.
 - **Version history** — every save (manual, AI, checklist submit, edit-mode
   mutation) is a new row in `versions`. Roll back via the Versions sidebar
   tab. Latest XML mirrors to `projects/<slug>-<lid8>.bpmn` for git/backup.
-- **48-test pytest + Playwright suite** — see `tests/`.
+- **55-test pytest + Playwright suite** — see `tests/`.
 
 ## Repo layout
 
@@ -120,11 +124,15 @@ whose page logs a JS console error — a low-effort regression catcher.
 
 ## Known gaps
 
-- No direct per-task user assignment yet (assignment goes through roles —
-  task `owner_primary` plus the global Users tab's `roles` field).
+- Assignment is role-based — task `owner_primary` (set inline via the
+  Inspector tab) resolves to all users with that role. There's no
+  "pick one specific person" override per task; if you need that, easy to
+  add as a new spiff prop.
 - The "Users" pill in mobile is a *picker*, not auth. Membership scopes
   visibility but isn't a security boundary.
-- No file attachments per task yet.
+- **No file attachments per task yet** — planned. Likely shape:
+  `bpmn-app/uploads/<lid>/<tid>/` + `attachments` table + multipart
+  endpoints + mobile picker.
 - Polling-based sync; no websockets.
 - Reordering a leaf swaps document order so the mobile reflects it
   immediately, but the BPMN flow chain stays put — diagram may look
