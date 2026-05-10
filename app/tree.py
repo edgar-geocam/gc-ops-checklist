@@ -14,6 +14,7 @@ import logging
 import xml.etree.ElementTree as ET
 
 from . import PROJECTS_DIR
+from .actions import latest_action_overlay
 from .bpmn import (
     BPMN_NS,
     LEAF_TAGS,
@@ -119,6 +120,13 @@ def _walk_for_leaves(parent) -> list[dict]:
         ln = local_name(child.tag)
         if ln in LEAF_TAGS and child.get("id"):
             props = read_spiff_props(child)
+            form_path = props.get("formJsonSchemaFilename")
+            # `expected_action` defaults: fill_form when a JSON-Schema form is
+            # attached, else manual. Synthesis is read-time only — XML is
+            # never rewritten with the default.
+            expected_action = props.get("expected_action") or (
+                "fill_form" if form_path else "manual"
+            )
             leaves.append({
                 "id": child.get("id"),
                 "name": child.get("name") or child.get("id"),
@@ -128,9 +136,10 @@ def _walk_for_leaves(parent) -> list[dict]:
                 "owner_secondary": props.get("owner_secondary", ""),
                 "poc": props.get("poc", ""),
                 "status": props.get("status", "pending"),
-                "form": props.get("formJsonSchemaFilename"),
+                "form": form_path,
                 "app_link": props.get("app_link", ""),
                 "notes": read_documentation(child),
+                "expected_action": expected_action,
             })
     return leaves
 
@@ -197,11 +206,24 @@ def build_project_tree(xml: str, lineage_id: str) -> dict:
                 "submitted_at": r["submitted_at"],
             }
 
+    # Per-task overlay from the actions table: count, last outcome, last_at.
+    # A leaf with a successful action counts as "done" for live_status, in
+    # addition to the legacy submissions check.
+    actions_overlay = latest_action_overlay(lineage_id)
+
     def deco_leaf(leaf):
         leaf["submitted"] = leaf["id"] in submitted_ids
         if leaf["submitted"]:
             leaf["submission"] = submission_data.get(leaf["id"])
-        leaf["live_status"] = "done" if leaf["submitted"] else (leaf["status"] or "pending")
+        ov = actions_overlay.get(leaf["id"]) or {}
+        leaf["actions_count"] = ov.get("actions_count", 0)
+        leaf["last_action_at"] = ov.get("last_action_at")
+        leaf["last_action_outcome"] = ov.get("last_action_outcome")
+        action_done = ov.get("last_action_outcome") == "success"
+        if leaf["submitted"] or action_done:
+            leaf["live_status"] = "done"
+        else:
+            leaf["live_status"] = leaf["status"] or "pending"
         return leaf
 
     stages: list = []
@@ -215,7 +237,7 @@ def build_project_tree(xml: str, lineage_id: str) -> dict:
         for hl in _walk_subprocesses(s_node, "hl"):
             hl_node = hl.pop("_node")
             leaves = [deco_leaf(l) for l in _walk_for_leaves(hl_node)]
-            done = sum(1 for l in leaves if l["submitted"])
+            done = sum(1 for l in leaves if l["live_status"] == "done")
             hl["children"] = leaves
             hl["completed_live"] = done
             hl["total_live"] = len(leaves)
@@ -235,7 +257,7 @@ def build_project_tree(xml: str, lineage_id: str) -> dict:
     if not stages:
         flat_leaves = [deco_leaf(l) for l in _walk_for_leaves(proc)]
         if flat_leaves:
-            done = sum(1 for l in flat_leaves if l["submitted"])
+            done = sum(1 for l in flat_leaves if l["live_status"] == "done")
             label = project_name or "Tasks"
             synthetic_hl = {
                 "id": "__flat_hl__",

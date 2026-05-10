@@ -2451,6 +2451,19 @@
             <button type="button" data-status="blocked">Blocked</button>
           </div>
         </div>
+
+        <div class="insp-section">
+          <label class="insp-label" for="insp-expected-action">Expected action</label>
+          <select class="insp-field" id="insp-expected-action">
+            <option value="">— auto —</option>
+            <option value="call">📞 Phone call</option>
+            <option value="text">💬 Text / message</option>
+            <option value="geocam">🛰 GeoCam software</option>
+            <option value="app">🚀 Third-party app</option>
+            <option value="manual">📝 Manual / other</option>
+          </select>
+          <div class="insp-resolved" id="insp-expected-action-hint"></div>
+        </div>
       ` : ''}
 
       <div class="insp-section">
@@ -2501,6 +2514,33 @@
           // poll picks up the new version + re-imports XML
         } catch (err) {
           ui.toast('Could not save status: ' + err.message, 'error');
+        }
+      });
+
+      // Expected action: select on the leaf, sets the spiff:property that
+      // mobile reads to render the type-specific Log-action affordance.
+      const expectedSel = $('insp-expected-action');
+      const expectedHint = $('insp-expected-action-hint');
+      const currentExpected = props.expected_action || '';
+      expectedSel.value = currentExpected;
+      function renderExpectedHint(val) {
+        if (val) { expectedHint.textContent = ''; return; }
+        const synth = props.formJsonSchemaFilename ? 'fill_form' : 'manual';
+        expectedHint.textContent = `→ Auto: ${synth} (no value set; mobile picks the default)`;
+      }
+      renderExpectedHint(currentExpected);
+      expectedSel.addEventListener('change', async () => {
+        const v = expectedSel.value;
+        try {
+          await api(`/api/project/${encodeURIComponent(lid)}/leaf/${encodeURIComponent(sel.id)}/expected-action`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: v }),
+          });
+          ui.toast(v ? `Expected action: ${v}` : 'Expected action cleared', 'success', { duration: 1800 });
+          renderExpectedHint(v);
+        } catch (err) {
+          ui.toast('Could not save expected action: ' + err.message, 'error');
         }
       });
     }

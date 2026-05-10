@@ -48,10 +48,20 @@ Every flow node (subProcess and every leaf task) MUST carry a bpmn:extensionElem
       <spiffworkflow:property name="total" value="<int>"/>                        <!-- subProcess only -->
       <spiffworkflow:property name="status" value="pending|done|blocked"/>       <!-- leaf only -->
       <spiffworkflow:property name="formJsonSchemaFilename" value="forms/X.json"/> <!-- leaf only, optional -->
+      <spiffworkflow:property name="expected_action" value="call|text|geocam|app|manual|fill_form"/> <!-- leaf only, optional -->
     </spiffworkflow:properties>
   </bpmn:extensionElements>
 
 Default values when adding new nodes: owner_primary = inherit from parent (or "unassigned"); owner_secondary = ""; poc = same as owner_primary; status = "pending"; completed = 0; total = 1 for new leaves, or the count of immediate children for new subProcesses. Do not invent role names; reuse roles already present in the document (e.g. PM, Dispatcher, Operator, Office, GIS, FieldOps, Client).
+
+`expected_action` (leaf only, optional) tells the mobile checklist UI what kind of action the operator is expected to take to complete the step:
+  - call    — phone call (uses leaf's poc as the implicit contact)
+  - text    — SMS / chat message
+  - geocam  — internal GeoCam software run (capture, processing, etc.)
+  - app     — third-party app or web tool (uses leaf's app_link as the launch target)
+  - manual  — anything else / catchall
+  - fill_form — for leaves that have a formJsonSchemaFilename attached (legacy)
+If absent, the system synthesizes `fill_form` when formJsonSchemaFilename is set, else `manual`. When the user says "this step is a phone call", "they have to text X", "set this as a GeoCam capture step", set this property accordingly.
 
 The xmlns declaration `xmlns:spiffworkflow="http://spiffworkflow.org/bpmn/schema/1.0/core"` must be present on bpmn:definitions. It is already in the file - do not remove it.
 

@@ -19,9 +19,18 @@ import sqlite3
 import uuid
 import xml.etree.ElementTree as ET
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 
-from app import APP_DIR, STATIC_DIR, TEMPLATES_DIR
+from app import APP_DIR, STATIC_DIR, TEMPLATES_DIR, UPLOADS_DIR
+from app.actions import (
+    DisallowedMime,
+    FileTooLarge,
+    actions_for_task,
+    attach_files,
+    files_for_action,
+    find_file,
+    record_action,
+)
 from app.ai import PROVIDERS
 from app.bpmn import BPMN_NS, read_documentation, read_spiff_props
 from app.db import db, init_db, now_iso
@@ -36,6 +45,7 @@ from app.mutators import (
     mutate_remove_leaf,
     mutate_rename_leaf,
     mutate_set_app_link,
+    mutate_set_expected_action,
     mutate_set_notes,
     mutate_set_owner,
     mutate_set_status,
@@ -426,6 +436,12 @@ def project_task_form(lineage_id, task_id):
             "submitted_by": row["submitted_by"],
             "submitted_at": row["submitted_at"],
         }
+    expected_action = props.get("expected_action") or (
+        "fill_form" if schema_path else "manual"
+    )
+    recent_actions = actions_for_task(lineage_id, task_id, limit=5)
+    for r in recent_actions:
+        r["files"] = files_for_action(r["id"])
     return jsonify({
         "task_id": task_id,
         "task_name": target.get("name") or task_id,
@@ -436,6 +452,8 @@ def project_task_form(lineage_id, task_id):
         "last_submission": last,
         "app_link": props.get("app_link", ""),
         "notes": read_documentation(target),
+        "expected_action": expected_action,
+        "recent_actions": recent_actions,
     })
 
 
@@ -698,7 +716,157 @@ def project_move_leaf(lineage_id, task_id):
     return jsonify(saved)
 
 
+# ----------------------------------------------------- expected action (modeler)
+@app.post("/api/project/<lineage_id>/leaf/<task_id>/expected-action")
+def project_set_expected_action(lineage_id, task_id):
+    data = request.get_json(silent=True) or {}
+    action_type = (data.get("type") or "").strip()
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, leaf_name, normalized = mutate_set_expected_action(
+            latest_xml, task_id, action_type,
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+
+    summary = (f"Set expected action='{normalized}' on '{leaf_name}'"
+               if normalized else f"Cleared expected action on '{leaf_name}'")
+    saved = save_after_mutation(lineage_id, parent_vid, new_xml, summary=summary)
+    return jsonify({**saved, "expected_action": normalized})
+
+
+# ----------------------------------------------------- action log (mobile)
+@app.post("/api/project/<lineage_id>/task/<task_id>/actions")
+def project_log_action(lineage_id, task_id):
+    """Multipart form. Required fields: type, outcome. Optional: note,
+    payload (JSON string), submitted_by, files[]. If outcome=='success',
+    we mark the leaf done in the BPMN and dispatch handoff notifications,
+    matching the existing /submit semantics."""
+    type_ = (request.form.get("type") or "").strip()
+    outcome = (request.form.get("outcome") or "").strip()
+    note = (request.form.get("note") or "").strip() or None
+    submitted_by = (request.form.get("submitted_by") or "").strip()[:120] or None
+    payload_raw = request.form.get("payload") or ""
+    payload = None
+    if payload_raw:
+        try:
+            payload = json.loads(payload_raw)
+            if not isinstance(payload, dict):
+                raise ValueError("payload must be a JSON object")
+        except (ValueError, TypeError) as e:
+            return jsonify({"error": f"invalid payload JSON: {e}"}), 400
+
+    try:
+        action = record_action(
+            lineage_id=lineage_id, task_id=task_id,
+            type=type_, outcome=outcome, note=note,
+            payload=payload, actor_id=None, actor_name=submitted_by,
+            source="manual",
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+    files = request.files.getlist("files") if request.files else []
+    saved_files: list = []
+    if files:
+        try:
+            saved_files = attach_files(action["id"], lineage_id, task_id, files)
+        except FileTooLarge as e:
+            return jsonify({"error": str(e), "action_id": action["id"]}), 413
+        except DisallowedMime as e:
+            return jsonify({"error": str(e), "action_id": action["id"]}), 415
+        except ValueError as e:
+            return jsonify({"error": str(e), "action_id": action["id"]}), 400
+
+    bpmn_changed = False
+    bpmn_version_id = None
+    notifications_sent = 0
+    new_xml = None
+    if outcome == "success":
+        parent_vid, latest_xml = latest_version_xml(lineage_id)
+        if latest_xml:
+            try:
+                new_xml, was_done, task_name = mutate_mark_done(latest_xml, task_id)
+            except ET.ParseError as e:
+                return jsonify({
+                    "action_id": action["id"], "files": saved_files,
+                    "bpmn_update_error": f"parse error: {e}",
+                })
+            if not was_done and new_xml != latest_xml:
+                saved = save_version(
+                    lineage_id=lineage_id,
+                    parent_id=parent_vid,
+                    summary=f"Action: {task_name} — {type_}/{outcome}",
+                    xml=new_xml,
+                    user_prompt=(f"Action by {submitted_by}" if submitted_by else None),
+                    provider="action-log",
+                    llm_model="",
+                )
+                bpmn_version_id = saved["version_id"]
+                bpmn_changed = True
+                try:
+                    notifications_sent = dispatch_handoff_notifications(
+                        lineage_id=lineage_id,
+                        completed_leaf_id=task_id,
+                        new_xml=new_xml,
+                    )
+                except Exception as e:
+                    app.logger.warning("notification dispatch failed for %s: %s", task_id, e)
+
+    return jsonify({
+        "action_id": action["id"],
+        "action": action,
+        "files": saved_files,
+        "bpmn_changed": bpmn_changed,
+        "bpmn_version_id": bpmn_version_id,
+        "notifications_sent": notifications_sent,
+    })
+
+
+@app.get("/api/project/<lineage_id>/task/<task_id>/actions")
+def project_list_actions(lineage_id, task_id):
+    limit = request.args.get("limit", type=int)
+    rows = actions_for_task(lineage_id, task_id, limit=limit)
+    # Hydrate file metadata so the mobile history strip can render attachments
+    # without an extra round-trip per action.
+    for r in rows:
+        r["files"] = files_for_action(r["id"])
+    return jsonify({"actions": rows})
+
+
+@app.get("/api/action/<int:action_id>/file/<int:file_id>")
+def action_file_get(action_id, file_id):
+    """Serve a single uploaded file. Path containment via UPLOADS_DIR.resolve()
+    guards against any rel_path that tries to escape (defense-in-depth — paths
+    are also sanitized at write time)."""
+    rec = find_file(action_id, file_id)
+    if not rec:
+        abort(404)
+    uploads_root = UPLOADS_DIR.resolve()
+    target = (UPLOADS_DIR / rec["rel_path"]).resolve()
+    try:
+        target.relative_to(uploads_root)
+    except ValueError:
+        abort(404)
+    if not target.exists() or not target.is_file():
+        abort(404)
+    rel = target.relative_to(uploads_root)
+    return send_from_directory(
+        str(uploads_root),
+        str(rel).replace("\\", "/"),
+        as_attachment=True,
+        download_name=rec["filename"],
+        mimetype=rec.get("mime") or "application/octet-stream",
+    )
+
+
 # --------------------------------------------------------------------- main
 if __name__ == "__main__":
     init_db()
+    UPLOADS_DIR.mkdir(exist_ok=True)
     app.run(host="0.0.0.0", port=8082, debug=False)

@@ -1001,6 +1001,54 @@ async function api(path, opts) {
   return r.json();
 }
 
+// ----------------------- action types ---------------
+// Type metadata drives leaf badges, sheet titles, submit-button labels, and
+// per-type field rendering. Keep in sync with app/actions.py ACTION_TYPES.
+const ACTION_META = {
+  call:     { icon: '📞', label: 'Call',         cta: 'Log call',         outcomes: ['success', 'no-answer', 'voicemail', 'partial', 'failed'] },
+  text:     { icon: '💬', label: 'Text',         cta: 'Log text',         outcomes: ['success', 'sent', 'no-reply', 'partial', 'failed'] },
+  geocam:   { icon: '🛰', label: 'GeoCam',       cta: 'Log GeoCam run',   outcomes: ['success', 'partial', 'failed'] },
+  app:      { icon: '🚀', label: 'App',          cta: 'Log app action',   outcomes: ['success', 'partial', 'failed'] },
+  manual:   { icon: '📝', label: 'Action',       cta: 'Log action',       outcomes: ['success', 'partial', 'failed'] },
+  fill_form:{ icon: '📋', label: 'Form',         cta: 'Submit',           outcomes: ['success'] },
+};
+
+// Outcome → normalized {success, partial, failed, pending}. Surface fields
+// like 'no-answer' or 'voicemail' map to 'failed' so auto-complete behavior
+// is consistent with the data model.
+const OUTCOME_NORMALIZE = {
+  success: 'success',
+  sent: 'success',
+  partial: 'partial',
+  failed: 'failed',
+  'no-answer': 'failed',
+  voicemail: 'partial',
+  'no-reply': 'partial',
+  pending: 'pending',
+};
+
+function fmtBytes(n) {
+  if (n == null) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function fmtRelTime(iso) {
+  if (!iso) return '';
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return iso;
+  const diff = Date.now() - t;
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return `${d}d ago`;
+}
+
 // ----------------------- views -----------------------
 async function renderHome() {
   titleEl.textContent = 'GeoCam Field Checklist';
@@ -1173,7 +1221,23 @@ async function renderProject(lineageId) {
             ownerEl.style.display = 'none';
           }
           const badge = leafEl.querySelector('.leaf-form-badge');
-          if (leaf.form) badge.textContent = 'FORM'; else { badge.className = 'leaf-no-form'; badge.textContent = 'no form'; }
+          // Type-aware leaf badge driven by expected_action. fill_form leaves
+          // (forms attached) keep the legacy 'FORM' look; everything else
+          // gets a per-type chip so operators can scan what each step needs.
+          const actionMeta = ACTION_META[leaf.expected_action] || ACTION_META.manual;
+          if (leaf.expected_action === 'fill_form' || leaf.form) {
+            badge.textContent = 'FORM';
+          } else {
+            badge.className = 'leaf-action-badge ' + leaf.expected_action;
+            badge.textContent = actionMeta.icon + ' ' + actionMeta.label.toUpperCase();
+          }
+          if (leaf.actions_count) {
+            const c = document.createElement('span');
+            c.className = 'leaf-mini-badge action-count';
+            c.textContent = '×' + leaf.actions_count;
+            c.title = `${leaf.actions_count} action${leaf.actions_count === 1 ? '' : 's'} logged`;
+            extraBadges.appendChild(c);
+          }
           const extraBadges = leafEl.querySelector('.leaf-extra-badges');
           if (leaf.app_link) {
             const b = document.createElement('span');
@@ -1508,7 +1572,9 @@ function renderTaskForm(data, lineageId) {
   // Resolve roles → people via the cached users list (populated lazily).
   const ownerPrimary = formatOwnerWithUsers(data.owner_primary);
   const pocResolved = formatOwnerWithUsers(data.poc);
-  meta.textContent = `Owner: ${ownerPrimary || 'unassigned'} · POC: ${pocResolved || '—'} · Type: ${data.task_type}`;
+  const actionType = data.expected_action || (data.schema ? 'fill_form' : 'manual');
+  const aMeta = ACTION_META[actionType] || ACTION_META.manual;
+  meta.textContent = `Owner: ${ownerPrimary || 'unassigned'} · POC: ${pocResolved || '—'} · ${aMeta.icon} ${aMeta.label}`;
   const h2 = document.createElement('h2');
   h2.textContent = data.task_name;
   formContent.appendChild(h2);
@@ -1519,19 +1585,38 @@ function renderTaskForm(data, lineageId) {
   status.id = 'form-status';
   formContent.appendChild(status);
 
-  if (data.last_submission) {
-    status.classList.add('info');
-    status.textContent = `Last submitted by ${data.last_submission.submitted_by || 'someone'} at ${data.last_submission.submitted_at}. Re-submitting will append a new entry.`;
-  }
-
   // App link section — always shown, with [Open] when set and [✎] to edit/clear
   formContent.appendChild(renderAppLinkSection(data, lineageId));
 
   // Notes section — always shown, auto-saves on blur
   formContent.appendChild(renderNotesSection(data, lineageId));
 
+  // Recent action history strip (shown for every type, including fill_form
+  // once a form has been submitted via the legacy path — though those don't
+  // populate `recent_actions` until acted on). Renders before the input
+  // fields so operators see what's already been done.
+  if (data.recent_actions && data.recent_actions.length) {
+    formContent.appendChild(renderActionHistoryStrip(data.recent_actions));
+  }
+
   formSubmit.disabled = false;
 
+  if (actionType === 'fill_form') {
+    renderFillFormBody(data, status, lineageId);
+  } else {
+    renderActionBody(data, actionType, status, lineageId);
+  }
+
+  formCancel.onclick = closeTaskForm;
+  formBack.onclick = closeTaskForm;
+}
+
+// ---- legacy form path (unchanged behavior) ----
+function renderFillFormBody(data, status, lineageId) {
+  if (data.last_submission) {
+    status.classList.add('info');
+    status.textContent = `Last submitted by ${data.last_submission.submitted_by || 'someone'} at ${data.last_submission.submitted_at}. Re-submitting will append a new entry.`;
+  }
   if (!data.schema) {
     const note = document.createElement('div');
     note.className = 'form-description';
@@ -1550,7 +1635,6 @@ function renderTaskForm(data, lineageId) {
     delete formSubmit.dataset.empty;
     renderSchemaFields(data.schema, data.last_submission ? JSON.parse(data.last_submission.form_data || '{}') : (data.last_submission && data.last_submission.form_data) || {}, formContent);
   }
-
   // submitter field
   const submitter = document.createElement('div');
   submitter.className = 'field';
@@ -1561,7 +1645,6 @@ function renderTaskForm(data, lineageId) {
   formContent.appendChild(submitter);
   const lastBy = (data.last_submission && data.last_submission.submitted_by) || localStorage.getItem('geocam.submittedBy') || '';
   submitter.querySelector('input').value = lastBy;
-
   formSubmit.onclick = async () => {
     const submittedBy = ($('submitted-by').value || '').trim();
     if (!submittedBy) {
@@ -1591,8 +1674,234 @@ function renderTaskForm(data, lineageId) {
       formSubmit.textContent = formSubmit.dataset.empty ? 'Mark complete' : 'Submit';
     }
   };
-  formCancel.onclick = closeTaskForm;
-  formBack.onclick = closeTaskForm;
+}
+
+// ---- new action-log path ----
+function renderActionBody(data, actionType, status, lineageId) {
+  const meta = ACTION_META[actionType] || ACTION_META.manual;
+  // Type-specific fields container
+  const typeFields = document.createElement('div');
+  typeFields.className = 'action-type-fields';
+  formContent.appendChild(typeFields);
+  renderTypeSpecificFields(typeFields, actionType, data);
+
+  // Outcome
+  const outcomeWrap = document.createElement('div');
+  outcomeWrap.className = 'field';
+  outcomeWrap.innerHTML = `
+    <label class="text required" for="action-outcome">Outcome</label>
+    <select id="action-outcome">
+      ${meta.outcomes.map(o => `<option value="${o}">${o.replace(/-/g, ' ')}</option>`).join('')}
+    </select>
+  `;
+  formContent.appendChild(outcomeWrap);
+
+  // Note
+  const noteWrap = document.createElement('div');
+  noteWrap.className = 'field';
+  noteWrap.innerHTML = `
+    <label class="text" for="action-note">Note</label>
+    <textarea id="action-note" placeholder="What happened? (optional)"></textarea>
+  `;
+  formContent.appendChild(noteWrap);
+
+  // File upload
+  const fileWrap = document.createElement('div');
+  fileWrap.className = 'field';
+  fileWrap.innerHTML = `
+    <label class="text" for="action-files">Evidence (optional)</label>
+    <input id="action-files" type="file" multiple>
+    <div class="action-files-summary" id="action-files-summary" style="font-size:13px;color:#888;margin-top:4px;"></div>
+  `;
+  formContent.appendChild(fileWrap);
+  const filesInput = fileWrap.querySelector('#action-files');
+  const filesSummary = fileWrap.querySelector('#action-files-summary');
+  filesInput.addEventListener('change', () => {
+    const files = filesInput.files;
+    if (!files || !files.length) { filesSummary.textContent = ''; return; }
+    let total = 0;
+    for (const f of files) total += f.size;
+    filesSummary.textContent = `${files.length} file${files.length === 1 ? '' : 's'}, ${fmtBytes(total)} total`;
+  });
+
+  // Submitter
+  const submitter = document.createElement('div');
+  submitter.className = 'field';
+  submitter.innerHTML = `
+    <label class="text required" for="submitted-by">Logged by</label>
+    <input id="submitted-by" type="text" autocomplete="name" placeholder="Initials or name">
+  `;
+  formContent.appendChild(submitter);
+  submitter.querySelector('input').value = localStorage.getItem('geocam.submittedBy') || '';
+
+  formSubmit.textContent = meta.cta;
+  delete formSubmit.dataset.empty;
+  formSubmit.onclick = async () => {
+    const submittedBy = ($('submitted-by').value || '').trim();
+    if (!submittedBy) {
+      status.className = 'form-status error';
+      status.textContent = 'Please enter your initials or name before logging.';
+      $('submitted-by').focus();
+      return;
+    }
+    localStorage.setItem('geocam.submittedBy', submittedBy);
+    const rawOutcome = $('action-outcome').value;
+    const outcome = OUTCOME_NORMALIZE[rawOutcome] || rawOutcome;
+    const note = ($('action-note').value || '').trim();
+    const payload = collectTypeSpecificValues(actionType, typeFields);
+    payload.surface_outcome = rawOutcome;  // preserve original wording for history
+
+    const fd = new FormData();
+    fd.append('type', actionType);
+    fd.append('outcome', outcome);
+    if (note) fd.append('note', note);
+    fd.append('payload', JSON.stringify(payload));
+    fd.append('submitted_by', submittedBy);
+    if (filesInput.files) {
+      for (const f of filesInput.files) fd.append('files', f);
+    }
+
+    formSubmit.disabled = true;
+    formSubmit.textContent = 'Saving…';
+    try {
+      const r = await fetch(`/api/project/${encodeURIComponent(lineageId)}/task/${encodeURIComponent(data.task_id)}/actions`, {
+        method: 'POST', body: fd,
+      });
+      if (!r.ok) {
+        const t = await r.text().catch(() => '');
+        throw new Error(`HTTP ${r.status}: ${t.slice(0, 200)}`);
+      }
+      const resp = await r.json();
+      status.className = 'form-status success';
+      const completed = resp.bpmn_changed ? ' Step marked done.' : '';
+      const notes = resp.notifications_sent
+        ? ` ${resp.notifications_sent} handoff notification${resp.notifications_sent === 1 ? '' : 's'} sent.`
+        : '';
+      status.textContent = `Logged.${completed}${notes} Closing…`;
+      setTimeout(closeTaskForm, 700);
+    } catch (err) {
+      status.className = 'form-status error';
+      status.textContent = err.message;
+      formSubmit.disabled = false;
+      formSubmit.textContent = meta.cta;
+    }
+  };
+}
+
+function renderTypeSpecificFields(container, actionType, data) {
+  // Per-type fields — keep tiny and prescriptive. Defaults pulled from leaf
+  // metadata where available (poc → call contact, app_link host → app name).
+  const pocText = (data.poc || '').trim();
+  if (actionType === 'call') {
+    container.innerHTML = `
+      <div class="field">
+        <label class="text" for="ts-contact">Who you called</label>
+        <input id="ts-contact" type="text" placeholder="${pocText ? 'Default: ' + pocText : 'Name or role'}">
+      </div>
+      <div class="field">
+        <label class="text" for="ts-duration">Duration (minutes)</label>
+        <input id="ts-duration" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 5">
+      </div>
+    `;
+  } else if (actionType === 'text') {
+    container.innerHTML = `
+      <div class="field">
+        <label class="text" for="ts-recipient">Recipient</label>
+        <input id="ts-recipient" type="text" placeholder="${pocText ? 'Default: ' + pocText : 'Name, number, or handle'}">
+      </div>
+      <div class="field">
+        <label class="text" for="ts-message">Message summary</label>
+        <input id="ts-message" type="text" placeholder="What you sent (1 line)">
+      </div>
+    `;
+  } else if (actionType === 'geocam') {
+    container.innerHTML = `
+      <div class="field">
+        <label class="text" for="ts-capture">Capture / session label</label>
+        <input id="ts-capture" type="text" placeholder="e.g. Site B walking pass 2">
+      </div>
+    `;
+  } else if (actionType === 'app') {
+    let host = '';
+    if (data.app_link) {
+      try { host = new URL(data.app_link).hostname; } catch (e) { /* ignore */ }
+    }
+    container.innerHTML = `
+      <div class="field">
+        <label class="text" for="ts-app-name">App name</label>
+        <input id="ts-app-name" type="text" placeholder="${host || 'e.g. Procore, ArcGIS Field Maps'}" value="${host || ''}">
+      </div>
+    `;
+  }
+  // 'manual' has no extra fields
+}
+
+function collectTypeSpecificValues(actionType, container) {
+  const out = {};
+  if (actionType === 'call') {
+    out.contact = (container.querySelector('#ts-contact')?.value || '').trim();
+    const d = container.querySelector('#ts-duration')?.value;
+    if (d !== '' && d != null) out.duration_min = Number(d);
+  } else if (actionType === 'text') {
+    out.recipient = (container.querySelector('#ts-recipient')?.value || '').trim();
+    out.message_summary = (container.querySelector('#ts-message')?.value || '').trim();
+  } else if (actionType === 'geocam') {
+    out.capture_id = (container.querySelector('#ts-capture')?.value || '').trim();
+  } else if (actionType === 'app') {
+    out.app_name = (container.querySelector('#ts-app-name')?.value || '').trim();
+  }
+  // Strip empty strings so the payload stays clean.
+  for (const k of Object.keys(out)) {
+    if (out[k] === '' || out[k] == null) delete out[k];
+  }
+  return out;
+}
+
+function renderActionHistoryStrip(actions) {
+  const wrap = document.createElement('div');
+  wrap.className = 'action-history';
+  wrap.style.cssText = 'border:1px solid #e2e2e2;border-radius:8px;padding:10px 12px;margin:8px 0;background:#fafafa;';
+  const title = document.createElement('div');
+  title.style.cssText = 'font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;';
+  title.textContent = `Recent actions (${actions.length})`;
+  wrap.appendChild(title);
+  for (const a of actions.slice(0, 3)) {
+    const m = ACTION_META[a.type] || ACTION_META.manual;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #ececec;font-size:14px;';
+    const icon = document.createElement('div');
+    icon.style.cssText = 'flex:0 0 auto;font-size:18px;';
+    icon.textContent = m.icon;
+    const body = document.createElement('div');
+    body.style.cssText = 'flex:1 1 auto;min-width:0;';
+    const noteText = (a.note || '').slice(0, 80);
+    const fileBit = a.files && a.files.length
+      ? ` · 📎 ${a.files.length}` : '';
+    body.innerHTML = `
+      <div style="font-weight:600;">${m.label} <span style="font-weight:400;color:${a.outcome === 'success' ? '#1a7f37' : a.outcome === 'failed' ? '#cc2e2e' : '#888'};">${a.outcome}</span></div>
+      <div style="color:#666;font-size:12px;">${a.actor_name || 'someone'} · ${fmtRelTime(a.created_at)}${fileBit}</div>
+      ${noteText ? `<div style="color:#444;font-size:13px;margin-top:2px;">${noteText.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>` : ''}
+    `;
+    if (a.files && a.files.length) {
+      const fileList = document.createElement('div');
+      fileList.style.cssText = 'margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;';
+      for (const f of a.files) {
+        const link = document.createElement('a');
+        link.href = `/api/action/${a.id}/file/${f.id}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.style.cssText = 'font-size:12px;color:#0366d6;text-decoration:none;border:1px solid #d0d7de;border-radius:4px;padding:2px 6px;background:#fff;';
+        link.textContent = `📎 ${f.filename}`;
+        link.title = `${f.filename} · ${fmtBytes(f.size_bytes)}`;
+        fileList.appendChild(link);
+      }
+      body.appendChild(fileList);
+    }
+    row.appendChild(icon);
+    row.appendChild(body);
+    wrap.appendChild(row);
+  }
+  return wrap;
 }
 
 // ----------------------- schema -> fields ----------

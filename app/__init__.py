@@ -10,3 +10,4 @@ DB_PATH = APP_DIR / "bpmn.db"
 STATIC_DIR = APP_DIR
 TEMPLATES_DIR = APP_DIR / "templates"
 PROJECTS_DIR = APP_DIR / "projects"
+UPLOADS_DIR = APP_DIR / "uploads"

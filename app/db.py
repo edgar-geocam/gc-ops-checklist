@@ -80,6 +80,37 @@ CREATE TABLE IF NOT EXISTS project_users (
 
 CREATE INDEX IF NOT EXISTS idx_project_users_lineage ON project_users(lineage_id);
 CREATE INDEX IF NOT EXISTS idx_project_users_user    ON project_users(user_id);
+
+CREATE TABLE IF NOT EXISTS actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lineage_id   TEXT NOT NULL,
+    task_id      TEXT NOT NULL,
+    type         TEXT NOT NULL,                 -- call|text|geocam|app|manual|fill_form
+    outcome      TEXT NOT NULL,                 -- success|partial|failed|pending
+    note         TEXT,
+    payload      TEXT,                          -- JSON: type-specific fields
+    actor_id     INTEGER,                       -- FK users(id), nullable
+    actor_name   TEXT,                          -- denormalized for picker-mode logging
+    source       TEXT NOT NULL DEFAULT 'manual',-- manual|twilio|geocam-desktop|...
+    created_at   TEXT NOT NULL,
+    FOREIGN KEY (actor_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_actions_task    ON actions(lineage_id, task_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_actions_lineage ON actions(lineage_id, created_at);
+
+CREATE TABLE IF NOT EXISTS action_files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    action_id   INTEGER NOT NULL,
+    filename    TEXT NOT NULL,                  -- original sanitized name
+    mime        TEXT,
+    size_bytes  INTEGER,
+    rel_path    TEXT NOT NULL,                  -- uploads/<lid>/<tid>/<aid>/<fname>
+    created_at  TEXT NOT NULL,
+    FOREIGN KEY (action_id) REFERENCES actions(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_action_files ON action_files(action_id);
 """
 
 

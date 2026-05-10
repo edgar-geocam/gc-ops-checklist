@@ -1,0 +1,16 @@
+# Action-log uploads — runtime user content, never committed.
+uploads/
+
+# Test-run project mirrors (tree.py auto-mirrors every save here).
+projects/e2e-test-*.bpmn
+
+# Python bytecode (pre-existing __pycache__/ checkouts left intact).
+*.pyc
+
+# Local env / editor noise.
+.env
+.env.local
+.vscode/
+.idea/
+*.swp
+.DS_Store

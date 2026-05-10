@@ -341,6 +341,38 @@ def mutate_set_notes(xml: str, leaf_id: str, notes: str) -> tuple[str, str]:
     return _xml_out(root), leaf.get("name") or leaf_id
 
 
+# ---------------------------------------------------------- expected action
+_VALID_EXPECTED_ACTIONS = {"call", "text", "geocam", "app", "manual", "fill_form"}
+
+
+def mutate_set_expected_action(xml: str, leaf_id: str,
+                               action_type: str) -> tuple[str, str, str]:
+    """Set or clear the `expected_action` spiff property on a leaf. An empty
+    string clears the property entirely (tree-builder will re-synthesize a
+    default at read time). Returns (new_xml, leaf_name, normalized_value)."""
+    val = (action_type or "").strip()
+    if val and val not in _VALID_EXPECTED_ACTIONS:
+        raise ValueError(f"action_type must be one of {sorted(_VALID_EXPECTED_ACTIONS)} or empty")
+    root = ET.fromstring(xml)
+    chain = find_with_chain(root, leaf_id)
+    if not chain:
+        raise ValueError(f"leaf {leaf_id} not found")
+    leaf = chain[-1]
+    if local_name(leaf.tag) not in LEAF_TAGS:
+        raise ValueError(f"{leaf_id} is not a leaf task")
+    if val:
+        set_spiff_prop(leaf, "expected_action", val)
+    else:
+        ext = leaf.find(f"{{{BPMN_NS}}}extensionElements")
+        if ext is not None:
+            props = ext.find(f"{{{SPIFF_NS}}}properties")
+            if props is not None:
+                for p in list(props.findall(f"{{{SPIFF_NS}}}property")):
+                    if p.get("name") == "expected_action":
+                        props.remove(p)
+    return _xml_out(root), leaf.get("name") or leaf_id, val
+
+
 # ---------------------------------------------------------- owner / status
 _VALID_STATUSES = {"pending", "done", "blocked"}
 
