@@ -527,7 +527,7 @@
       <div class="s">9-phase project for surface-street capture at city scale. Cell map → drive → registration → SFM → GIS editing → delivery.</div>
       <div class="tags">
         <span class="tag">9 phases</span>
-        <span class="tag">28 steps</span>
+        <span class="tag">28 tasks</span>
         <span class="tag">used 12×</span>
         <span class="tag">v3</span>
       </div>
@@ -538,7 +538,7 @@
       <div class="s">Indoor capture per building/floor. QR-marker placement, indoor walk-path, level-by-level publishing.</div>
       <div class="tags">
         <span class="tag">9 phases</span>
-        <span class="tag">31 steps</span>
+        <span class="tag">31 tasks</span>
         <span class="tag">used 8×</span>
         <span class="tag">v2</span>
       </div>
@@ -549,7 +549,7 @@
       <div class="s">Electric substation capture with vertical-asset coverage. Higher accuracy spec, structured-walking path.</div>
       <div class="tags">
         <span class="tag">9 phases</span>
-        <span class="tag">22 steps</span>
+        <span class="tag">22 tasks</span>
         <span class="tag">used 3×</span>
         <span class="tag">v1</span>
       </div>
@@ -560,7 +560,7 @@
       <div class="s">Aerial photogrammetry with drone grid + GCPs. Flight planning, weather check, FAA compliance.</div>
       <div class="tags">
         <span class="tag">9 phases</span>
-        <span class="tag">24 steps</span>
+        <span class="tag">24 tasks</span>
         <span class="tag">used 5×</span>
         <span class="tag">v2</span>
       </div>
@@ -571,7 +571,7 @@
       <div class="s">Coastal / pier capture from watercraft. Tide window, GPS-denied fallback, ground-truth via shore.</div>
       <div class="tags">
         <span class="tag">9 phases</span>
-        <span class="tag">19 steps</span>
+        <span class="tag">19 tasks</span>
         <span class="tag">used 1×</span>
         <span class="tag">v1</span>
       </div>
@@ -580,7 +580,7 @@
       <div class="ic">＋</div>
       <div class="h">Blank Project</div>
       <div class="s">Start with empty Phase 0 → 8 shells. Authored entirely from scratch.</div>
-      <div class="tags"><span class="tag">9 phases</span><span class="tag">0 steps</span></div>
+      <div class="tags"><span class="tag">9 phases</span><span class="tag">0 tasks</span></div>
     </div>
   </div>
 
@@ -593,7 +593,7 @@
         <div class="s">Local Government data model — point features from driving captures. For Phase 6 GIS Editing.</div>
         <div class="tags">
           <span class="tag">Phase 6</span>
-          <span class="tag">14 steps</span>
+          <span class="tag">14 tasks</span>
           <span class="tag">QAQC fork</span>
         </div>
       </div>
@@ -603,7 +603,7 @@
         <div class="s">Edgar's daily 5pm capture-registration check with hard-stop gate.</div>
         <div class="tags">
           <span class="tag">Phase 3</span>
-          <span class="tag">5 steps</span>
+          <span class="tag">5 tasks</span>
           <span class="tag">🛑 hard stop</span>
         </div>
       </div>
@@ -613,7 +613,7 @@
         <div class="s">Linus's GPS PP workflow with Standard vs GPS-POS SFM decision.</div>
         <div class="tags">
           <span class="tag">Phase 4</span>
-          <span class="tag">8 steps</span>
+          <span class="tag">8 tasks</span>
         </div>
       </div>
     </div>
@@ -681,9 +681,9 @@
           <span class="owner-chip">PM</span>
           <span class="tools"><button class="tool">✎</button><button class="tool">⋯</button></span>
         </div>
-        <button class="add-step">+ Add step</button>
+        <button class="add-step">+ Add task</button>
       </div>
-      <button class="add-stepgroup">+ Add step group</button>
+      <button class="add-stepgroup">+ Add task group</button>
     </div>
 
     <!-- Phase 1 -->
@@ -714,7 +714,7 @@
           <span class="label">Dispatch package to operator</span>
           <span class="owner-chip">Dispatcher</span>
         </div>
-        <button class="add-step">+ Add step</button>
+        <button class="add-step">+ Add task</button>
       </div>
     </div>
 
@@ -993,7 +993,7 @@
           <span class="phase-owner">unassigned</span>
           <span class="phase-cta">edit phase</span>
         </div>
-        <button class="add-stepgroup">+ Add step group</button>
+        <button class="add-stepgroup">+ Add task group</button>
       </div>
     `);
     phase.querySelector('.phase-name').textContent = name;
@@ -1003,7 +1003,7 @@
   }
 
   function addStepGroup(parentPhase) {
-    const name = (prompt('Step group name?', 'New Step Group') || '').trim();
+    const name = (prompt('Task group name?', 'New Task Group') || '').trim();
     if (!name) return;
     const sg = makeEl(`
       <div class="stepgroup">
@@ -1012,7 +1012,7 @@
           <span class="sg-name"></span>
           <span class="owner">unassigned</span>
         </div>
-        <button class="add-step">+ Add step</button>
+        <button class="add-step">+ Add task</button>
       </div>
     `);
     sg.querySelector('.sg-name').textContent = name;
@@ -1042,14 +1042,14 @@
 
   function addStep(parentStepGroup) {
     const choices = STEP_PRESETS.map((p, i) => `${i + 1}. ${p.ic} ${p.label}`).join('\n');
-    const raw = prompt('Pick a step:\n\n' + choices + '\n\nEnter number (or any other text to add custom step):', '1');
+    const raw = prompt('Pick a task:\n\n' + choices + '\n\nEnter number (or any other text to add a custom task):', '1');
     if (raw === null) return;
     let preset = STEP_PRESETS[parseInt(raw, 10) - 1];
     let label;
     if (preset && !preset.custom) {
       label = preset.label;
     } else {
-      label = (preset ? prompt('Custom step name?', '') : raw).trim();
+      label = (preset ? prompt('Custom task name?', '') : raw).trim();
       if (!label) return;
       preset = { ic: '📝', label, owner: '' };
     }
@@ -1121,7 +1121,7 @@
       const label = step?.querySelector('.label');
       if (!label) return;
       if (tool.textContent === '✎') {
-        const v = prompt('Rename step:', label.textContent);
+        const v = prompt('Rename task:', label.textContent);
         if (v && v.trim()) label.textContent = v.trim();
       } else {
         const ok = confirm(`Remove "${label.textContent}"?`);
