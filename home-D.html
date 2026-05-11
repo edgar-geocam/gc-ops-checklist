@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCam · Designer (Spike D)</title>
+<style>
+  :root {
+    --navy: #042F50; --blue: #4A90D9; --white: #fff;
+    --g50:#F7F8FA; --g100:#ECEFF3; --g200:#DDE2E8; --g300:#C1C8D2;
+    --g400:#8C95A2; --g500:#6B7280; --g700:#374151; --g900:#0F172A;
+    --accent: var(--blue); --bg: var(--g50);
+    --text: var(--g900); --text-sec: var(--g500); --border: var(--g200);
+    --success: #047857; --success-bg: #D1FAE5;
+    --warn: #B45309; --warn-bg: #FEF3C7;
+    --error: #B91C1C; --error-bg: #FEE2E2;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body { font-family: var(--font-body); font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text); }
+  button { font: inherit; cursor: pointer; }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* --- top bar --- */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 24px;
+  }
+  .brand { font-family: var(--font-body); font-weight: 700; color: var(--navy); font-size: 15px; }
+  .brand .dot { color: var(--accent); }
+  .crumb { color: var(--text-sec); font-size: 13px; }
+  .crumb a { color: var(--text-sec); }
+  .crumb .sep { margin: 0 8px; color: var(--g300); }
+  .top-spacer { flex: 1; }
+  .top-cta { background: var(--accent); color: white; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+  .top-cta:hover { background: #5BA3E8; }
+  .ghost-btn {
+    background: var(--white); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 6px 12px; font-weight: 600; font-size: 12px;
+  }
+  .ghost-btn:hover { background: var(--g50); border-color: var(--accent); color: var(--accent); }
+
+  /* --- shared wizard chrome --- */
+  .wizard {
+    max-width: 880px; margin: 36px auto; padding: 0 32px;
+  }
+  .wiz-progress { display: flex; gap: 6px; margin-bottom: 28px; align-items: center; }
+  .wiz-step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; font-size: 12px; font-weight: 600;
+    color: var(--text-sec); border-radius: 999px; background: var(--g100);
+  }
+  .wiz-step.active { background: var(--accent); color: white; }
+  .wiz-step.done { background: var(--success-bg); color: var(--success); }
+  .wiz-step .num { font-size: 11px; }
+  .wiz-arrow { color: var(--g300); margin: 0 -2px; }
+
+  h1.page-h {
+    font-size: 32px; font-weight: 800; letter-spacing: -0.02em;
+    margin: 0 0 4px 0; line-height: 1.1;
+  }
+  .page-sub { color: var(--text-sec); margin-bottom: 30px; font-size: 15px; }
+
+  /* --- HOME (View 1) --- */
+  .home-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 36px 0 40px 0;
+  }
+  .big-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+    padding: 28px 26px; cursor: pointer; text-decoration: none; color: var(--text);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    display: block;
+  }
+  .big-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 28px rgba(74,144,217,0.15); }
+  .big-card .ic { font-size: 36px; margin-bottom: 8px; }
+  .big-card .h { font-size: 20px; font-weight: 700; color: var(--g900); margin-bottom: 4px; }
+  .big-card .s { color: var(--text-sec); font-size: 14px; }
+
+  .recent { margin-top: 16px; }
+  .recent h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-sec); font-weight: 700; margin-bottom: 10px;
+  }
+  .recent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .recent-item {
+    background: var(--white); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; cursor: pointer; font-size: 13px;
+  }
+  .recent-item:hover { border-color: var(--accent); }
+  .recent-item .draft-tag {
+    display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 700;
+    background: var(--warn-bg); color: var(--warn); margin-bottom: 4px;
+  }
+  .recent-item .name { font-weight: 600; }
+  .recent-item .meta { color: var(--text-sec); font-size: 11px; margin-top: 2px; }
+
+  /* --- STEP 1 form --- */
+  .form-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+    padding: 28px 32px;
+  }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 0.01em;
+  }
+  .field label .req { color: var(--error); }
+  .field .help { font-size: 11px; color: var(--text-sec); margin-top: -2px; }
+  .field input[type=text], .field input[type=date], .field select, .field textarea {
+    font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--white); color: var(--text);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 0; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(74,144,217,0.12);
+  }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--white); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 500;
+    cursor: pointer;
+  }
+  .pill-btn:hover { background: var(--g50); }
+  .pill-btn.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
+  .check-group { display: flex; gap: 14px; flex-wrap: wrap; }
+  .check-group label {
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 500;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 7px;
+    background: var(--white); cursor: pointer;
+  }
+  .check-group label.checked { background: rgba(74,144,217,0.08); border-color: var(--accent); }
+  .check-group input { margin: 0; }
+
+  .form-actions { margin-top: 30px; display: flex; gap: 10px; justify-content: flex-end; }
+  .form-actions .ghost-btn { padding: 9px 16px; font-size: 13px; }
+  .form-actions .primary {
+    background: var(--accent); color: white; border: 0; border-radius: 6px;
+    padding: 10px 22px; font-weight: 600; font-size: 13px;
+  }
+  .form-actions .primary:hover { background: #5BA3E8; }
+
+  /* --- STEP 2 templates --- */
+  .templates-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .tpl-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 18px; cursor: pointer; position: relative;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .tpl-card:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(74,144,217,0.12); }
+  .tpl-card.best { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,144,217,0.18); }
+  .tpl-card.best::before {
+    content: "Best fit"; position: absolute; top: -10px; left: 12px;
+    background: var(--accent); color: white;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+  .tpl-card .ic { font-size: 30px; margin-bottom: 8px; }
+  .tpl-card .h { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .tpl-card .s { color: var(--text-sec); font-size: 12px; line-height: 1.45; min-height: 36px; }
+  .tpl-card .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .tpl-card .tag {
+    font-size: 10px; padding: 1px 7px; border-radius: 3px;
+    background: var(--g100); color: var(--text-sec); font-weight: 600;
+  }
+  .tpl-card.blank { border-style: dashed; }
+  .tpl-card.blank .ic { color: var(--text-sec); }
+
+  /* --- STEP 3 linear authoring --- */
+  .auth-shell {
+    max-width: 1080px; margin: 0 auto; padding: 24px 32px 80px 32px;
+  }
+  .scope-bar {
+    background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 18px;
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  }
+  .scope-bar .name { font-weight: 700; font-size: 16px; }
+  .scope-bar .meta { color: var(--text-sec); font-size: 12px; }
+  .scope-bar .meta strong { color: var(--text); font-weight: 600; }
+  .scope-bar .draft-pill {
+    display: inline-flex; padding: 2px 8px; border-radius: 999px;
+    background: var(--warn-bg); color: var(--warn); font-size: 11px; font-weight: 700;
+    margin-left: auto;
+  }
+
+  .mode-toggle {
+    background: var(--g100); border-radius: 8px; padding: 3px;
+    display: inline-flex; gap: 2px;
+  }
+  .mode-toggle button {
+    background: none; border: 0; padding: 6px 14px; border-radius: 6px;
+    font-size: 13px; font-weight: 600; color: var(--text-sec);
+  }
+  .mode-toggle button.active { background: var(--white); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .mode-row { display: flex; gap: 12px; align-items: center; margin-bottom: 22px; flex-wrap: wrap; }
+  .mode-row .hint { color: var(--text-sec); font-size: 12px; max-width: 460px; }
+  .mode-row .hint strong { color: var(--text); font-weight: 600; }
+
+  .phase {
+    margin-bottom: 22px;
+  }
+  .phase-h {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .phase-h .phase-no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--accent); color: white;
+    font-weight: 800; font-size: 12px;
+  }
+  .phase-h .phase-name { font-size: 17px; font-weight: 700; }
+  .phase-h .phase-owner {
+    margin-left: auto; font-size: 11px; color: var(--text-sec);
+    padding: 2px 8px; border-radius: 999px; background: var(--g100); font-weight: 600;
+  }
+  .phase-h .phase-cta { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 600; }
+  .phase-h .phase-cta:hover { text-decoration: underline; }
+
+  .stepgroup {
+    background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+    margin: 0 0 10px 36px;
+    padding: 12px 14px;
+  }
+  .stepgroup-h {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--g900);
+    margin-bottom: 8px;
+  }
+  .stepgroup-h .ic { color: var(--accent); font-size: 14px; }
+  .stepgroup-h .owner { margin-left: auto; font-size: 10.5px; color: var(--text-sec); }
+
+  .step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 6px; font-size: 13px;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .step:hover { background: var(--g50); border-color: var(--border); }
+  .step .grip { color: var(--g300); font-size: 14px; cursor: grab; flex: 0 0 12px; }
+  .step .ic { font-size: 14px; flex: 0 0 18px; text-align: center; }
+  .step .label { flex: 1; }
+  .step .owner-chip {
+    font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    background: rgba(74,144,217,0.1); color: var(--accent); font-weight: 600;
+  }
+  .step .tools {
+    display: none; gap: 4px;
+  }
+  .step:hover .tools { display: flex; }
+  .step .tool {
+    background: none; border: 0; color: var(--text-sec); padding: 2px 5px;
+    border-radius: 3px; font-size: 11px;
+  }
+  .step .tool:hover { background: var(--g100); color: var(--text); }
+  .step.assignee .owner-chip { background: rgba(180,83,9,0.12); color: var(--warn); }
+
+  .add-step, .add-stepgroup {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; margin: 4px 0 0 6px; cursor: pointer;
+    border: 1px dashed var(--border); border-radius: 6px;
+    color: var(--text-sec); font-size: 12px; background: none;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .add-step:hover, .add-stepgroup:hover { border-color: var(--accent); color: var(--accent); background: rgba(74,144,217,0.04); }
+  .add-stepgroup { margin-left: 36px; }
+  .add-phase {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; margin-top: 4px;
+    border: 1px dashed var(--border); border-radius: 7px;
+    color: var(--text-sec); font-size: 13px; background: none;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .add-phase:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* --- Loops mode --- */
+  .insert-checkpoint {
+    display: none;
+    margin: 0 0 0 64px;
+    padding: 5px 10px; font-size: 11px;
+    background: none; border: 1px dashed var(--g300); border-radius: 999px;
+    color: var(--text-sec); cursor: pointer;
+  }
+  body.loops-mode .insert-checkpoint { display: inline-flex; }
+  body.loops-mode .insert-checkpoint:hover { border-color: var(--accent); color: var(--accent); background: rgba(74,144,217,0.05); }
+
+  .checkpoint {
+    margin: 6px 0 6px 36px;
+    background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+    border: 1px solid rgba(180,83,9,0.3); border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: none;
+  }
+  body.loops-mode .checkpoint { display: block; }
+  .checkpoint .h { font-weight: 700; color: var(--warn); display: flex; align-items: center; gap: 6px; }
+  .checkpoint .h .hardstop {
+    margin-left: auto; padding: 1px 7px; border-radius: 3px; font-size: 10px;
+    background: var(--error-bg); color: var(--error); font-weight: 700;
+  }
+  .checkpoint .options { margin-top: 6px; font-size: 12px; color: var(--g700); }
+  .checkpoint .options .yes { color: var(--success); font-weight: 600; }
+  .checkpoint .options .no  { color: var(--error); font-weight: 600; }
+  .checkpoint .options .edit { color: var(--accent); margin-left: 6px; text-decoration: underline; cursor: pointer; font-size: 11px; }
+
+  /* --- bottom save bar --- */
+  .save-bar {
+    position: sticky; bottom: 0;
+    background: var(--white); border-top: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+    margin: 32px -32px -80px -32px;
+  }
+  .save-bar .left { margin-right: auto; color: var(--text-sec); font-size: 12px; }
+  .save-bar .primary {
+    background: var(--accent); color: white; border: 0; border-radius: 6px;
+    padding: 9px 18px; font-weight: 600; font-size: 13px;
+  }
+  .save-bar .primary:hover { background: #5BA3E8; }
+  .save-bar .secondary {
+    background: var(--white); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 14px; font-weight: 600; font-size: 13px;
+  }
+  .save-bar .secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* --- view switching --- */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .footer-note {
+    position: fixed; bottom: 12px; right: 18px;
+    padding: 8px 12px; background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-sec); font-size: 11px; line-height: 1.4; max-width: 400px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06); z-index: 100;
+  }
+  .footer-note strong { color: var(--text); }
+  .footer-note a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">GeoCam<span class="dot">.</span></div>
+  <div class="crumb">
+    <a href="spikes.html">Spikes</a>
+    <span class="sep">›</span>
+    <span id="crumb-tail">Designer</span>
+  </div>
+  <div class="top-spacer"></div>
+  <button class="ghost-btn" onclick="goHome()">⌂ Designer Home</button>
+</div>
+
+<!-- ========================= VIEW 1: HOME ========================= -->
+<div class="view active wizard" id="view-home">
+  <h1 class="page-h">Design a project.</h1>
+  <div class="page-sub">Author workflows, save reusable templates, hand projects off to the team to execute.</div>
+
+  <div class="home-actions">
+    <a class="big-card" onclick="goWizard()">
+      <div class="ic">＋</div>
+      <div class="h">New Project</div>
+      <div class="s">Start from a template or a blank canvas. Three quick steps: scope, template, workflow.</div>
+    </a>
+    <a class="big-card" onclick="goTemplates()">
+      <div class="ic">📚</div>
+      <div class="h">Templates</div>
+      <div class="s">Browse the 7 reusable shapes your team has authored. Edit · clone · retire.</div>
+    </a>
+  </div>
+
+  <div class="recent">
+    <h3>Continue drafting</h3>
+    <div class="recent-grid">
+      <div class="recent-item" onclick="goAuthoring()">
+        <div class="draft-tag">DRAFT</div>
+        <div class="name">Manhattan Beach Streets</div>
+        <div class="meta">Customer · City of Manhattan Beach · Updated 12m ago</div>
+      </div>
+      <div class="recent-item" onclick="goAuthoring()">
+        <div class="draft-tag">DRAFT</div>
+        <div class="name">Motorola VA Hospital</div>
+        <div class="meta">Customer · Motorola Solutions · Updated 3h ago</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recent">
+    <h3>Recent projects</h3>
+    <div class="recent-grid">
+      <div class="recent-item" onclick="goAuthoring()">
+        <div class="name">UCLA Sidewalk Mapping</div>
+        <div class="meta">Delivered · 2026-04-12</div>
+      </div>
+      <div class="recent-item" onclick="goAuthoring()">
+        <div class="name">Empirical Foods · South Sioux</div>
+        <div class="meta">Active · Phase 4b</div>
+      </div>
+      <div class="recent-item" onclick="goAuthoring()">
+        <div class="name">Salter Bros · Milton Park</div>
+        <div class="meta">Delivered · 2026-03-28</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= VIEW 2: WIZARD STEP 1 (SCOPE) ========================= -->
+<div class="view wizard" id="view-scope">
+  <div class="wiz-progress">
+    <span class="wiz-step active"><span class="num">1</span><span>Scope</span></span>
+    <span class="wiz-arrow">→</span>
+    <span class="wiz-step"><span class="num">2</span><span>Template</span></span>
+    <span class="wiz-arrow">→</span>
+    <span class="wiz-step"><span class="num">3</span><span>Workflow</span></span>
+  </div>
+
+  <h1 class="page-h">What are you capturing?</h1>
+  <div class="page-sub">A few details now lets us pre-fill the right template + role defaults.</div>
+
+  <div class="form-card">
+    <div class="field-grid">
+      <div class="field">
+        <label>Customer <span class="req">*</span></label>
+        <input type="text" id="f-customer" placeholder="e.g. City of Manhattan Beach" value="">
+      </div>
+      <div class="field">
+        <label>Project name <span class="req">*</span></label>
+        <input type="text" id="f-name" placeholder="e.g. Manhattan Beach Streets" value="">
+      </div>
+
+      <div class="field full">
+        <label>Capture method <span class="req">*</span></label>
+        <div class="pill-group" data-group="capture">
+          <button type="button" class="pill-btn active" data-val="driving_city">🚗 Driving — City</button>
+          <button type="button" class="pill-btn" data-val="driving_highway">🚗 Driving — Highway</button>
+          <button type="button" class="pill-btn" data-val="walking_indoor">🚶 Walking / Indoor</button>
+          <button type="button" class="pill-btn" data-val="campus">🏛 Campus</button>
+          <button type="button" class="pill-btn" data-val="substation">⚡ Substation</button>
+          <button type="button" class="pill-btn" data-val="uas">🛸 UAS / Drone</button>
+          <button type="button" class="pill-btn" data-val="boat">⛵ Boat</button>
+          <button type="button" class="pill-btn" data-val="hybrid">🔀 Hybrid</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Speed profile</label>
+        <div class="pill-group" data-group="speed">
+          <button type="button" class="pill-btn active" data-val="FF">FF · Fast / Fast</button>
+          <button type="button" class="pill-btn" data-val="FS">FS · Fast / Slow</button>
+          <button type="button" class="pill-btn" data-val="SS">SS · Slow / Slow</button>
+          <button type="button" class="pill-btn" data-val="SF">SF · Slow / Fast</button>
+        </div>
+        <div class="help">Collect speed × Process speed</div>
+      </div>
+
+      <div class="field">
+        <label>Geospatial accuracy</label>
+        <div class="pill-group" data-group="accuracy">
+          <button type="button" class="pill-btn active" data-val="10cm">10 cm xy</button>
+          <button type="button" class="pill-btn" data-val="30cm">30 cm xy</button>
+          <button type="button" class="pill-btn" data-val="other">Other</button>
+        </div>
+      </div>
+
+      <div class="field full">
+        <label>Deliverables (pick any)</label>
+        <div class="check-group" id="deliverables">
+          <label class="checked"><input type="checkbox" checked value="viewer">📺 Viewer</label>
+          <label class="checked"><input type="checkbox" checked value="gis">🗺 GIS features</label>
+          <label><input type="checkbox" value="mesh">🌐 3D mesh / point cloud</label>
+          <label><input type="checkbox" value="cad">📐 CAD models</label>
+          <label><input type="checkbox" value="archive">📦 Archive only</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Hosting</label>
+        <div class="pill-group" data-group="hosting">
+          <button type="button" class="pill-btn active" data-val="saas">GeoCam SaaS</button>
+          <button type="button" class="pill-btn" data-val="private">Private cloud</button>
+          <button type="button" class="pill-btn" data-val="appliance">Appliance</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Customer GIS</label>
+        <div class="pill-group" data-group="cust-gis">
+          <button type="button" class="pill-btn active" data-val="agol">ArcGIS Online</button>
+          <button type="button" class="pill-btn" data-val="enterprise">ArcGIS Enterprise</button>
+          <button type="button" class="pill-btn" data-val="none">None / GeoCam-only</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Capture by</label>
+        <input type="date" id="f-capture-by">
+      </div>
+      <div class="field">
+        <label>Deliver by</label>
+        <input type="date" id="f-deliver-by">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="ghost-btn" onclick="goHome()">Cancel</button>
+      <button class="primary" onclick="goTemplates()">Next · Pick template →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= VIEW 3: WIZARD STEP 2 (TEMPLATE) ========================= -->
+<div class="view wizard" id="view-templates">
+  <div class="wiz-progress">
+    <span class="wiz-step done"><span class="num">✓</span><span>Scope</span></span>
+    <span class="wiz-arrow">→</span>
+    <span class="wiz-step active"><span class="num">2</span><span>Template</span></span>
+    <span class="wiz-arrow">→</span>
+    <span class="wiz-step"><span class="num">3</span><span>Workflow</span></span>
+  </div>
+
+  <h1 class="page-h">Pick a starting point.</h1>
+  <div class="page-sub">Based on your scope, we'd start with <strong id="suggest-name">Driving City</strong>. You can change anything in step 3.</div>
+
+  <div class="templates-grid">
+    <div class="tpl-card best" onclick="goAuthoring()">
+      <div class="ic">🚗</div>
+      <div class="h">Driving City</div>
+      <div class="s">9-phase project for surface-street capture at city scale. Cell map → drive → registration → SFM → GIS editing → delivery.</div>
+      <div class="tags">
+        <span class="tag">9 phases</span>
+        <span class="tag">28 steps</span>
+        <span class="tag">used 12×</span>
+        <span class="tag">v3</span>
+      </div>
+    </div>
+    <div class="tpl-card" onclick="goAuthoring()">
+      <div class="ic">🚶</div>
+      <div class="h">Walking Indoor</div>
+      <div class="s">Indoor capture per building/floor. QR-marker placement, indoor walk-path, level-by-level publishing.</div>
+      <div class="tags">
+        <span class="tag">9 phases</span>
+        <span class="tag">31 steps</span>
+        <span class="tag">used 8×</span>
+        <span class="tag">v2</span>
+      </div>
+    </div>
+    <div class="tpl-card" onclick="goAuthoring()">
+      <div class="ic">⚡</div>
+      <div class="h">Substation</div>
+      <div class="s">Electric substation capture with vertical-asset coverage. Higher accuracy spec, structured-walking path.</div>
+      <div class="tags">
+        <span class="tag">9 phases</span>
+        <span class="tag">22 steps</span>
+        <span class="tag">used 3×</span>
+        <span class="tag">v1</span>
+      </div>
+    </div>
+    <div class="tpl-card" onclick="goAuthoring()">
+      <div class="ic">🛸</div>
+      <div class="h">UAS Grid</div>
+      <div class="s">Aerial photogrammetry with drone grid + GCPs. Flight planning, weather check, FAA compliance.</div>
+      <div class="tags">
+        <span class="tag">9 phases</span>
+        <span class="tag">24 steps</span>
+        <span class="tag">used 5×</span>
+        <span class="tag">v2</span>
+      </div>
+    </div>
+    <div class="tpl-card" onclick="goAuthoring()">
+      <div class="ic">⛵</div>
+      <div class="h">Boat</div>
+      <div class="s">Coastal / pier capture from watercraft. Tide window, GPS-denied fallback, ground-truth via shore.</div>
+      <div class="tags">
+        <span class="tag">9 phases</span>
+        <span class="tag">19 steps</span>
+        <span class="tag">used 1×</span>
+        <span class="tag">v1</span>
+      </div>
+    </div>
+    <div class="tpl-card blank" onclick="goAuthoring()">
+      <div class="ic">＋</div>
+      <div class="h">Blank Project</div>
+      <div class="s">Start with empty Phase 0 → 8 shells. Authored entirely from scratch.</div>
+      <div class="tags"><span class="tag">9 phases</span><span class="tag">0 steps</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);">
+    <h3 style="font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-sec); font-weight: 700; margin-bottom: 12px;">Phase Templates (compose into any project)</h3>
+    <div class="templates-grid">
+      <div class="tpl-card" style="background: var(--g50);">
+        <div class="ic">🗺</div>
+        <div class="h">LGDM Data Production</div>
+        <div class="s">Local Government data model — point features from driving captures. For Phase 6 GIS Editing.</div>
+        <div class="tags">
+          <span class="tag">Phase 6</span>
+          <span class="tag">14 steps</span>
+          <span class="tag">QAQC fork</span>
+        </div>
+      </div>
+      <div class="tpl-card" style="background: var(--g50);">
+        <div class="ic">🔍</div>
+        <div class="h">Registration QAQC</div>
+        <div class="s">Edgar's daily 5pm capture-registration check with hard-stop gate.</div>
+        <div class="tags">
+          <span class="tag">Phase 3</span>
+          <span class="tag">5 steps</span>
+          <span class="tag">🛑 hard stop</span>
+        </div>
+      </div>
+      <div class="tpl-card" style="background: var(--g50);">
+        <div class="ic">🛰</div>
+        <div class="h">GPS Post-Processing</div>
+        <div class="s">Linus's GPS PP workflow with Standard vs GPS-POS SFM decision.</div>
+        <div class="tags">
+          <span class="tag">Phase 4</span>
+          <span class="tag">8 steps</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="ghost-btn" onclick="goWizard()">← Back to scope</button>
+    <button class="primary" onclick="goAuthoring()">Use Driving City →</button>
+  </div>
+</div>
+
+<!-- ========================= VIEW 4: WIZARD STEP 3 (AUTHORING) ========================= -->
+<div class="view" id="view-authoring">
+  <div class="auth-shell">
+    <div class="wiz-progress">
+      <span class="wiz-step done"><span class="num">✓</span><span>Scope</span></span>
+      <span class="wiz-arrow">→</span>
+      <span class="wiz-step done"><span class="num">✓</span><span>Template</span></span>
+      <span class="wiz-arrow">→</span>
+      <span class="wiz-step active"><span class="num">3</span><span>Workflow</span></span>
+    </div>
+
+    <div class="scope-bar">
+      <div>
+        <div class="name">Manhattan Beach Streets</div>
+        <div class="meta">
+          <strong>Driving · City</strong> · 10cm · Viewer + GIS · SaaS · ArcGIS Online · capture by <strong>Jun 14</strong> · deliver by <strong>Aug 30</strong>
+        </div>
+      </div>
+      <span class="draft-pill">DRAFT</span>
+    </div>
+
+    <div class="mode-row">
+      <div class="mode-toggle">
+        <button class="active" id="mode-happy" onclick="setMode('happy')">▣ Happy path</button>
+        <button id="mode-loops" onclick="setMode('loops')">◯ Add feedback loops</button>
+      </div>
+      <div class="hint" id="mode-hint">
+        <strong>Happy path mode.</strong> Build the linear flow first — every step a project would hit if everything goes right. Add feedback loops in the next mode.
+      </div>
+    </div>
+
+    <!-- Phase 0 -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">0</span>
+        <span class="phase-name">Pre-Capture Setup</span>
+        <span class="phase-owner">PM</span>
+        <span class="phase-cta">edit phase</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Project Tracking</span>
+          <span class="owner">PM</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">📝</span>
+          <span class="label">Create Notion project page</span>
+          <span class="owner-chip">PM</span>
+          <span class="tools"><button class="tool">✎</button><button class="tool">⋯</button></span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">📝</span>
+          <span class="label">Confirm team members + access</span>
+          <span class="owner-chip">PM</span>
+          <span class="tools"><button class="tool">✎</button><button class="tool">⋯</button></span>
+        </div>
+        <button class="add-step">+ Add step</button>
+      </div>
+      <button class="add-stepgroup">+ Add step group</button>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">1</span>
+        <span class="phase-name">Project &amp; Collection Setup</span>
+        <span class="phase-owner">PM</span>
+        <span class="phase-cta">edit phase</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Cell Map Build</span>
+          <span class="owner">Office / Dispatcher</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🌐</span>
+          <span class="label">Georeference floorplans / road shapefile</span>
+          <span class="owner-chip">Office</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🧮</span>
+          <span class="label">Build Cell Map (≤15k shots / cell)</span>
+          <span class="owner-chip">Dispatcher</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">📤</span>
+          <span class="label">Dispatch package to operator</span>
+          <span class="owner-chip">Dispatcher</span>
+        </div>
+        <button class="add-step">+ Add step</button>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">2</span>
+        <span class="phase-name">Device Calibration</span>
+        <span class="phase-owner">Operator</span>
+        <span class="phase-cta">edit phase</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Pre-Trip + Test Capture</span>
+          <span class="owner">Operator</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🔋</span>
+          <span class="label">Pre-Trip Kit Check</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+        <button class="insert-checkpoint">+ Add checkpoint here</button>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">✅</span>
+          <span class="label">Calibrate (14 mm GPS fix)</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+        <button class="insert-checkpoint">+ Add checkpoint here</button>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">📏</span>
+          <span class="label">Run test capture</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">3</span>
+        <span class="phase-name">Capture &amp; Upload</span>
+        <span class="phase-owner">Operator</span>
+        <span class="phase-cta">edit phase</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Field Capture</span>
+          <span class="owner">Operator</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🚐</span>
+          <span class="label">Mobilize to Cell A</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🚗</span>
+          <span class="label">Drive cell — record</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+        <div class="step">
+          <span class="grip">⋮⋮</span><span class="ic">🚐</span>
+          <span class="label">Demobilize</span>
+          <span class="owner-chip">Operator</span>
+        </div>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Upload + Registration QAQC</span>
+          <span class="owner">Office</span>
+        </div>
+        <div class="step assignee">
+          <span class="grip">⋮⋮</span><span class="ic">🔍</span>
+          <span class="label">Registration QAQC — daily 5pm</span>
+          <span class="owner-chip">Edgar 🛑</span>
+        </div>
+      </div>
+
+      <!-- An existing checkpoint (only visible in loops mode) -->
+      <div class="checkpoint">
+        <div class="h">
+          <span>🛑</span><span>Registration 100%?</span>
+          <span class="hardstop">Hard stop</span>
+        </div>
+        <div class="options">
+          <div><span class="yes">✓ Yes</span> → continue to Phase 4</div>
+          <div><span class="no">✗ No</span> → escalate to Office + retry "Drive cell — record" <span class="edit">change</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4 (collapsed-style preview) -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">4</span>
+        <span class="phase-name">Processing Pipeline</span>
+        <span class="phase-owner">Office</span>
+        <span class="phase-cta">edit phase</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Preprocess + SFM</span>
+          <span class="owner">Office</span>
+        </div>
+        <div class="step assignee">
+          <span class="grip">⋮⋮</span><span class="ic">🛰</span>
+          <span class="label">GPS PP QAQC</span>
+          <span class="owner-chip">Linus</span>
+        </div>
+        <div class="step assignee">
+          <span class="grip">⋮⋮</span><span class="ic">🎯</span>
+          <span class="label">SFM QAQC via Selkies</span>
+          <span class="owner-chip">Myles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 6 with LGDM phase template applied -->
+    <div class="phase">
+      <div class="phase-h">
+        <span class="phase-no">6</span>
+        <span class="phase-name">GIS Editing</span>
+        <span class="phase-owner">GIS</span>
+        <span class="phase-cta">applied: LGDM Data Production</span>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Setup</span>
+          <span class="owner">GIS</span>
+        </div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📝</span><span class="label">Read project Notion doc for context</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📋</span><span class="label">Claim production task from sheet</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">🗺</span><span class="label">Load LGDM Feature Service</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">🔑</span><span class="label">Authenticate FS</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📎</span><span class="label">Load support FS (boundary)</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">⚙️</span><span class="label">Adjust GCD properties for collection</span><span class="owner-chip">GIS</span></div>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>Production work</span>
+          <span class="owner">GIS</span>
+        </div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📍</span><span class="label">Map asset type in AOI</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📊</span><span class="label">Update spreadsheet with status</span><span class="owner-chip">GIS</span></div>
+      </div>
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span><span>QAQC</span>
+          <span class="owner">GIS</span>
+        </div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">✂️</span><span class="label">Create snips on data layers</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📥</span><span class="label">Export GDB copy from AGOL</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">🐍</span><span class="label">Open GDB in Pro · run QAQC scripts</span><span class="owner-chip">GIS</span></div>
+        <div class="step"><span class="grip">⋮⋮</span><span class="ic">📤</span><span class="label">Publish QAQC analysis layers to AGOL</span><span class="owner-chip">GIS</span></div>
+      </div>
+
+      <div class="checkpoint">
+        <div class="h">
+          <span>◆</span><span>Publishing approach?</span>
+        </div>
+        <div class="options">
+          <div><span class="yes">Option 1</span> → Create view layers in GCD task</div>
+          <div><span class="no">Option 2</span> → Filter features before publishing (skip views) <span class="edit">change</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="add-phase">+ Add phase</button>
+
+    <div class="save-bar">
+      <div class="left">All changes saved as draft locally · sync to server on save</div>
+      <button class="secondary">Save as template</button>
+      <button class="primary">Save project</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer-note">
+  <strong>Spike D — Designer flow.</strong> Front door → 3-step wizard (Scope · Template · Workflow) → linear authoring with Happy-path / Loops toggle. <a href="spikes.html">← spikes</a> · <a href="/">modeler</a>
+</div>
+
+<script>
+  // ----- view switching -----
+  function show(id) {
+    for (const v of document.querySelectorAll('.view')) v.classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    document.getElementById('crumb-tail').textContent = (
+      id === 'view-home' ? 'Designer' :
+      id === 'view-scope' ? 'New Project · 1 of 3' :
+      id === 'view-templates' ? 'New Project · 2 of 3' :
+      'New Project · 3 of 3'
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function goHome() { show('view-home'); }
+  function goWizard() { show('view-scope'); }
+  function goTemplates() { show('view-templates'); recomputeSuggest(); }
+  function goAuthoring() { show('view-authoring'); }
+
+  // ----- pill-button single-select groups -----
+  for (const group of document.querySelectorAll('.pill-group')) {
+    group.addEventListener('click', e => {
+      const b = e.target.closest('.pill-btn');
+      if (!b) return;
+      for (const sib of group.querySelectorAll('.pill-btn')) sib.classList.remove('active');
+      b.classList.add('active');
+    });
+  }
+
+  // ----- deliverables checkboxes -----
+  document.getElementById('deliverables').addEventListener('click', e => {
+    const lbl = e.target.closest('label');
+    if (!lbl) return;
+    // Defer until checkbox state is updated by the browser.
+    requestAnimationFrame(() => {
+      lbl.classList.toggle('checked', lbl.querySelector('input').checked);
+    });
+  });
+
+  // ----- recompute "Best fit" suggestion -----
+  function recomputeSuggest() {
+    const capture = document.querySelector('[data-group="capture"] .pill-btn.active')?.dataset.val || '';
+    const map = {
+      driving_city: 'Driving City',
+      driving_highway: 'Driving City',
+      walking_indoor: 'Walking Indoor',
+      campus: 'Walking Indoor',
+      substation: 'Substation',
+      uas: 'UAS Grid',
+      boat: 'Boat',
+      hybrid: 'Driving City',
+    };
+    document.getElementById('suggest-name').textContent = map[capture] || 'Driving City';
+  }
+
+  // ----- happy-path / loops mode -----
+  function setMode(m) {
+    document.body.classList.toggle('loops-mode', m === 'loops');
+    document.getElementById('mode-happy').classList.toggle('active', m === 'happy');
+    document.getElementById('mode-loops').classList.toggle('active', m === 'loops');
+    document.getElementById('mode-hint').innerHTML = (
+      m === 'happy'
+      ? '<strong>Happy path mode.</strong> Build the linear flow first — every step a project would hit if everything goes right. Add feedback loops in the next mode.'
+      : '<strong>Loops mode.</strong> Insert checkpoints anywhere — a yes/no gate where the fail path can go back to a previous step, route to a remediation step, or escalate.'
+    );
+  }
+
+  // ----- handle "+ Add" stubs (don't really mutate; just toast for the spike) -----
+  for (const btn of document.querySelectorAll('.add-step, .add-stepgroup, .add-phase, .insert-checkpoint, .step .tool')) {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      console.log('Spike D: clicked', btn.textContent, '— not wired to server yet.');
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -40,7 +40,8 @@
   }
   .lede strong { color: var(--g900); font-weight: 600; }
 
-  .spikes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 56px; }
+  .spikes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 56px; }
+  @media (max-width: 1100px) { .spikes { grid-template-columns: 1fr 1fr; } }
 
   .spike {
     background: var(--white); border: 1px solid var(--border); border-radius: 14px;
@@ -185,6 +186,24 @@
         <li>Bigger build (~5–6 wk)</li>
       </ul>
       <div class="cta">View Spike C →</div>
+    </a>
+
+    <a class="spike rec" href="home-D.html">
+      <div class="ribbon">Designer</div>
+      <div class="letter">D</div>
+      <div class="h">Designer Flow</div>
+      <div class="sub">Front door → 3-step wizard → linear authoring.</div>
+      <div class="meta">
+        <span class="tag best">Persona: Designer</span>
+        <span class="tag">Wizard + Authoring</span>
+      </div>
+      <ul>
+        <li>New Project + Templates as one click</li>
+        <li>Scope → Template → Workflow wizard</li>
+        <li>Happy-path mode → Loops mode toggle</li>
+        <li>Project + phase templates compose</li>
+      </ul>
+      <div class="cta">View Spike D →</div>
     </a>
 
   </div>
