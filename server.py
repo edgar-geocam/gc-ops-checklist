@@ -39,7 +39,10 @@ from app.email import (
     smtp_config,
 )
 from app.mutators import (
+    mutate_add_gateway,
+    mutate_add_hl,
     mutate_add_leaf,
+    mutate_add_phase,
     mutate_mark_done,
     mutate_move_leaf,
     mutate_remove_leaf,
@@ -535,6 +538,12 @@ def project_add_leaf(lineage_id, hl_id):
     leaf_type = (data.get("type") or "userTask").strip() or "userTask"
     owner_primary = (data.get("owner_primary") or "").strip()
     poc = (data.get("poc") or "").strip()
+    # Palette pre-fills these spiff props on creation.
+    expected_action = (data.get("expected_action") or "").strip()
+    capture_mode = (data.get("capture_mode") or "").strip()
+    assignee = (data.get("assignee") or "").strip()
+    cadence = (data.get("cadence") or "").strip()
+    is_hard_stop = bool(data.get("is_hard_stop"))
 
     parent_vid, latest_xml = latest_version_xml(lineage_id)
     if not latest_xml:
@@ -543,6 +552,8 @@ def project_add_leaf(lineage_id, hl_id):
         new_xml, new_leaf_id = mutate_add_leaf(
             latest_xml, hl_id, name, leaf_type=leaf_type,
             owner_primary=owner_primary, poc=poc,
+            expected_action=expected_action, capture_mode=capture_mode,
+            assignee=assignee, cadence=cadence, is_hard_stop=is_hard_stop,
         )
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
@@ -553,6 +564,97 @@ def project_add_leaf(lineage_id, hl_id):
         summary=f"Added step '{name}' to {hl_id}",
     )
     return jsonify({**saved, "leaf_id": new_leaf_id})
+
+
+# --------------------------------------------------- palette: phase / hl / gateway
+@app.post("/api/project/<lineage_id>/phases")
+def project_add_phase(lineage_id):
+    """Add a top-level phase subProcess to the project. Phase id and name are
+    chosen by the caller (the palette pre-fills both from the 9-phase model)."""
+    data = request.get_json(silent=True) or {}
+    phase_id = (data.get("phase_id") or "").strip()
+    name = (data.get("name") or "").strip()
+    if not phase_id or not name:
+        return jsonify({"error": "phase_id and name required"}), 400
+    owner_primary = (data.get("owner_primary") or "").strip()
+    owner_secondary = (data.get("owner_secondary") or "").strip()
+    poc = (data.get("poc") or "").strip()
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, new_phase_id = mutate_add_phase(
+            latest_xml, phase_id=phase_id, name=name,
+            owner_primary=owner_primary, owner_secondary=owner_secondary, poc=poc,
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+    saved = save_after_mutation(
+        lineage_id, parent_vid, new_xml,
+        summary=f"Added phase '{name}'",
+    )
+    return jsonify({**saved, "phase_id": new_phase_id})
+
+
+@app.post("/api/project/<lineage_id>/phase/<phase_id>/hls")
+def project_add_hl(lineage_id, phase_id):
+    """Add a high-level subProcess inside a phase. Name is chosen by the caller."""
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "name required"}), 400
+    owner_primary = (data.get("owner_primary") or "").strip()
+    poc = (data.get("poc") or "").strip()
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, hl_id = mutate_add_hl(
+            latest_xml, parent_phase_id=phase_id, name=name,
+            owner_primary=owner_primary, poc=poc,
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+    saved = save_after_mutation(
+        lineage_id, parent_vid, new_xml,
+        summary=f"Added step group '{name}' to {phase_id}",
+    )
+    return jsonify({**saved, "hl_id": hl_id})
+
+
+@app.post("/api/project/<lineage_id>/hl/<hl_id>/gateways")
+def project_add_gateway(lineage_id, hl_id):
+    """Add an exclusiveGateway with Yes/No flows inside an HL's linear chain.
+    Both outgoing flows initially terminate at the HL's endEvent; user rewires
+    the No flow to a remediation step via AI chat or canvas edits."""
+    data = request.get_json(silent=True) or {}
+    label = (data.get("label") or "").strip()
+    if not label:
+        return jsonify({"error": "label required"}), 400
+    is_hard_stop = bool(data.get("is_hard_stop"))
+
+    parent_vid, latest_xml = latest_version_xml(lineage_id)
+    if not latest_xml:
+        return jsonify({"error": "lineage not found"}), 404
+    try:
+        new_xml, gw_id = mutate_add_gateway(
+            latest_xml, parent_hl_id=hl_id, label=label, is_hard_stop=is_hard_stop,
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except ET.ParseError as e:
+        return jsonify({"error": f"BPMN parse error: {e}"}), 500
+    saved = save_after_mutation(
+        lineage_id, parent_vid, new_xml,
+        summary=f"Added decision '{label}' to {hl_id}",
+    )
+    return jsonify({**saved, "gateway_id": gw_id})
 
 
 @app.post("/api/project/<lineage_id>/leaf/<task_id>/remove")

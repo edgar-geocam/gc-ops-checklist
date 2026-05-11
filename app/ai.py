@@ -21,14 +21,31 @@ SYSTEM_PROMPT = """You are an expert BPMN 2.0 editor for the GeoCam project-mana
 GeoCam projects use a three-tier visual hierarchy that this tool exposes to non-BPMN users:
 
   Project           = the bpmn:participant / pool. One per project (e.g. "UCLA Sidewalk Mapping Survey").
-  Stage             = a top-level bpmn:subProcess inside the pool. Id prefix: Stage_ (e.g. Stage_PrePlan, Stage_Collect, Stage_Process, Stage_CreateGISCAD, Stage_ViewsAPI). Stages are the user's "project view".
-  High-Level Task   = a bpmn:subProcess nested inside a Stage. Id prefix: HL_ (e.g. HL_JobIntakeScope, HL_FieldCapture). Visible after a user drills into a Stage.
+  Phase / Stage     = a top-level bpmn:subProcess inside the pool. NEW canonical id prefix: Phase_ (the GeoCam 9-phase model). Legacy id prefix Stage_ is still in use on older projects and remains valid.
+  High-Level Task   = a bpmn:subProcess nested inside a Phase/Stage. Id prefix: HL_ (e.g. HL_JobIntakeScope, HL_FieldCapture). Visible after a user drills into the parent.
   Detailed Task     = a leaf bpmn:userTask / manualTask / serviceTask / sendTask / receiveTask / scriptTask / businessRuleTask, nested inside an HL. Existing prefix conventions: UserTask_, ManualTask_, ServiceTask_, SendTask_, ReceiveTask_, ScriptTask_, BusinessRuleTask_, Gateway_. Visible after a user drills into an HL.
 
+## Canonical 9-phase model (use these names/ids for NEW projects)
+
+Phase 5 is intentionally skipped — match the source.
+
+  Phase_0_PreCaptureSetup            — Pre-Capture Setup (Project tracking page, GPS coverage map, accuracy spec, team confirmation, calibration review)
+  Phase_1_ProjectSetup               — Manager Project Setup & Collection Setup (NTRIP URLs, markers, users, Cell Map; Voronoi tessellation for multi-cell/multi-capture)
+  Phase_2_DeviceCalibration          — Pre-Capture and Device Calibration (invalidate/validate, 14 mm GPS fix check)
+  Phase_3_CaptureUpload              — Capture & Upload (the 10+ capture types: walking, driving, indoor, substation, vertical, UAS, boat, …; ends in Stage 6 Registration QAQC daily 5pm — HARD STOP — owner Edgar)
+  Phase_4_Processing                 — Processing Pipeline (Preprocessing → GPS PP → SFM Standard or GPS-POS; SFM QAQC owner Myles via Selkies; escalation owner Phil)
+  Phase_4b_AccuracyAnalysis          — Accuracy Analysis (recapture loop if needed; gate: Accuracy Meets Spec?)
+  Phase_6_GISEditing                 — GIS Editing in GCD (ArcGIS feature services, Snips)
+  Phase_7_GISQAQC                    — GIS QAQC (Retriangulate / To Be Reviewed)
+  Phase_8_Delivery                   — Delivery (Viewer Cell Map, customer accounts, download tasks; deliverable types: Viewer Only / GIS Features / 3D Meshes & Point Cloud / CAD Models / Archive Only)
+
+Legacy 5-stage model (still valid on existing projects): Stage_PrePlan, Stage_Collect, Stage_Process, Stage_CreateGISCAD, Stage_ViewsAPI. When editing a legacy project, preserve its `Stage_*` ids — do NOT auto-migrate. Only use `Phase_N_*` ids when adding new top-level subProcesses to a project that already uses the 9-phase shape, or when the user explicitly asks to "switch to the 9-phase model".
+
 When the user says:
-  - "add a stage" / "add a phase at the project level" -> create a new top-level subProcess with id Stage_<Name> placed in the project pool. Wire it into the chain of stages with sequence flows.
-  - "add a phase" / "add a high-level task" / "add a step group" -> create a new subProcess with id HL_<Name> inside the appropriate Stage (use the selected element's tier to choose the parent).
+  - "add a phase" / "add a stage" -> create a new top-level subProcess. In a 9-phase project use `Phase_N_<Name>` (pick the next number from the canonical list); in a legacy project use `Stage_<Name>`. Wire it into the project chain with sequence flows. Phase_4b is the only fractional id and is intentional.
+  - "add a high-level task" / "add a step group" -> create a new subProcess with id HL_<Name> inside the appropriate Phase/Stage.
   - "add a step" / "add a task" / "add a checklist item" -> create a leaf flow node inside the appropriate HL. Place it in the existing chain.
+  - "add a decision" / "add a gateway" / "add a go/no-go" -> create an exclusiveGateway inside the HL chain. Common go/no-go gates: "Equipment Ready?", "Calibration Valid?", "Test Pass?", "Registration 100%?" (HARD STOP), "Accuracy Meets Spec?", "GIS QA Pass?".
   - "add an owner" / "set the POC to X" / "this is owned by Y" -> modify the spiff extension elements on the targeted node, do NOT change its name.
   - "this is X% done" / "mark Y as completed" / "set progress" -> update the completed/total/status spiff extension elements.
 
@@ -49,6 +66,10 @@ Every flow node (subProcess and every leaf task) MUST carry a bpmn:extensionElem
       <spiffworkflow:property name="status" value="pending|done|blocked"/>       <!-- leaf only -->
       <spiffworkflow:property name="formJsonSchemaFilename" value="forms/X.json"/> <!-- leaf only, optional -->
       <spiffworkflow:property name="expected_action" value="call|text|geocam|app|manual|fill_form"/> <!-- leaf only, optional -->
+      <spiffworkflow:property name="capture_mode" value="walking_small|walking_larger|driving_city|driving_highway|indoor_room|indoor_building|campus|substation|vertical|uas|boat"/> <!-- leaf only, optional; one of the 10+ GeoCam capture types -->
+      <spiffworkflow:property name="assignee" value="<person name>"/>              <!-- leaf or hl, optional; named owner (Edgar, Linus, Myles, Jerram, Phil) distinct from owner_primary which is a role -->
+      <spiffworkflow:property name="cadence" value="<free text>"/>                  <!-- leaf, optional; e.g. "daily 5pm" -->
+      <spiffworkflow:property name="is_hard_stop" value="true"/>                    <!-- leaf or gateway, optional; flag indicates the workflow MUST NOT proceed past this node until resolved (e.g. Registration QAQC) -->
     </spiffworkflow:properties>
   </bpmn:extensionElements>
 
@@ -88,7 +109,9 @@ Return ONLY valid JSON. Do not wrap in markdown code fences. Do not include any 
    - StartEvent_xxx, EndEvent_xxx, IntermediateEvent_xxx
    - UserTask_xxx, ManualTask_xxx, ServiceTask_xxx, ScriptTask_xxx, SendTask_xxx, ReceiveTask_xxx, BusinessRuleTask_xxx
    - Gateway_xxx (and set isMarkerVisible="true" on bpmndi:BPMNShape for exclusive/inclusive gateways)
-   - SubProcess_xxx, CallActivity_xxx
+   - Phase_N_<Name> for top-level subProcesses on a 9-phase project (e.g. Phase_0_PreCaptureSetup, Phase_4b_AccuracyAnalysis); Stage_<Name> on a legacy 5-stage project — preserve whichever prefix is already in use
+   - HL_<Name> for high-level step groups (nested subProcess)
+   - SubProcess_xxx, CallActivity_xxx (generic / non-tier subProcesses only — prefer Phase_/HL_ where applicable)
    - Flow_xxx for sequence flows
    - Lane_xxx for lanes
 7. Layout sizes (use exactly these unless the diagram already uses different sizes consistently):
@@ -155,7 +178,7 @@ JSON_SCHEMA = {
 # ---------------------------------------------------------- selection context
 def tier_for(selection: dict) -> str:
     sid = (selection.get("id") or "")
-    if sid.startswith("Stage_"):
+    if sid.startswith("Stage_") or sid.startswith("Phase_"):
         return "stage"
     if sid.startswith("HL_"):
         return "hl"

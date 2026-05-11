@@ -165,6 +165,66 @@
     #main { flex: 1; display: flex; min-height: 0; position: relative; }
     #canvas { flex: 1; min-width: 0; background: var(--color-surface); }
 
+    /* ---------------------------------- GeoCam palette (left rail) */
+    #geocam-palette {
+      flex: 0 0 232px;
+      display: flex; flex-direction: column;
+      background: var(--color-white);
+      border-right: 1px solid var(--color-border);
+      overflow-y: auto;
+      font-family: var(--font-body);
+      font-size: 12px;
+    }
+    body.geocam-palette-hidden #geocam-palette { display: none; }
+    #geocam-palette section { padding: 10px 10px 14px 10px; border-bottom: 1px solid var(--color-border); }
+    #geocam-palette section h3 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--color-text-secondary); margin: 0 0 8px 0; font-weight: 700;
+      font-family: var(--font-accent);
+    }
+    #geocam-palette section h4 {
+      font-size: 11px; color: var(--color-text-secondary); margin: 8px 0 4px 0;
+      font-weight: 600; text-transform: none; letter-spacing: 0;
+    }
+    #geocam-palette button.pal {
+      display: flex; align-items: center; gap: 8px;
+      width: 100%; padding: 6px 8px; margin: 2px 0;
+      border: 1px solid var(--color-border); border-radius: 6px;
+      background: var(--color-white); color: var(--color-text);
+      cursor: pointer; text-align: left;
+      font: inherit; font-size: 12px; line-height: 1.25;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    #geocam-palette button.pal:hover { background: var(--color-surface); border-color: var(--color-accent); }
+    #geocam-palette button.pal:active { background: var(--color-accent-tint); }
+    #geocam-palette button.pal[disabled] { opacity: .45; cursor: not-allowed; }
+    #geocam-palette button.pal .pal-icon { font-size: 14px; flex: 0 0 16px; text-align: center; }
+    #geocam-palette button.pal .pal-label { flex: 1 1 auto; }
+    #geocam-palette button.pal .pal-tag {
+      flex: 0 0 auto; font-size: 10px; color: var(--color-text-secondary);
+      background: var(--color-surface); padding: 1px 5px; border-radius: 3px;
+    }
+    #geocam-palette section[data-section="decisions"] button.pal.hard-stop {
+      border-color: #c44; background: #fff5f5;
+    }
+    #geocam-palette section[data-section="decisions"] button.pal.hard-stop:hover { background: #ffe9e9; }
+    #geocam-palette .pal-tip {
+      font-size: 10px; color: var(--color-text-secondary); margin: 6px 0 0 0; line-height: 1.35;
+    }
+    /* Phase_ shape styling mirrors Stage_ — readable color tints per phase */
+    .djs-element[data-element-id^="Phase_"] .djs-visual > :first-child {
+      fill: var(--color-accent-tint) !important; stroke: var(--color-accent) !important;
+    }
+    .djs-element[data-element-id^="Phase_0_"] .djs-visual > :first-child { fill: #fff3e0 !important; stroke: #e67e22 !important; }
+    .djs-element[data-element-id^="Phase_1_"] .djs-visual > :first-child { fill: #fff8e1 !important; stroke: #b8860b !important; }
+    .djs-element[data-element-id^="Phase_2_"] .djs-visual > :first-child { fill: #fde4ec !important; stroke: #c2185b !important; }
+    .djs-element[data-element-id^="Phase_3_"] .djs-visual > :first-child { fill: #e3f2fd !important; stroke: #1565c0 !important; }
+    .djs-element[data-element-id^="Phase_4_"] .djs-visual > :first-child { fill: #e8f5e9 !important; stroke: #2e7d32 !important; }
+    .djs-element[data-element-id^="Phase_4b_"] .djs-visual > :first-child { fill: #f1f8e9 !important; stroke: #558b2f !important; }
+    .djs-element[data-element-id^="Phase_6_"] .djs-visual > :first-child { fill: #ede7f6 !important; stroke: #5e35b1 !important; }
+    .djs-element[data-element-id^="Phase_7_"] .djs-visual > :first-child { fill: #e0f7fa !important; stroke: #00838f !important; }
+    .djs-element[data-element-id^="Phase_8_"] .djs-visual > :first-child { fill: #efebe9 !important; stroke: #5d4037 !important; }
+
     #sidebar {
       flex: 0 0 380px; display: flex; flex-direction: column;
       background: var(--color-white); border-left: 1px solid var(--color-border); min-height: 0;
@@ -1007,6 +1067,9 @@
   </div>
 
   <div id="main">
+    <aside id="geocam-palette" aria-label="GeoCam palette">
+      <!-- Sections rendered by renderGeocamPalette() at boot. -->
+    </aside>
     <div id="canvas-area">
       <div id="breadcrumb">
         <span class="crumb current" data-depth="0">Project</span>
@@ -2052,8 +2115,11 @@
   $('palette-toggle').addEventListener('click', () => {
     setPaletteHidden(!document.body.classList.contains('palette-hidden'));
   });
-  // restore palette state from prior session
-  if (localStorage.getItem('bpmn.paletteHidden') === '1') setPaletteHidden(true);
+  // Default: hide bpmn-js stock palette so the GeoCam palette is the primary
+  // authoring surface. Power users can flip via the toolbar toggle, and the
+  // choice persists in localStorage.
+  const _palStored = localStorage.getItem('bpmn.paletteHidden');
+  if (_palStored === null || _palStored === '1') setPaletteHidden(true);
 
   function setShowOwners(show) {
     state.showOwners = !!show;
@@ -2392,12 +2458,236 @@
 
   function inspectorTier(s) {
     if (!s) return null;
-    if (s.id && s.id.startsWith('Stage_')) return 'stage';
+    if (s.id && (s.id.startsWith('Stage_') || s.id.startsWith('Phase_'))) return 'stage';
     if (s.id && s.id.startsWith('HL_'))    return 'hl';
     if (s.type === 'bpmn:SubProcess')      return 'hl';
     if (CHECKLIST_TYPES.has(s.type))       return 'leaf';
     return null;
   }
+
+  // ============================================================
+  // GeoCam palette — replaces bpmn-js's stock palette with a
+  // domain-specific one keyed to the 9-phase project model.
+  // ============================================================
+
+  const PALETTE_DEFS = {
+    phases: [
+      { kind: 'phase', label: '📦 0 · Pre-Capture Setup',                phaseId: 'Phase_0_PreCaptureSetup',     owner: 'PM' },
+      { kind: 'phase', label: '🛠 1 · Project & Collection Setup',       phaseId: 'Phase_1_ProjectSetup',         owner: 'PM' },
+      { kind: 'phase', label: '🎯 2 · Device Calibration',               phaseId: 'Phase_2_DeviceCalibration',    owner: 'Operator' },
+      { kind: 'phase', label: '🚶 3 · Capture & Upload',                 phaseId: 'Phase_3_CaptureUpload',        owner: 'Operator' },
+      { kind: 'phase', label: '⚙️ 4 · Processing Pipeline',              phaseId: 'Phase_4_Processing',           owner: 'Office' },
+      { kind: 'phase', label: '📐 4b · Accuracy Analysis',               phaseId: 'Phase_4b_AccuracyAnalysis',    owner: 'Office' },
+      { kind: 'phase', label: '✏️ 6 · GIS Editing',                      phaseId: 'Phase_6_GISEditing',           owner: 'GIS' },
+      { kind: 'phase', label: '🔍 7 · GIS QAQC',                         phaseId: 'Phase_7_GISQAQC',              owner: 'GIS' },
+      { kind: 'phase', label: '📤 8 · Delivery',                          phaseId: 'Phase_8_Delivery',             owner: 'PM' },
+    ],
+    groups: [
+      { kind: 'hl', label: '📁 Step Group',                              promptForName: true, owner: '' },
+    ],
+    fieldCapture: [
+      { kind: 'leaf', label: '🚶 Walking — Small',     bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'walking_small' },
+      { kind: 'leaf', label: '🚶 Walking — Larger',    bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'walking_larger' },
+      { kind: 'leaf', label: '🚗 Driving — City',      bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'driving_city' },
+      { kind: 'leaf', label: '🚗 Driving — Highway',   bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'driving_highway' },
+      { kind: 'leaf', label: '🏢 Indoor — Room',       bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'indoor_room' },
+      { kind: 'leaf', label: '🏢 Indoor — Building',   bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'indoor_building' },
+      { kind: 'leaf', label: '🏛 Campus',              bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'campus' },
+      { kind: 'leaf', label: '⚡ Substation',          bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'substation' },
+      { kind: 'leaf', label: '🪜 Vertical',            bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'vertical' },
+      { kind: 'leaf', label: '🛸 UAS / Drone',         bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'uas' },
+      { kind: 'leaf', label: '⛵ Boat',                bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator', capture_mode: 'boat' },
+    ],
+    fieldSetup: [
+      { kind: 'leaf', label: '🔋 Pre-Trip Kit Check',  bpmnType: 'userTask',   expected_action: 'manual', owner: 'Operator' },
+      { kind: 'leaf', label: '✅ Calibrate (14mm fix)', bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator' },
+      { kind: 'leaf', label: '📏 Test Capture',         bpmnType: 'userTask',   expected_action: 'geocam', owner: 'Operator' },
+      { kind: 'leaf', label: '📍 Place QR Markers',     bpmnType: 'manualTask', expected_action: 'manual', owner: 'Operator' },
+      { kind: 'leaf', label: '🚐 Mobilize',             bpmnType: 'manualTask', expected_action: 'manual', owner: 'Operator' },
+      { kind: 'leaf', label: '🚐 Demobilize',           bpmnType: 'manualTask', expected_action: 'manual', owner: 'Operator' },
+    ],
+    fieldGeneric: [
+      { kind: 'leaf', label: '📞 Phone call',           bpmnType: 'userTask',   expected_action: 'call',   owner: '' },
+      { kind: 'leaf', label: '💬 Text',                 bpmnType: 'userTask',   expected_action: 'text',   owner: '' },
+      { kind: 'leaf', label: '🛰 GeoCam software',      bpmnType: 'userTask',   expected_action: 'geocam', owner: '' },
+      { kind: 'leaf', label: '📝 Manual / other',       bpmnType: 'manualTask', expected_action: 'manual', owner: '' },
+    ],
+    officePlan: [
+      { kind: 'leaf', label: '📐 Walk-path Analysis',           bpmnType: 'userTask',  expected_action: 'app',    owner: 'Office' },
+      { kind: 'leaf', label: '🗺 Digitize Path on Floorplan',   bpmnType: 'userTask',  expected_action: 'app',    owner: 'Office' },
+      { kind: 'leaf', label: '🌐 Georeference Floorplan',       bpmnType: 'userTask',  expected_action: 'app',    owner: 'Office' },
+      { kind: 'leaf', label: '🧮 Build Cell Map (≤15k shots)',  bpmnType: 'userTask',  expected_action: 'app',    owner: 'Dispatcher' },
+      { kind: 'leaf', label: '⏱ Calculate Schedule',            bpmnType: 'userTask',  expected_action: 'manual', owner: 'Office' },
+      { kind: 'leaf', label: '📤 Dispatch to Operator',          bpmnType: 'sendTask',  expected_action: 'manual', owner: 'Dispatcher' },
+    ],
+    officeQAQC: [
+      { kind: 'leaf', label: '🔍 Registration QAQC',  bpmnType: 'userTask', expected_action: 'app', owner: 'Office', assignee: 'Edgar', cadence: 'daily 5pm', is_hard_stop: true },
+      { kind: 'leaf', label: '🛰 GPS PP QAQC',         bpmnType: 'userTask', expected_action: 'app', owner: 'Office', assignee: 'Linus' },
+      { kind: 'leaf', label: '🎯 SFM QAQC (Selkies)',  bpmnType: 'userTask', expected_action: 'app', owner: 'Office', assignee: 'Myles' },
+      { kind: 'leaf', label: '⚠️ SFM Escalation',      bpmnType: 'userTask', expected_action: 'app', owner: 'Office', assignee: 'Phil' },
+    ],
+    officeDeliver: [
+      { kind: 'leaf', label: '✏️ GIS Editing in GCD',                 bpmnType: 'userTask',    expected_action: 'app',    owner: 'GIS' },
+      { kind: 'leaf', label: '🔁 GIS QAQC (Retriangulate / Review)',  bpmnType: 'userTask',    expected_action: 'app',    owner: 'GIS' },
+      { kind: 'leaf', label: '📦 Package Deliverable',                bpmnType: 'serviceTask', expected_action: 'geocam', owner: 'Office' },
+      { kind: 'leaf', label: '🧑‍💼 Configure Customer Viewer',       bpmnType: 'userTask',    expected_action: 'app',    owner: 'Office' },
+      { kind: 'leaf', label: '📨 Publish & Notify Customer',           bpmnType: 'sendTask',    expected_action: 'app',    owner: 'PM' },
+    ],
+    decisions: [
+      { kind: 'gate', label: '🟢 Equipment Ready?',          gateLabel: 'Equipment Ready?',         is_hard_stop: false },
+      { kind: 'gate', label: '🟢 Calibration Valid? (14mm)', gateLabel: 'Calibration Valid?',       is_hard_stop: false },
+      { kind: 'gate', label: '🟢 Test Pass?',                 gateLabel: 'Test Pass?',               is_hard_stop: false },
+      { kind: 'gate', label: '🛑 Registration 100%?',         gateLabel: 'Registration 100%?',       is_hard_stop: true },
+      { kind: 'gate', label: '🟢 Accuracy Meets Spec?',       gateLabel: 'Accuracy Meets Spec?',     is_hard_stop: false },
+      { kind: 'gate', label: '🟢 GIS QA Pass?',               gateLabel: 'GIS QA Pass?',             is_hard_stop: false },
+    ],
+  };
+
+  function paletteEntry(def) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pal' + (def.is_hard_stop ? ' hard-stop' : '');
+    const parts = def.label.split(/\s+/);
+    const icon = parts.shift();
+    btn.innerHTML = '';
+    const ic = document.createElement('span'); ic.className = 'pal-icon'; ic.textContent = icon;
+    const lbl = document.createElement('span'); lbl.className = 'pal-label'; lbl.textContent = parts.join(' ');
+    btn.appendChild(ic); btn.appendChild(lbl);
+    if (def.assignee) {
+      const tag = document.createElement('span'); tag.className = 'pal-tag'; tag.textContent = def.assignee;
+      btn.appendChild(tag);
+    }
+    btn.addEventListener('click', () => handlePaletteClick(def));
+    return btn;
+  }
+
+  function paletteSection(title, defs, sectionKey, subGroups) {
+    const sec = document.createElement('section');
+    if (sectionKey) sec.dataset.section = sectionKey;
+    const h = document.createElement('h3'); h.textContent = title; sec.appendChild(h);
+    if (subGroups) {
+      for (const [sub, list] of subGroups) {
+        const h4 = document.createElement('h4'); h4.textContent = sub; sec.appendChild(h4);
+        for (const d of list) sec.appendChild(paletteEntry(d));
+      }
+    } else {
+      for (const d of defs) sec.appendChild(paletteEntry(d));
+    }
+    return sec;
+  }
+
+  function renderGeocamPalette() {
+    const host = $('geocam-palette');
+    if (!host) return;
+    host.innerHTML = '';
+    host.appendChild(paletteSection('Phases', PALETTE_DEFS.phases, 'phases'));
+    host.appendChild(paletteSection('Step Groups', PALETTE_DEFS.groups, 'groups'));
+    const fieldSec = paletteSection('Field Steps', null, 'field', [
+      ['Capture', PALETTE_DEFS.fieldCapture],
+      ['Setup / Wrap', PALETTE_DEFS.fieldSetup],
+      ['Generic', PALETTE_DEFS.fieldGeneric],
+    ]);
+    host.appendChild(fieldSec);
+    const officeSec = paletteSection('Office Steps', null, 'office', [
+      ['Plan', PALETTE_DEFS.officePlan],
+      ['QAQC', PALETTE_DEFS.officeQAQC],
+      ['Deliver', PALETTE_DEFS.officeDeliver],
+    ]);
+    host.appendChild(officeSec);
+    host.appendChild(paletteSection('Decisions', PALETTE_DEFS.decisions, 'decisions'));
+    // tip footer
+    const tip = document.createElement('section');
+    tip.innerHTML = '<p class="pal-tip">Select a Phase to add Step Groups · Select a Step Group to add Steps and Decisions.</p>';
+    host.appendChild(tip);
+  }
+
+  async function handlePaletteClick(def) {
+    const lid = state.lineageId;
+    if (!lid) { ui.toast('Save the project first.', 'warning'); return; }
+    const sel = state.selection;
+    const tier = inspectorTier(sel);
+    if (def.kind === 'phase') {
+      try {
+        await api(`/api/project/${encodeURIComponent(lid)}/phases`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phase_id: def.phaseId,
+            name: def.label.replace(/^[^\s]+\s+/, '').replace(/^\d+(\.\d+)?(b)?\s+·\s+/, ''),
+            owner_primary: def.owner || '',
+          }),
+        });
+        ui.toast(`Added phase`, 'success', { duration: 1800 });
+      } catch (err) { ui.toast('Could not add phase: ' + err.message, 'error'); }
+      return;
+    }
+    if (def.kind === 'hl') {
+      if (tier !== 'stage') {
+        ui.toast('Select a Phase first, then click Step Group.', 'warning');
+        return;
+      }
+      let name = '';
+      if (def.promptForName) {
+        name = prompt('Name this Step Group:', 'Steps');
+        if (!name) return;
+      } else {
+        name = def.label.replace(/^[^\s]+\s+/, '');
+      }
+      try {
+        await api(`/api/project/${encodeURIComponent(lid)}/phase/${encodeURIComponent(sel.id)}/hls`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, owner_primary: def.owner || '' }),
+        });
+        ui.toast(`Added step group "${name}"`, 'success', { duration: 1800 });
+      } catch (err) { ui.toast('Could not add step group: ' + err.message, 'error'); }
+      return;
+    }
+    if (def.kind === 'leaf') {
+      if (tier !== 'hl') {
+        ui.toast('Select a Step Group first, then click a step.', 'warning');
+        return;
+      }
+      const name = def.label.replace(/^[^\s]+\s+/, '');
+      try {
+        await api(`/api/project/${encodeURIComponent(lid)}/hl/${encodeURIComponent(sel.id)}/leaves`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            type: def.bpmnType || 'userTask',
+            owner_primary: def.owner || '',
+            expected_action: def.expected_action || '',
+            capture_mode: def.capture_mode || '',
+            assignee: def.assignee || '',
+            cadence: def.cadence || '',
+            is_hard_stop: !!def.is_hard_stop,
+          }),
+        });
+        ui.toast(`Added "${name}"`, 'success', { duration: 1800 });
+      } catch (err) { ui.toast('Could not add step: ' + err.message, 'error'); }
+      return;
+    }
+    if (def.kind === 'gate') {
+      if (tier !== 'hl') {
+        ui.toast('Select a Step Group first, then click a Decision.', 'warning');
+        return;
+      }
+      try {
+        await api(`/api/project/${encodeURIComponent(lid)}/hl/${encodeURIComponent(sel.id)}/gateways`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label: def.gateLabel, is_hard_stop: !!def.is_hard_stop }),
+        });
+        ui.toast(`Added decision "${def.gateLabel}"`, 'success', { duration: 1800 });
+      } catch (err) { ui.toast('Could not add decision: ' + err.message, 'error'); }
+      return;
+    }
+  }
+
+  // Render once on script init so the palette appears before the modeler boots.
+  renderGeocamPalette();
+
 
   function renderInspector() {
     const root = $('inspector');

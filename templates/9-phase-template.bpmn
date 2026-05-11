@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:spiffworkflow="http://spiffworkflow.org/bpmn/schema/1.0/core"
+  id="Definitions_9PhaseTemplate"
+  targetNamespace="http://geocam.xyz/bpmn/9-phase-template">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_GeoCam" name="GeoCam 9-Phase Project" processRef="Process_9Phase"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_9Phase" isExecutable="true">
+
+    <bpmn:documentation>An empty 9-phase project shell. Use the left palette to drop Phases (Phase 0–8, Phase 5 intentionally skipped), Step Groups, Steps, and Decisions to populate it. Verbatim phase names come from GeoCam Notion's BPMN research space.</bpmn:documentation>
+
+    <bpmn:startEvent id="StartEvent_Project" name="Project Start">
+      <bpmn:outgoing>Flow_Proj_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:endEvent id="EndEvent_Project" name="Project Closed">
+      <bpmn:incoming>Flow_Proj_1</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Proj_1" sourceRef="StartEvent_Project" targetRef="EndEvent_Project"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Project">
+    <bpmndi:BPMNPlane id="BPMNPlane_Project" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_GeoCam_di" bpmnElement="Participant_GeoCam" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1480" height="240"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Project_di" bpmnElement="StartEvent_Project">
+        <dc:Bounds x="250" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="228" y="225" width="80" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Project_di" bpmnElement="EndEvent_Project">
+        <dc:Bounds x="382" y="182" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="360" y="225" width="80" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Proj_1_di" bpmnElement="Flow_Proj_1">
+        <di:waypoint x="286" y="200"/><di:waypoint x="382" y="200"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
