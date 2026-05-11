@@ -521,7 +521,7 @@
   <div class="page-sub">Based on your scope, we'd start with <strong id="suggest-name">Driving City</strong>. You can change anything in step 3.</div>
 
   <div class="templates-grid">
-    <div class="tpl-card best" onclick="goAuthoring()">
+    <div class="tpl-card best" onclick="goAuthoring('driving-city')">
       <div class="ic">🚗</div>
       <div class="h">Driving City</div>
       <div class="s">9-phase project for surface-street capture at city scale. Cell map → drive → registration → SFM → GIS editing → delivery.</div>
@@ -532,7 +532,7 @@
         <span class="tag">v3</span>
       </div>
     </div>
-    <div class="tpl-card" onclick="goAuthoring()">
+    <div class="tpl-card" onclick="goAuthoring('walking')">
       <div class="ic">🚶</div>
       <div class="h">Walking Indoor</div>
       <div class="s">Indoor capture per building/floor. QR-marker placement, indoor walk-path, level-by-level publishing.</div>
@@ -543,7 +543,7 @@
         <span class="tag">v2</span>
       </div>
     </div>
-    <div class="tpl-card" onclick="goAuthoring()">
+    <div class="tpl-card" onclick="goAuthoring('substation')">
       <div class="ic">⚡</div>
       <div class="h">Substation</div>
       <div class="s">Electric substation capture with vertical-asset coverage. Higher accuracy spec, structured-walking path.</div>
@@ -554,7 +554,7 @@
         <span class="tag">v1</span>
       </div>
     </div>
-    <div class="tpl-card" onclick="goAuthoring()">
+    <div class="tpl-card" onclick="goAuthoring('uas')">
       <div class="ic">🛸</div>
       <div class="h">UAS Grid</div>
       <div class="s">Aerial photogrammetry with drone grid + GCPs. Flight planning, weather check, FAA compliance.</div>
@@ -565,7 +565,7 @@
         <span class="tag">v2</span>
       </div>
     </div>
-    <div class="tpl-card" onclick="goAuthoring()">
+    <div class="tpl-card" onclick="goAuthoring('boat')">
       <div class="ic">⛵</div>
       <div class="h">Boat</div>
       <div class="s">Coastal / pier capture from watercraft. Tide window, GPS-denied fallback, ground-truth via shore.</div>
@@ -576,7 +576,7 @@
         <span class="tag">v1</span>
       </div>
     </div>
-    <div class="tpl-card blank" onclick="goAuthoring()">
+    <div class="tpl-card blank" onclick="goAuthoring('blank')">
       <div class="ic">＋</div>
       <div class="h">Blank Project</div>
       <div class="s">Start with empty Phase 0 → 8 shells. Authored entirely from scratch.</div>
@@ -621,7 +621,7 @@
 
   <div class="form-actions">
     <button class="ghost-btn" onclick="goWizard()">← Back to scope</button>
-    <button class="primary" onclick="goAuthoring()">Use Driving City →</button>
+    <button class="primary" onclick="goAuthoring('driving-city')">Use Driving City →</button>
   </div>
 </div>
 
@@ -638,8 +638,8 @@
 
     <div class="scope-bar">
       <div>
-        <div class="name">Manhattan Beach Streets</div>
-        <div class="meta">
+        <div class="name" id="scope-name">Manhattan Beach Streets</div>
+        <div class="meta" id="scope-meta">
           <strong>Driving · City</strong> · 10cm · Viewer + GIS · SaaS · ArcGIS Online · capture by <strong>Jun 14</strong> · deliver by <strong>Aug 30</strong>
         </div>
       </div>
@@ -656,6 +656,8 @@
       </div>
     </div>
 
+    <!-- ============ Project: Manhattan Beach (Driving City template) ============ -->
+    <div class="proj-view" data-proj="driving-city">
     <!-- Phase 0 -->
     <div class="phase">
       <div class="phase-h">
@@ -882,6 +884,187 @@
     </div>
 
     <button class="add-phase">+ Add phase</button>
+    </div>  <!-- /proj-view driving-city -->
+
+    <!-- ============ Project: Long Beach Pier Survey (Boat template) ============ -->
+    <div class="proj-view" data-proj="boat" hidden>
+
+      <!-- Phase 0 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">0</span>
+          <span class="phase-name">Pre-Capture Setup</span>
+          <span class="phase-owner">PM</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Vessel &amp; Crew</span><span class="owner">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🚤</span><span class="label">Confirm vessel + skipper</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📋</span><span class="label">Waterway access permit</span><span class="owner-chip">PM</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🌊</span><span class="label">Tide &amp; swell forecast</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">☀️</span><span class="label">Sun angle + glare check</span><span class="owner-chip">Operator</span></div>
+          <button class="add-step">+ Add task</button>
+        </div>
+        <button class="add-stepgroup">+ Add task group</button>
+      </div>
+
+      <!-- Phase 1 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">1</span>
+          <span class="phase-name">Project &amp; Collection Setup</span>
+          <span class="phase-owner">PM</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Shoreline Cell Map</span><span class="owner">Office / Dispatcher</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🌐</span><span class="label">Digitize shoreline AOI</span><span class="owner-chip">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🧮</span><span class="label">Build cell map along shoreline (≤15k shots / cell)</span><span class="owner-chip">Dispatcher</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📐</span><span class="label">Tide-corrected reference layer</span><span class="owner-chip">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📤</span><span class="label">Dispatch package to operator</span><span class="owner-chip">Dispatcher</span></div>
+          <button class="add-step">+ Add task</button>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">2</span>
+          <span class="phase-name">Device Calibration</span>
+          <span class="phase-owner">Operator</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Pre-Launch</span><span class="owner">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">💧</span><span class="label">Waterproof seal check on rig</span><span class="owner-chip">Operator</span></div>
+          <button class="insert-checkpoint">+ Add checkpoint here</button>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🔋</span><span class="label">Pre-Trip Kit Check</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">✅</span><span class="label">Calibrate (14 mm fix on dock)</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📏</span><span class="label">Test capture from dock</span><span class="owner-chip">Operator</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">3</span>
+          <span class="phase-name">Capture &amp; Upload</span>
+          <span class="phase-owner">Operator</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Underway</span><span class="owner">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🚐</span><span class="label">Launch boat + transit to AOI</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">⛵</span><span class="label">Capture shoreline — Cell A</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">💦</span><span class="label">Check lens for water spray (every 30 min)</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">⛵</span><span class="label">Capture shoreline — Cell B</span><span class="owner-chip">Operator</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🚐</span><span class="label">Return to dock + secure rig</span><span class="owner-chip">Operator</span></div>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Upload + Registration QAQC</span><span class="owner">Office</span></div>
+          <div class="step assignee"><span class="grip">⋮⋮</span><span class="ic">🔍</span><span class="label">Registration QAQC — daily 5pm</span><span class="owner-chip">Edgar 🛑</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">4</span>
+          <span class="phase-name">Processing Pipeline</span>
+          <span class="phase-owner">Office</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Preprocess + ML</span><span class="owner">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🌊</span><span class="label">Run water-mask ML</span><span class="owner-chip">Office</span></div>
+          <div class="step assignee"><span class="grip">⋮⋮</span><span class="ic">🛰</span><span class="label">GPS PP QAQC</span><span class="owner-chip">Linus</span></div>
+          <div class="step assignee"><span class="grip">⋮⋮</span><span class="ic">🎯</span><span class="label">SFM QAQC via Selkies</span><span class="owner-chip">Myles</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 4b -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">4b</span>
+          <span class="phase-name">Accuracy Analysis</span>
+          <span class="phase-owner">Office</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Validate Shoreline Accuracy</span><span class="owner">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📐</span><span class="label">Accuracy analysis on shoreline</span><span class="owner-chip">Office</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 6 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">6</span>
+          <span class="phase-name">GIS Editing</span>
+          <span class="phase-owner">GIS</span>
+          <span class="phase-cta">in GCD + Image Viewer</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Edit Coastal Assets</span><span class="owner">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🗺</span><span class="label">Load coastal-assets feature service</span><span class="owner-chip">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📷</span><span class="label">Open Image Viewer (geocam-viewer)</span><span class="owner-chip">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📍</span><span class="label">Tag pier / dock / shoreline assets</span><span class="owner-chip">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🧮</span><span class="label">Spatial join with parcel layer</span><span class="owner-chip">GIS</span></div>
+        </div>
+      </div>
+
+      <!-- Phase 7 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">7</span>
+          <span class="phase-name">GIS QAQC</span>
+          <span class="phase-owner">GIS</span>
+          <span class="phase-cta">water-mask ML check</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Water-Mask ML QAQC</span><span class="owner">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📷</span><span class="label">Open Image Viewer for water-mask review</span><span class="owner-chip">GIS</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🔍</span><span class="label">Spot-check water mask across N images</span><span class="owner-chip">GIS</span></div>
+          <div class="step assignee"><span class="grip">⋮⋮</span><span class="ic">⚠️</span><span class="label">Re-train ML if mask incorrect</span><span class="owner-chip">Phil</span></div>
+        </div>
+        <div class="checkpoint">
+          <div class="h">
+            <span>◆</span><span>Water mask accurate enough?</span>
+          </div>
+          <div class="options">
+            <div><span class="yes">✓ Yes</span> → continue to Phase 8</div>
+            <div><span class="no">✗ No</span> → re-run water-mask ML with new training set <span class="edit">change</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 8 -->
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">8</span>
+          <span class="phase-name">Delivery</span>
+          <span class="phase-owner">PM</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <div class="stepgroup">
+          <div class="stepgroup-h"><span class="ic">📁</span><span>Hand-off</span><span class="owner">PM</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📦</span><span class="label">Package coastal-asset deliverable</span><span class="owner-chip">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">🧑‍💼</span><span class="label">Configure customer viewer</span><span class="owner-chip">Office</span></div>
+          <div class="step"><span class="grip">⋮⋮</span><span class="ic">📨</span><span class="label">Publish + notify customer</span><span class="owner-chip">PM</span></div>
+        </div>
+      </div>
+
+      <button class="add-phase">+ Add phase</button>
+    </div>  <!-- /proj-view boat -->
+
+    <!-- ============ Project: Blank ============ -->
+    <div class="proj-view" data-proj="blank" hidden>
+      <div style="text-align: center; padding: 48px 24px; color: var(--text-sec); font-size: 13px; line-height: 1.6;">
+        Blank project — no phases yet.<br>
+        Click <strong>+ Add phase</strong> below to start authoring.
+      </div>
+      <button class="add-phase">+ Add phase</button>
+    </div>
 
     <div class="save-bar">
       <div class="left">All changes saved as draft locally · sync to server on save</div>
@@ -912,7 +1095,37 @@
   function goHome() { show('view-home'); }
   function goWizard() { show('view-scope'); }
   function goTemplates() { show('view-templates'); recomputeSuggest(); }
-  function goAuthoring() { show('view-authoring'); }
+
+  // Per-template scope-bar copy. Anything not listed falls back to driving-city.
+  const SCOPE_DATA = {
+    'driving-city': {
+      name: 'Manhattan Beach Streets',
+      meta: '<strong>Driving · City</strong> · 10cm · Viewer + GIS · SaaS · ArcGIS Online · capture by <strong>Jun 14</strong> · deliver by <strong>Aug 30</strong>',
+    },
+    'boat': {
+      name: 'Long Beach Pier Survey',
+      meta: '<strong>Boat · Coastal</strong> · 10cm · GIS features + Viewer · SaaS · ArcGIS Online · capture by <strong>Jul 8</strong> · deliver by <strong>Sep 15</strong>',
+    },
+    'blank': {
+      name: 'Untitled project',
+      meta: '<strong>Blank</strong> · scope TBD — fill in via Step 1',
+    },
+  };
+
+  function goAuthoring(templateId) {
+    templateId = templateId || 'driving-city';
+    // If no specific proj-view exists for this template, fall back to driving-city.
+    if (!document.querySelector('.proj-view[data-proj="' + templateId + '"]')) {
+      templateId = 'driving-city';
+    }
+    for (const v of document.querySelectorAll('.proj-view')) {
+      v.hidden = (v.dataset.proj !== templateId);
+    }
+    const sc = SCOPE_DATA[templateId] || SCOPE_DATA['driving-city'];
+    document.getElementById('scope-name').textContent = sc.name;
+    document.getElementById('scope-meta').innerHTML = sc.meta;
+    show('view-authoring');
+  }
 
   // ----- pill-button single-select groups -----
   for (const group of document.querySelectorAll('.pill-group')) {
