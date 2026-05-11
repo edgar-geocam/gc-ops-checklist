@@ -962,13 +962,174 @@
     );
   }
 
-  // ----- handle "+ Add" stubs (don't really mutate; just toast for the spike) -----
-  for (const btn of document.querySelectorAll('.add-step, .add-stepgroup, .add-phase, .insert-checkpoint, .step .tool')) {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      console.log('Spike D: clicked', btn.textContent, '— not wired to server yet.');
-    });
+  // ----- "+ Add" affordances actually mutate the DOM in-spike so the design
+  // feels real. Wired via event delegation so newly-inserted elements work too.
+  const authShell = document.querySelector('#view-authoring .auth-shell');
+
+  function nextPhaseNo() {
+    let max = -1;
+    for (const el of authShell.querySelectorAll('.phase-no')) {
+      const n = parseInt(el.textContent, 10);
+      if (!Number.isNaN(n) && n > max) max = n;
+    }
+    return max + 1;
   }
+
+  function makeEl(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+
+  function addPhase() {
+    const name = (prompt('Phase name?', 'New Phase') || '').trim();
+    if (!name) return;
+    const num = nextPhaseNo();
+    const phase = makeEl(`
+      <div class="phase">
+        <div class="phase-h">
+          <span class="phase-no">${num}</span>
+          <span class="phase-name"></span>
+          <span class="phase-owner">unassigned</span>
+          <span class="phase-cta">edit phase</span>
+        </div>
+        <button class="add-stepgroup">+ Add step group</button>
+      </div>
+    `);
+    phase.querySelector('.phase-name').textContent = name;
+    const addPhaseBtn = authShell.querySelector('.add-phase');
+    authShell.insertBefore(phase, addPhaseBtn);
+    phase.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function addStepGroup(parentPhase) {
+    const name = (prompt('Step group name?', 'New Step Group') || '').trim();
+    if (!name) return;
+    const sg = makeEl(`
+      <div class="stepgroup">
+        <div class="stepgroup-h">
+          <span class="ic">📁</span>
+          <span class="sg-name"></span>
+          <span class="owner">unassigned</span>
+        </div>
+        <button class="add-step">+ Add step</button>
+      </div>
+    `);
+    sg.querySelector('.sg-name').textContent = name;
+    const addBtn = parentPhase.querySelector('.add-stepgroup');
+    parentPhase.insertBefore(sg, addBtn);
+    sg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  const STEP_PRESETS = [
+    { ic: '🚶', label: 'Walking — Small',     owner: 'Operator' },
+    { ic: '🚗', label: 'Driving — City',       owner: 'Operator' },
+    { ic: '🏢', label: 'Indoor — Room',        owner: 'Operator' },
+    { ic: '🔋', label: 'Pre-Trip Kit Check',   owner: 'Operator' },
+    { ic: '✅', label: 'Calibrate (14mm fix)', owner: 'Operator' },
+    { ic: '📍', label: 'Place QR Markers',     owner: 'Operator' },
+    { ic: '📞', label: 'Phone call',           owner: '' },
+    { ic: '💬', label: 'Text',                 owner: '' },
+    { ic: '🛰', label: 'GeoCam software',      owner: '' },
+    { ic: '📐', label: 'Walk-path Analysis',   owner: 'Office' },
+    { ic: '🧮', label: 'Build Cell Map',       owner: 'Dispatcher' },
+    { ic: '🔍', label: 'Registration QAQC',    owner: 'Edgar', isAssignee: true },
+    { ic: '🛰', label: 'GPS PP QAQC',          owner: 'Linus', isAssignee: true },
+    { ic: '🎯', label: 'SFM QAQC (Selkies)',   owner: 'Myles', isAssignee: true },
+    { ic: '✏️', label: 'GIS Editing in GCD',   owner: 'GIS' },
+    { ic: '📝', label: 'Custom step…',         owner: '', custom: true },
+  ];
+
+  function addStep(parentStepGroup) {
+    const choices = STEP_PRESETS.map((p, i) => `${i + 1}. ${p.ic} ${p.label}`).join('\n');
+    const raw = prompt('Pick a step:\n\n' + choices + '\n\nEnter number (or any other text to add custom step):', '1');
+    if (raw === null) return;
+    let preset = STEP_PRESETS[parseInt(raw, 10) - 1];
+    let label;
+    if (preset && !preset.custom) {
+      label = preset.label;
+    } else {
+      label = (preset ? prompt('Custom step name?', '') : raw).trim();
+      if (!label) return;
+      preset = { ic: '📝', label, owner: '' };
+    }
+    const ownerHtml = preset.owner
+      ? `<span class="owner-chip">${preset.owner}</span>` : '';
+    const stepCls = preset.isAssignee ? 'step assignee' : 'step';
+    const step = makeEl(`
+      <div class="${stepCls}">
+        <span class="grip">⋮⋮</span>
+        <span class="ic">${preset.ic}</span>
+        <span class="label"></span>
+        ${ownerHtml}
+        <span class="tools"><button class="tool">✎</button><button class="tool">⋯</button></span>
+      </div>
+    `);
+    step.querySelector('.label').textContent = label;
+    const addBtn = parentStepGroup.querySelector('.add-step');
+    parentStepGroup.insertBefore(step, addBtn);
+    step.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function addCheckpoint(insertAfterEl) {
+    const q = (prompt('Decision question?', 'Equipment Ready?') || '').trim();
+    if (!q) return;
+    const onNo = (prompt('On "No", what should happen?', 'Back to previous step') || '').trim() || 'Back to previous step';
+    const hardStop = confirm('Mark this as a HARD STOP? (project cannot proceed past it until resolved)');
+    const cp = makeEl(`
+      <div class="checkpoint" style="display: block;">
+        <div class="h">
+          <span>${hardStop ? '🛑' : '◆'}</span>
+          <span class="q"></span>
+          ${hardStop ? '<span class="hardstop">Hard stop</span>' : ''}
+        </div>
+        <div class="options">
+          <div><span class="yes">✓ Yes</span> → continue</div>
+          <div><span class="no">✗ No</span> → <span class="no-action"></span> <span class="edit">change</span></div>
+        </div>
+      </div>
+    `);
+    cp.querySelector('.q').textContent = q;
+    cp.querySelector('.no-action').textContent = onNo;
+    insertAfterEl.parentElement.insertBefore(cp, insertAfterEl.nextSibling);
+    // Auto-flip to loops mode so the user can see what they added
+    setMode('loops');
+    cp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Event delegation so dynamically-inserted "+ Add" buttons keep working.
+  authShell.addEventListener('click', e => {
+    const addPhaseBtn = e.target.closest('.add-phase');
+    if (addPhaseBtn) { addPhase(); return; }
+    const addSGBtn = e.target.closest('.add-stepgroup');
+    if (addSGBtn) {
+      const phase = addSGBtn.closest('.phase');
+      if (phase) addStepGroup(phase);
+      return;
+    }
+    const addStepBtn = e.target.closest('.add-step');
+    if (addStepBtn) {
+      const sg = addStepBtn.closest('.stepgroup');
+      if (sg) addStep(sg);
+      return;
+    }
+    const cpBtn = e.target.closest('.insert-checkpoint');
+    if (cpBtn) { addCheckpoint(cpBtn); return; }
+    const tool = e.target.closest('.step .tool');
+    if (tool) {
+      const step = tool.closest('.step');
+      const label = step?.querySelector('.label');
+      if (!label) return;
+      if (tool.textContent === '✎') {
+        const v = prompt('Rename step:', label.textContent);
+        if (v && v.trim()) label.textContent = v.trim();
+      } else {
+        const ok = confirm(`Remove "${label.textContent}"?`);
+        if (ok) step.remove();
+      }
+      return;
+    }
+  });
 </script>
 
 </body>
