@@ -985,9 +985,8 @@
     const name = (prompt('Phase name?', 'New Phase') || '').trim();
     if (!name) return;
     const num = nextPhaseNo();
-    // Every new phase ships with a default empty task group so the user can
-    // immediately add tasks without first thinking about grouping. They can
-    // rename or remove the group later.
+    // Explicit shape: phase → task group → task. A new phase starts empty;
+    // the designer adds a task group (which can hold one task or many).
     const phase = makeEl(`
       <div class="phase">
         <div class="phase-h">
@@ -995,14 +994,6 @@
           <span class="phase-name"></span>
           <span class="phase-owner">unassigned</span>
           <span class="phase-cta">edit phase</span>
-        </div>
-        <div class="stepgroup">
-          <div class="stepgroup-h">
-            <span class="ic">📁</span>
-            <span class="sg-name">Tasks</span>
-            <span class="owner">unassigned</span>
-          </div>
-          <button class="add-step">+ Add task</button>
         </div>
         <button class="add-stepgroup">+ Add task group</button>
       </div>
