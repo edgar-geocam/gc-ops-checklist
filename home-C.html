@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCam · Reality Map (Spike C)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+  :root {
+    --navy: #042F50; --blue: #4A90D9; --white: #fff;
+    --g50:#F7F8FA; --g100:#ECEFF3; --g200:#DDE2E8; --g300:#C1C8D2;
+    --g400:#8C95A2; --g500:#6B7280; --g700:#374151; --g900:#0F172A;
+    --accent: var(--blue); --bg: var(--g50);
+    --text: var(--g900); --text-sec: var(--g500); --border: var(--g200);
+    --success: #047857; --success-bg: #D1FAE5;
+    --warn: #B45309; --warn-bg: #FEF3C7;
+    --error: #B91C1C; --error-bg: #FEE2E2;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height: 100%; }
+  body { font-family: var(--font-body); font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text); overflow: hidden; }
+  button { font: inherit; cursor: pointer; }
+
+  /* --- top bar --- */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 24px; z-index: 1000; position: relative;
+  }
+  .brand { font-family: var(--font-body); font-weight: 700; color: var(--navy); font-size: 15px; }
+  .brand .dot { color: var(--accent); }
+  .page-name { font-weight: 600; color: var(--text); font-size: 14px; }
+  .view-tabs { display: flex; gap: 4px; margin-left: 14px; }
+  .view-tabs button {
+    background: none; border: 0; padding: 6px 12px; border-radius: 5px;
+    color: var(--text-sec); font-size: 13px; font-weight: 600;
+  }
+  .view-tabs button.active { background: rgba(74,144,217,0.12); color: var(--accent); }
+  .top-spacer { flex: 1; }
+  .top-search { background: var(--g50); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: inherit; width: 280px; }
+  .top-cta { background: var(--accent); color: white; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+  .top-cta:hover { background: #5BA3E8; }
+
+  /* --- layout --- */
+  .shell { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 49px); }
+  #map { width: 100%; height: 100%; background: #E8EEF2; }
+
+  /* --- pin styles --- */
+  .pin {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 3px solid var(--white); box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--white);
+    cursor: pointer;
+  }
+  .pin.active     { background: var(--warn); }
+  .pin.blocked    { background: var(--error); }
+  .pin.delivered  { background: var(--success); }
+  .pin.template   { background: var(--g500); }
+
+  /* --- right panel --- */
+  .panel {
+    background: var(--white); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 18px 20px;
+  }
+  .panel h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-sec); font-weight: 700; margin: 0 0 10px 0;
+  }
+  .panel .empty {
+    color: var(--text-sec); font-size: 13px; text-align: center;
+    padding: 40px 12px; line-height: 1.45;
+  }
+
+  .legend { display: flex; gap: 10px; padding: 8px 0; flex-wrap: wrap; font-size: 11px; color: var(--text-sec); }
+  .legend .swatch { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--white); box-shadow: 0 0 0 1px var(--g200); }
+
+  /* --- project card in panel --- */
+  .proj-card .name { font-size: 18px; font-weight: 700; color: var(--g900); font-family: var(--font-body); margin-bottom: 4px; }
+  .proj-card .customer { color: var(--text-sec); font-size: 13px; margin-bottom: 14px; }
+  .proj-card .meta-row { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 12px; color: var(--text-sec); }
+  .proj-card .meta-row .lbl { font-weight: 600; color: var(--text); flex: 0 0 80px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px;
+  }
+  .pill.active   { background: var(--warn-bg);    color: var(--warn); }
+  .pill.delivered{ background: var(--success-bg); color: var(--success); }
+  .pill.blocked  { background: var(--error-bg);   color: var(--error); }
+
+  .proj-card .phase-row {
+    display: flex; gap: 3px; flex-wrap: wrap; margin: 12px 0 18px 0;
+  }
+  .proj-card .phase-pill {
+    width: 28px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; border-radius: 4px;
+    background: var(--g100); color: var(--text-sec); border: 1px solid var(--border);
+  }
+  .proj-card .phase-pill.done { background: var(--success-bg); color: var(--success); border-color: rgba(4,120,87,0.2); }
+  .proj-card .phase-pill.current { background: rgba(74,144,217,0.12); color: var(--accent); border-color: rgba(74,144,217,0.3); }
+
+  .cell-list { margin: 16px 0; }
+  .cell-row {
+    display: flex; align-items: center; gap: 8px; padding: 7px 0;
+    border-top: 1px solid var(--border); font-size: 13px;
+  }
+  .cell-row:first-child { border-top: 0; }
+  .cell-row .name { font-weight: 600; flex: 1; }
+  .cell-row .shots { color: var(--text-sec); font-size: 11px; }
+  .cell-row .status { font-size: 12px; }
+
+  .cta-row {
+    display: flex; gap: 8px; margin-top: 16px;
+  }
+  .cta-row button {
+    flex: 1; padding: 9px 12px; border-radius: 6px; font-weight: 600; font-size: 13px;
+    border: 1px solid var(--border); background: var(--white); color: var(--text);
+  }
+  .cta-row button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .cta-row button.primary:hover { background: #5BA3E8; }
+  .cta-row button:hover { background: var(--g50); }
+
+  /* template-stamp drawer */
+  .tpl-drawer {
+    margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--border);
+  }
+  .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tpl-stamp {
+    background: var(--g50); border: 1px dashed var(--g300); border-radius: 6px;
+    padding: 10px; font-size: 12px; cursor: pointer; text-align: center;
+  }
+  .tpl-stamp:hover { background: rgba(74,144,217,0.06); border-color: var(--accent); }
+  .tpl-stamp .icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .tpl-stamp .name { font-weight: 600; color: var(--text); }
+  .tpl-stamp .meta { color: var(--text-sec); font-size: 10.5px; margin-top: 2px; }
+
+  .footer-note {
+    position: fixed; bottom: 12px; left: 24px;
+    padding: 8px 12px; background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-sec); font-size: 11px; line-height: 1.4; max-width: 380px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06); z-index: 1000;
+  }
+  .footer-note strong { color: var(--text); }
+  .footer-note a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">GeoCam<span class="dot">.</span></div>
+  <span class="page-name">Reality Map</span>
+  <div class="view-tabs">
+    <button class="active">🌍 Map</button>
+    <button onclick="window.location='home-B.html'">📋 Board</button>
+    <button onclick="window.location='home-A.html'">📄 Project</button>
+  </div>
+  <div class="top-spacer"></div>
+  <input class="top-search" placeholder="Search by customer, city, or AOI…">
+  <button class="top-cta">+ New Project</button>
+</div>
+
+<div class="shell">
+  <div id="map"></div>
+
+  <aside class="panel" id="panel">
+    <div class="proj-card" id="card">
+      <div class="empty">
+        Click any pin on the map to inspect that project, or drag a template stamp below onto an AOI to start a new one.
+      </div>
+
+      <h2 style="margin-top: 28px;">Legend</h2>
+      <div class="legend">
+        <span class="swatch"><span class="dot" style="background: var(--warn)"></span>Active</span>
+        <span class="swatch"><span class="dot" style="background: var(--error)"></span>Blocked</span>
+        <span class="swatch"><span class="dot" style="background: var(--success)"></span>Delivered</span>
+        <span class="swatch"><span class="dot" style="background: var(--g500)"></span>Template scope</span>
+      </div>
+
+      <div class="tpl-drawer">
+        <h2 style="margin-bottom: 4px;">Template Stamps</h2>
+        <div style="font-size: 11px; color: var(--text-sec); margin-bottom: 4px;">
+          Drag onto a drawn AOI to spin up a project pre-shaped with that pattern.
+        </div>
+        <div class="tpl-grid">
+          <div class="tpl-stamp"><span class="icon">🚗</span><div class="name">Driving City</div><div class="meta">v3 · 12×</div></div>
+          <div class="tpl-stamp"><span class="icon">🚶</span><div class="name">Walking Indoor</div><div class="meta">v2 · 8×</div></div>
+          <div class="tpl-stamp"><span class="icon">⚡</span><div class="name">Substation</div><div class="meta">v1 · 3×</div></div>
+          <div class="tpl-stamp"><span class="icon">🛸</span><div class="name">UAS Grid</div><div class="meta">v2 · 5×</div></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="footer-note">
+  <strong>Spike C — Reality Map.</strong> Every project pinned geographically; templates are drag-and-drop "stamps." Click a pin to inspect. <a href="spikes.html">← spikes</a> · <a href="/">modeler</a>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // ----- demo project data -----
+  // All coords roughly correct for the customer's actual location.
+  const projects = [
+    { id: 'mb', name: 'Manhattan Beach Streets', customer: 'City of Manhattan Beach',
+      pm: 'Edgar', mode: 'Driving City · 62 mi', industry: 'Streets',
+      lat: 33.8847, lng: -118.4109, status: 'active', phase: 3, pct: 47,
+      cells: [['Cell A', 14231, 'done'], ['Cell B', '9,820 / 12,000', 'capturing'], ['Cell C', '0 / 11,000', 'planned Tue']] },
+    { id: 'ef', name: 'Empirical Foods · South Sioux', customer: 'Empirical Foods',
+      pm: 'Linus', mode: 'Walking Indoor', industry: 'Indoor',
+      lat: 42.4719, lng: -96.4147, status: 'active', phase: 4, pct: 81,
+      cells: [['Lab', 4220, 'done'], ['Plant Floor', 8950, 'processing']] },
+    { id: 'mvh', name: 'Motorola VA Hospital', customer: 'Motorola Solutions',
+      pm: 'Jerram', mode: 'Indoor · DAS', industry: 'DAS',
+      lat: 38.0293, lng: -78.4767, status: 'active', phase: 1, pct: 22,
+      cells: [['Floor 1', 0, 'scoping']] },
+    { id: 'cu', name: 'Chicago Urban', customer: 'City of Chicago · Pilot',
+      pm: 'Myles', mode: 'Driving Highway', industry: 'Streets',
+      lat: 41.8781, lng: -87.6298, status: 'active', phase: 0, pct: 5,
+      cells: [] },
+    { id: 'socom', name: 'SOCOM POC', customer: 'SOCOM',
+      pm: 'Edgar', mode: 'Mixed', industry: 'Gov',
+      lat: 27.85, lng: -82.50, status: 'blocked', phase: 3, pct: 60,
+      cells: [['POC-1', 5840, 'reg QAQC failing']] },
+    { id: 'ucla', name: 'UCLA Sidewalk Mapping', customer: 'UCLA Capital Planning',
+      pm: 'Myles', mode: 'Walking · campus', industry: 'Streets',
+      lat: 34.0689, lng: -118.4452, status: 'delivered', phase: 8, pct: 100,
+      cells: [['Campus N', 22000, 'delivered'], ['Campus S', 19400, 'delivered']] },
+    { id: 'sb', name: 'Salter Bros · Milton Park', customer: 'Salter Brothers',
+      pm: 'Jerram', mode: 'Indoor · Estate', industry: 'Estate',
+      lat: -33.4880, lng: 150.9300, status: 'delivered', phase: 8, pct: 100,
+      cells: [['Main House', 11200, 'delivered'], ['Outbuildings', 6400, 'delivered']] },
+  ];
+
+  const phaseNames = ['Pre-Capture Setup','Project Setup','Device Calibration','Capture & Upload',
+                       'Processing','—','GIS Editing','GIS QAQC','Delivery'];
+
+  const map = L.map('map', { zoomControl: true, attributionControl: false }).setView([37, -95], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+  function pinIcon(status) {
+    const cls = `pin ${status}`;
+    const html = `<div class="${cls}"></div>`;
+    return L.divIcon({ html, className: '', iconSize: [22, 22], iconAnchor: [11, 11] });
+  }
+
+  function renderPanel(p) {
+    if (!p) return;
+    const phasePills = phaseNames.map((nm, i) => {
+      if (nm === '—') return '';
+      let cls = '';
+      if (p.phase > i) cls = 'done';
+      else if (p.phase === i) cls = 'current';
+      return `<span class="phase-pill ${cls}" title="Phase ${i === 4 && p.phase > 4 ? '4b' : (i === 5 ? 4.5 : i)} · ${nm}">${i === 4 ? '4' : (i === 5 ? '4b' : i)}</span>`;
+    }).join('');
+    const phasePillsFixed = ['0','1','2','3','4','4b','6','7','8'].map((label, idx) => {
+      const num = idx === 5 ? 4.5 : (idx >= 6 ? idx : idx);
+      let cls = '';
+      if (p.phase > idx) cls = 'done';
+      else if (p.phase === idx) cls = 'current';
+      return `<span class="phase-pill ${cls}" title="Phase ${label}">${label}</span>`;
+    }).join('');
+
+    const pillClass = p.status === 'active' ? 'active' :
+                      p.status === 'blocked' ? 'blocked' : 'delivered';
+    const pillText  = p.status === 'active' ? `⏳ Phase ${p.phase} · ${p.pct}%` :
+                      p.status === 'blocked' ? `🛑 Blocked · ${p.pct}%` :
+                      `✅ Delivered`;
+
+    const cellRows = p.cells.length ? p.cells.map(c =>
+      `<div class="cell-row">
+        <span class="name">${c[0]}</span>
+        <span class="shots">${typeof c[1] === 'number' ? c[1].toLocaleString() : c[1]} shots</span>
+        <span class="status">${c[2] === 'done' || c[2] === 'delivered' ? '✓' : '⏳'}</span>
+      </div>`).join('') : '<div style="color:var(--text-sec); font-size: 12px;">No cells yet — capture not yet started.</div>';
+
+    document.getElementById('card').innerHTML = `
+      <div class="name">${p.name}</div>
+      <div class="customer">${p.customer}</div>
+      <div><span class="pill ${pillClass}">${pillText}</span></div>
+
+      <div class="phase-row" style="margin-top: 14px;">${phasePillsFixed}</div>
+
+      <div class="meta-row"><span class="lbl">PM</span><span>${p.pm}</span></div>
+      <div class="meta-row"><span class="lbl">Capture</span><span>${p.mode}</span></div>
+      <div class="meta-row"><span class="lbl">Industry</span><span>${p.industry}</span></div>
+      <div class="meta-row"><span class="lbl">Location</span><span>${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}</span></div>
+
+      <h2 style="margin-top: 22px;">Cells</h2>
+      <div class="cell-list">${cellRows}</div>
+
+      <div class="cta-row">
+        <button>View activity</button>
+        <button class="primary" onclick="window.location='/?version=116'">Open project →</button>
+      </div>
+    `;
+  }
+
+  projects.forEach(p => {
+    const marker = L.marker([p.lat, p.lng], { icon: pinIcon(p.status), title: p.name }).addTo(map);
+    marker.on('click', () => renderPanel(p));
+    marker.bindTooltip(p.name, { offset: [15, 0] });
+  });
+</script>
+
+</body>
+</html>

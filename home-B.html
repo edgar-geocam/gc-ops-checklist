@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCam · Command Center (Spike B)</title>
+<style>
+  :root {
+    --navy: #042F50; --blue: #4A90D9; --white: #fff;
+    --g50:#F7F8FA; --g100:#ECEFF3; --g200:#DDE2E8; --g300:#C1C8D2;
+    --g400:#8C95A2; --g500:#6B7280; --g700:#374151; --g900:#0F172A;
+    --accent: var(--blue); --bg: var(--g50); --surface: var(--white);
+    --text: var(--g900); --text-sec: var(--g500); --border: var(--g200);
+    --success: #047857; --success-bg: #D1FAE5;
+    --warn: #B45309; --warn-bg: #FEF3C7;
+    --error: #B91C1C; --error-bg: #FEE2E2;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-accent: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height: 100%; }
+  body { font-family: var(--font-body); font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text); }
+  button { font: inherit; cursor: pointer; }
+
+  /* --- top bar --- */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 24px;
+  }
+  .brand { font-family: var(--font-accent); font-weight: 700; color: var(--navy); font-size: 15px; }
+  .brand .dot { color: var(--accent); }
+  .page-name { font-weight: 600; color: var(--text); font-size: 14px; }
+  .top-spacer { flex: 1; }
+  .top-search { background: var(--g50); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: inherit; width: 260px; }
+  .top-cta { background: var(--accent); color: white; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
+  .top-cta:hover { background: #5BA3E8; }
+
+  /* --- filter bar --- */
+  .filterbar {
+    display: flex; gap: 8px; align-items: center;
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 8px 24px; font-size: 12px; color: var(--text-sec);
+  }
+  .filterbar .lbl { font-weight: 600; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: var(--g100); color: var(--text); cursor: pointer; border: 1px solid transparent;
+  }
+  .chip:hover { background: var(--g200); }
+  .chip.active { background: rgba(74,144,217,0.12); color: var(--accent); border-color: rgba(74,144,217,0.3); }
+  .chip .x { opacity: .55; }
+
+  /* --- view toggle --- */
+  .view-toggle { display: flex; background: var(--g100); border-radius: 6px; padding: 2px; margin-left: auto; }
+  .view-toggle button {
+    background: none; border: 0; padding: 4px 10px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; color: var(--text-sec);
+  }
+  .view-toggle button.active { background: var(--white); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+  /* --- board layout --- */
+  .board {
+    display: grid; grid-template-columns: 240px repeat(3, 1fr);
+    gap: 14px; padding: 16px 24px 24px 24px;
+    height: calc(100vh - 49px - 41px); min-height: 0;
+  }
+  .col {
+    background: var(--white); border: 1px solid var(--border); border-radius: 8px;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .col-h {
+    display: flex; align-items: center; gap: 6px;
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--text-sec);
+  }
+  .col-h .count { background: var(--g100); color: var(--text-sec); padding: 2px 7px; border-radius: 10px; font-size: 10px; }
+  .col-h .spacer { flex: 1; }
+  .col-h .add { background: none; border: 0; color: var(--text-sec); cursor: pointer; padding: 0 6px; font-size: 14px; border-radius: 4px; }
+  .col-h .add:hover { background: var(--g100); color: var(--text); }
+  .col-body { padding: 8px; overflow-y: auto; flex: 1; min-height: 0; }
+
+  /* --- cards --- */
+  .card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+    transition: border-color 0.12s, box-shadow 0.12s, transform 0.08s;
+  }
+  .card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(74,144,217,0.12); }
+  .card:active { transform: scale(0.99); }
+  .card .name { font-weight: 600; font-size: 13.5px; line-height: 1.25; }
+  .card .row1 { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; color: var(--text-sec); }
+  .card .phase {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 7px; border-radius: 4px; font-weight: 600; font-size: 10.5px;
+    background: rgba(74,144,217,0.12); color: var(--accent);
+  }
+  .card.blocked .phase { background: var(--error-bg); color: var(--error); }
+  .card.delivered .phase { background: var(--success-bg); color: var(--success); }
+  .card .progress-bar { height: 3px; background: var(--g100); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .card .progress-bar > div { height: 100%; background: var(--accent); }
+  .card.blocked .progress-bar > div { background: var(--error); }
+  .card.delivered .progress-bar > div { background: var(--success); width: 100% !important; }
+  .card .row2 { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; color: var(--text-sec); }
+  .card .avatar {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--g100); color: var(--g700);
+    font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .card .industry {
+    margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    background: var(--g50); border: 1px solid var(--border); color: var(--text-sec);
+  }
+  .card.hardstop::before {
+    content: "🛑"; position: absolute; right: 8px; top: 6px; font-size: 13px;
+  }
+  .card { position: relative; }
+
+  /* --- template card --- */
+  .tpl-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+  }
+  .tpl-card:hover { border-color: var(--accent); }
+  .tpl-card .star { color: #FBC02D; margin-right: 4px; }
+  .tpl-card .name { font-weight: 600; font-size: 13px; }
+  .tpl-card .meta { font-size: 10.5px; color: var(--text-sec); margin-top: 3px; }
+
+  /* --- new project flash --- */
+  .add-tpl {
+    background: rgba(74,144,217,0.06); border: 1px dashed rgba(74,144,217,0.4);
+    color: var(--accent); border-radius: 6px;
+    padding: 10px 12px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .add-tpl:hover { background: rgba(74,144,217,0.12); }
+
+  .footer-note {
+    position: fixed; bottom: 12px; right: 18px;
+    padding: 8px 12px; background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-sec); font-size: 11px; line-height: 1.4; max-width: 380px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .footer-note strong { color: var(--text); }
+  .footer-note a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">GeoCam<span class="dot">.</span></div>
+  <span class="page-name">Command Center</span>
+  <div class="top-spacer"></div>
+  <input class="top-search" placeholder="Search projects, customers, templates…">
+  <button class="top-cta">+ New ▾</button>
+</div>
+
+<div class="filterbar">
+  <span class="lbl">Filters:</span>
+  <span class="chip active">All projects <span class="x">×</span></span>
+  <span class="chip">Industry: Streets</span>
+  <span class="chip">Industry: Indoor</span>
+  <span class="chip">Owner: Edgar</span>
+  <span class="chip">Customer: Motorola</span>
+  <span class="chip">Phase: Capture</span>
+  <span class="chip">Age &gt; 7d</span>
+  <span style="color: var(--text-sec); margin-left:4px;">+ Add filter</span>
+
+  <div class="view-toggle">
+    <button class="active">Board</button>
+    <button>List</button>
+    <button>Map</button>
+  </div>
+</div>
+
+<div class="board">
+
+  <!-- TEMPLATES rail -->
+  <div class="col">
+    <div class="col-h"><span>📚 Templates</span> <span class="count">5</span><span class="spacer"></span><button class="add" title="New template">+</button></div>
+    <div class="col-body">
+      <div class="tpl-card" onclick="window.location='/?version=116'">
+        <div class="name"><span class="star">★</span>Driving City</div>
+        <div class="meta">v3 · used 12× · last 4d ago</div>
+      </div>
+      <div class="tpl-card" onclick="window.location='/?version=116'">
+        <div class="name"><span class="star">★</span>Walking Indoor</div>
+        <div class="meta">v2 · used 8× · last 2d ago</div>
+      </div>
+      <div class="tpl-card" onclick="window.location='/?version=116'">
+        <div class="name"><span class="star">★</span>Substation</div>
+        <div class="meta">v1 · used 3× · last 14d ago</div>
+      </div>
+      <div class="tpl-card" onclick="window.location='/?version=116'">
+        <div class="name"><span class="star">★</span>UAS Grid</div>
+        <div class="meta">v2 · used 5× · last 9d ago</div>
+      </div>
+      <div class="tpl-card" onclick="window.location='/?version=116'">
+        <div class="name"><span class="star">★</span>Boat</div>
+        <div class="meta">v1 · used 1×</div>
+      </div>
+      <div class="add-tpl">+ New template</div>
+    </div>
+  </div>
+
+  <!-- ACTIVE -->
+  <div class="col">
+    <div class="col-h"><span style="color: var(--warn);">⏳ Active</span> <span class="count">4</span><span class="spacer"></span><button class="add">+</button></div>
+    <div class="col-body">
+      <div class="card" onclick="window.location='/?version=116'">
+        <div class="name">Manhattan Beach Streets</div>
+        <div class="row1"><span class="phase">P3 · Capture</span><span>· 47%</span></div>
+        <div class="progress-bar"><div style="width:47%"></div></div>
+        <div class="row2">
+          <span class="avatar" title="Edgar" style="background:#FBC02D">ED</span>
+          <span>Edgar</span>
+          <span class="industry">Streets</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location='/?version=116'">
+        <div class="name">Empirical Foods · South Sioux</div>
+        <div class="row1"><span class="phase">P4b · Accuracy</span><span>· 81%</span></div>
+        <div class="progress-bar"><div style="width:81%"></div></div>
+        <div class="row2">
+          <span class="avatar" title="Linus" style="background:#7E57C2;color:#fff">LI</span>
+          <span>Linus</span>
+          <span class="industry">Indoor</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location='/?version=116'">
+        <div class="name">Motorola VA Hospital</div>
+        <div class="row1"><span class="phase">P1 · Setup</span><span>· 22%</span></div>
+        <div class="progress-bar"><div style="width:22%"></div></div>
+        <div class="row2">
+          <span class="avatar" title="Jerram" style="background:#43A047;color:#fff">JE</span>
+          <span>Jerram</span>
+          <span class="industry">DAS</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location='/?version=116'">
+        <div class="name">Chicago Urban</div>
+        <div class="row1"><span class="phase">P0 · Pre-Capture</span><span>· 5%</span></div>
+        <div class="progress-bar"><div style="width:5%"></div></div>
+        <div class="row2">
+          <span class="avatar" title="Myles">MY</span>
+          <span>Myles</span>
+          <span class="industry">Streets</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCKED -->
+  <div class="col">
+    <div class="col-h"><span style="color: var(--error);">🛑 Blocked</span> <span class="count">1</span></div>
+    <div class="col-body">
+      <div class="card blocked hardstop" onclick="window.location='/?version=116'">
+        <div class="name">SOCOM POC</div>
+        <div class="row1"><span class="phase">P3 · Reg QAQC</span><span>· 3 days</span></div>
+        <div class="progress-bar"><div style="width:60%"></div></div>
+        <div class="row2">
+          <span class="avatar" title="Edgar" style="background:#FBC02D">ED</span>
+          <span>Edgar</span>
+          <span class="industry">Gov</span>
+        </div>
+      </div>
+      <div style="padding: 16px 8px; color: var(--text-sec); font-size: 11px; text-align: center; line-height: 1.4;">
+        Hard stops &amp; stalled projects appear here.<br>
+        Click for resolution options.
+      </div>
+    </div>
+  </div>
+
+  <!-- DELIVERED -->
+  <div class="col">
+    <div class="col-h"><span style="color: var(--success);">✅ Delivered</span> <span class="count">2</span></div>
+    <div class="col-body">
+      <div class="card delivered" onclick="window.location='/?version=116'">
+        <div class="name">UCLA Sidewalk Mapping</div>
+        <div class="row1"><span class="phase">Delivered</span><span>· 2026-04-12</span></div>
+        <div class="progress-bar"><div></div></div>
+        <div class="row2">
+          <span class="avatar" title="Myles">MY</span>
+          <span>Myles</span>
+          <span class="industry">Streets</span>
+        </div>
+      </div>
+      <div class="card delivered" onclick="window.location='/?version=116'">
+        <div class="name">Salter Bros · Milton Park</div>
+        <div class="row1"><span class="phase">Delivered</span><span>· 2026-03-28</span></div>
+        <div class="progress-bar"><div></div></div>
+        <div class="row2">
+          <span class="avatar" title="Jerram" style="background:#43A047;color:#fff">JE</span>
+          <span>Jerram</span>
+          <span class="industry">Estate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-note">
+  <strong>Spike B — Command Center.</strong> 4-column board: Templates · Active · Blocked · Delivered. Click any card to drop into today's modeler. <a href="spikes.html">← spikes</a> · <a href="/">modeler</a>
+</div>
+
+</body>
+</html>

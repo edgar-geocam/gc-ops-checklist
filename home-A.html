@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCam · Project Page (Spike A)</title>
+<style>
+  :root {
+    --navy: #042F50; --blue: #4A90D9; --white: #fff;
+    --g50:#F7F8FA; --g100:#ECEFF3; --g200:#DDE2E8; --g300:#C1C8D2;
+    --g400:#8C95A2; --g500:#6B7280; --g700:#374151; --g900:#0F172A;
+    --accent: var(--blue); --bg: var(--g50); --surface: var(--white);
+    --text: var(--g900); --text-sec: var(--g500); --border: var(--g200);
+    --success: #047857; --success-bg: #D1FAE5;
+    --warn: #B45309; --warn-bg: #FEF3C7;
+    --error: #B91C1C; --error-bg: #FEE2E2;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-accent: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+    background: var(--bg); color: var(--text);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; cursor: pointer; }
+
+  /* --- top bar --- */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 24px;
+  }
+  .brand { font-family: var(--font-accent); font-weight: 700; color: var(--navy); font-size: 15px; }
+  .brand .dot { color: var(--accent); }
+  .crumb { color: var(--text-sec); font-size: 13px; }
+  .crumb a { color: var(--text-sec); }
+  .crumb .sep { margin: 0 8px; color: var(--g300); }
+  .top-spacer { flex: 1; }
+  .top-search {
+    background: var(--g50); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; font: inherit; width: 260px; color: var(--text);
+  }
+  .top-cta {
+    background: var(--accent); color: white; border: 0;
+    border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px;
+  }
+  .top-cta:hover { background: #5BA3E8; }
+
+  /* --- layout --- */
+  .shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 49px); }
+
+  .sidebar {
+    background: var(--white); border-right: 1px solid var(--border);
+    padding: 18px 0; overflow-y: auto;
+  }
+  .side-section { padding: 0 16px 14px 16px; }
+  .side-h {
+    font-size: 11px; font-weight: 700; color: var(--text-sec);
+    text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px 4px;
+  }
+  .side-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    border-radius: 5px; font-size: 13px; color: var(--text); cursor: pointer;
+  }
+  .side-item:hover { background: var(--g50); }
+  .side-item.active { background: rgba(74,144,217,0.12); color: var(--accent); font-weight: 600; }
+  .side-item .icon { width: 16px; text-align: center; flex: 0 0 16px; opacity: .85; }
+  .side-item .badge {
+    margin-left: auto; font-size: 11px; background: var(--g100); color: var(--text-sec);
+    border-radius: 10px; padding: 1px 7px; font-weight: 600;
+  }
+  .side-item.active .badge { background: rgba(74,144,217,0.2); color: var(--accent); }
+
+  /* --- main --- */
+  .main { padding: 26px 40px 80px 40px; max-width: 920px; }
+
+  .page-head { margin-bottom: 24px; }
+  .page-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-sec); margin-bottom: 8px; }
+  .page-meta .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px;
+  }
+  .pill.active   { background: var(--warn-bg);    color: var(--warn); }
+  .pill.success  { background: var(--success-bg); color: var(--success); }
+  .pill.block    { background: var(--error-bg);   color: var(--error); }
+  .page-title {
+    font-family: var(--font-accent); font-size: 30px; font-weight: 700;
+    line-height: 1.15; color: var(--g900); margin: 0;
+  }
+  .page-sub { color: var(--text-sec); font-size: 14px; margin-top: 8px; }
+
+  .tabbar {
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+    margin-top: 22px; margin-bottom: 26px;
+  }
+  .tabbar button {
+    background: none; border: 0; padding: 9px 14px;
+    color: var(--text-sec); font-size: 13px; font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabbar button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tabbar button:hover:not(.active) { color: var(--text); }
+
+  h2.sec {
+    font-family: var(--font-accent); font-size: 18px; font-weight: 700;
+    margin: 28px 0 10px 0; color: var(--g900);
+  }
+
+  /* --- workflow block --- */
+  .block {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .block .block-h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-sec); margin-bottom: 10px; }
+  .block .block-h .lbl { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+  .block .block-h .spacer { flex: 1; }
+  .block .block-h .mini-cta { font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; }
+  .block .block-h .mini-cta:hover { text-decoration: underline; }
+
+  .phase-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .phase-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    background: var(--g50); border: 1px solid var(--border); color: var(--text-sec);
+  }
+  .phase-pill.done { background: var(--success-bg); color: var(--success); border-color: rgba(4,120,87,0.2); }
+  .phase-pill.current { background: rgba(74,144,217,0.12); color: var(--accent); border-color: rgba(74,144,217,0.25); }
+  .phase-pill .num { background: var(--white); border-radius: 3px; padding: 0 5px; font-size: 11px; }
+
+  /* --- tasks --- */
+  .task {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 0;
+    border-top: 1px solid var(--border); font-size: 14px;
+  }
+  .task:first-of-type { border-top: 0; }
+  .task input[type=checkbox] { margin-top: 3px; }
+  .task .who { color: var(--text-sec); font-size: 12px; }
+  .task .meta { margin-left: auto; font-size: 11px; color: var(--text-sec); display: flex; gap: 6px; align-items: center; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    background: var(--g100); color: var(--text-sec);
+  }
+  .tag.assignee { background: rgba(74,144,217,0.12); color: var(--accent); }
+  .tag.hardstop { background: var(--error-bg); color: var(--error); }
+
+  /* --- activity --- */
+  .activity-row {
+    display: flex; gap: 12px; align-items: flex-start; padding: 10px 0;
+    border-top: 1px solid var(--border); font-size: 13px;
+  }
+  .activity-row:first-of-type { border-top: 0; }
+  .activity-row .ic { font-size: 18px; flex: 0 0 22px; }
+  .activity-row .who { font-weight: 600; }
+  .activity-row .when { color: var(--text-sec); font-size: 12px; }
+
+  /* --- cells grid --- */
+  .cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .cell-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; font-size: 13px;
+  }
+  .cell-card .name { font-weight: 600; }
+  .cell-card .meta { color: var(--text-sec); font-size: 11px; margin-top: 4px; }
+  .cell-card .bar { height: 4px; background: var(--g100); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .cell-card .bar > div { height: 100%; background: var(--accent); }
+  .cell-card.done .bar > div { background: var(--success); }
+
+  /* --- people row --- */
+  .people { display: flex; gap: 6px; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--g100);
+    border: 2px solid var(--white); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--g700);
+  }
+
+  /* --- bottom CTA --- */
+  .bottom-cta {
+    margin-top: 36px; padding: 18px 20px; background: var(--white);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .bottom-cta .label { flex: 1; }
+  .bottom-cta .label .h { font-weight: 600; font-size: 14px; }
+  .bottom-cta .label .s { color: var(--text-sec); font-size: 12px; margin-top: 2px; }
+  .bottom-cta button {
+    background: var(--accent); color: white; border: 0;
+    border-radius: 6px; padding: 9px 16px; font-weight: 600; font-size: 13px;
+  }
+  .bottom-cta button:hover { background: #5BA3E8; }
+
+  .footer-note {
+    margin-top: 40px; padding: 10px 14px; background: rgba(74,144,217,0.05);
+    border: 1px dashed rgba(74,144,217,0.4); border-radius: 6px;
+    color: var(--text-sec); font-size: 12px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">GeoCam<span class="dot">.</span></div>
+  <div class="crumb">
+    <a href="spikes.html">Projects</a>
+    <span class="sep">›</span>
+    <span>Manhattan Beach Streets</span>
+  </div>
+  <div class="top-spacer"></div>
+  <input class="top-search" placeholder="Search projects, customers, captures…">
+  <button class="top-cta">+ New Project</button>
+</div>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="side-section">
+      <div class="side-h">Active (4)</div>
+      <div class="side-item active"><span class="icon">📋</span><span>Manhattan Beach</span><span class="badge">47%</span></div>
+      <div class="side-item"><span class="icon">📋</span><span>Empirical Foods</span><span class="badge">81%</span></div>
+      <div class="side-item"><span class="icon">📋</span><span>Motorola VA</span><span class="badge">22%</span></div>
+      <div class="side-item"><span class="icon">📋</span><span>Chicago Urban</span><span class="badge">5%</span></div>
+    </div>
+    <div class="side-section">
+      <div class="side-h">Blocked (1)</div>
+      <div class="side-item"><span class="icon">🛑</span><span>SOCOM POC</span><span class="badge">!</span></div>
+    </div>
+    <div class="side-section">
+      <div class="side-h">Delivered (2)</div>
+      <div class="side-item"><span class="icon">✅</span><span>UCLA Sidewalks</span></div>
+      <div class="side-item"><span class="icon">✅</span><span>Salter Bros · Milton Park</span></div>
+    </div>
+    <div class="side-section">
+      <div class="side-h">Templates (5)</div>
+      <div class="side-item"><span class="icon">★</span><span>Driving City</span></div>
+      <div class="side-item"><span class="icon">★</span><span>Walking Indoor</span></div>
+      <div class="side-item"><span class="icon">★</span><span>Substation</span></div>
+      <div class="side-item"><span class="icon">★</span><span>UAS Grid</span></div>
+      <div class="side-item"><span class="icon">★</span><span>Boat</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="page-meta">
+        <span class="pill active">⏳ Capture</span>
+        <span>·</span>
+        <span>Customer · City of Manhattan Beach</span>
+        <span>·</span>
+        <span>PM · Myles</span>
+        <span>·</span>
+        <span>📅 Q2 2026</span>
+      </div>
+      <h1 class="page-title">Manhattan Beach Streets</h1>
+      <div class="page-sub">Driving capture of all surface streets in Manhattan Beach. Bid scope: ~62 miles. Target accuracy 10 cm. 3 collection cells, ~2000 shots each.</div>
+    </div>
+
+    <div class="tabbar">
+      <button class="active">📄 Doc</button>
+      <button>🗺 Map</button>
+      <button>📊 Health</button>
+      <button>👥 Team</button>
+      <button>📎 Files</button>
+      <button>⚙️ Settings</button>
+    </div>
+
+    <h2 class="sec">Workflow</h2>
+    <div class="block">
+      <div class="block-h">
+        <span class="lbl">9-Phase Project · 47% complete</span>
+        <span class="spacer"></span>
+        <span class="mini-cta" onclick="window.location='/?version=116'">Open in modeler →</span>
+      </div>
+      <div class="phase-row">
+        <span class="phase-pill done"><span class="num">0</span>Pre-Capture Setup ✓</span>
+        <span class="phase-pill done"><span class="num">1</span>Project Setup ✓</span>
+        <span class="phase-pill done"><span class="num">2</span>Device Calibration ✓</span>
+        <span class="phase-pill current"><span class="num">3</span>Capture & Upload</span>
+        <span class="phase-pill"><span class="num">4</span>Processing</span>
+        <span class="phase-pill"><span class="num">4b</span>Accuracy</span>
+        <span class="phase-pill"><span class="num">6</span>GIS Editing</span>
+        <span class="phase-pill"><span class="num">7</span>GIS QAQC</span>
+        <span class="phase-pill"><span class="num">8</span>Delivery</span>
+      </div>
+    </div>
+
+    <h2 class="sec">My Open Tasks <span style="font-weight:500; color: var(--text-sec); font-size: 14px;">· 4</span></h2>
+    <div class="block">
+      <div class="task">
+        <input type="checkbox">
+        <div>
+          <div>🔍 Registration QAQC <span class="tag hardstop">🛑 hard stop</span></div>
+          <div class="who">Cell B uploads · daily 5pm cadence</div>
+        </div>
+        <div class="meta"><span class="tag assignee">Edgar</span><span>1h ago</span></div>
+      </div>
+      <div class="task">
+        <input type="checkbox">
+        <div>
+          <div>🛰 GPS PP QAQC</div>
+          <div class="who">Cell A · raw rinex available</div>
+        </div>
+        <div class="meta"><span class="tag assignee">Linus</span><span>3h ago</span></div>
+      </div>
+      <div class="task">
+        <input type="checkbox">
+        <div>
+          <div>🎯 SFM QAQC via Selkies</div>
+          <div class="who">Cell A · processing complete</div>
+        </div>
+        <div class="meta"><span class="tag assignee">Myles</span><span>5h ago</span></div>
+      </div>
+      <div class="task">
+        <input type="checkbox">
+        <div>
+          <div>📞 Confirm parking permits with city contact</div>
+          <div class="who">For tomorrow's Cell C capture</div>
+        </div>
+        <div class="meta"><span>Today</span></div>
+      </div>
+    </div>
+
+    <h2 class="sec">Recent Activity</h2>
+    <div class="block">
+      <div class="activity-row">
+        <div class="ic">🛰</div>
+        <div style="flex:1;">
+          <div><span class="who">Phil (Operator)</span> ran <strong>Walking — Larger</strong> on Cell B</div>
+          <div class="when">12 minutes ago · 1,932 shots · ✓ uploaded</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="ic">📞</div>
+        <div style="flex:1;">
+          <div><span class="who">Edgar</span> called <strong>City Parking Office</strong></div>
+          <div class="when">1 hour ago · 7 min · outcome: success · "confirmed Cell C permits for Tue 9am"</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="ic">📦</div>
+        <div style="flex:1;">
+          <div><span class="who">Edgar</span> ran <strong>Registration QAQC</strong> on Cell B</div>
+          <div class="when">2 hours ago · ✓ 100% registered · 0 orphans</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="ic">📍</div>
+        <div style="flex:1;">
+          <div><span class="who">Phil</span> placed 4 QR markers in Cell C</div>
+          <div class="when">Yesterday · evidence: 4 photos · #QR_MB_C_1 through 4</div>
+        </div>
+      </div>
+      <div class="activity-row">
+        <div class="ic">🚐</div>
+        <div style="flex:1;">
+          <div><span class="who">Phil</span> mobilized to Cell C</div>
+          <div class="when">Yesterday · 8:14am · vehicle: MK7 rig</div>
+        </div>
+      </div>
+      <a href="#" style="display:inline-block; margin-top: 8px; font-size: 12px;">Show all activity →</a>
+    </div>
+
+    <h2 class="sec">Cells</h2>
+    <div class="block">
+      <div class="cells">
+        <div class="cell-card done">
+          <div class="name">Cell A</div>
+          <div class="meta">14,231 shots · ✓ delivered</div>
+          <div class="bar"><div style="width:100%"></div></div>
+        </div>
+        <div class="cell-card">
+          <div class="name">Cell B</div>
+          <div class="meta">9,820 / 12,000 shots · capturing</div>
+          <div class="bar"><div style="width:82%"></div></div>
+        </div>
+        <div class="cell-card">
+          <div class="name">Cell C</div>
+          <div class="meta">0 / 11,000 shots · planned Tue</div>
+          <div class="bar"><div style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec">Team</h2>
+    <div class="block">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div class="people">
+          <div class="avatar" title="Myles · PM">MY</div>
+          <div class="avatar" title="Edgar · Office QAQC" style="background:#FBC02D">ED</div>
+          <div class="avatar" title="Linus · GPS PP" style="background:#7E57C2;color:#fff">LI</div>
+          <div class="avatar" title="Phil · Operator" style="background:#1976D2;color:#fff">PH</div>
+          <div class="avatar" title="Jerram · GIS" style="background:#43A047;color:#fff">JE</div>
+        </div>
+        <div style="color:var(--text-sec); font-size: 13px;">5 team members assigned · 1 customer contact</div>
+      </div>
+    </div>
+
+    <div class="bottom-cta">
+      <div class="label">
+        <div class="h">Edit the workflow</div>
+        <div class="s">Open this project in the BPMN modeler with the GeoCam palette to drop new phases, step groups, and steps.</div>
+      </div>
+      <button onclick="window.location='/?version=116'">Open modeler →</button>
+    </div>
+
+    <div class="footer-note">
+      <strong>Spike A — Project Page (Notion-style)</strong> · Every project is a rich document containing the canvas, checklist, actions, and cells. Templates are unfilled-in versions of this page. Best for customer-facing handoff and narrative records. <a href="spikes.html">← Back to spikes</a> · <a href="/">Modeler</a>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

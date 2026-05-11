@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCam · UX Spikes</title>
+<style>
+  :root {
+    --navy: #042F50; --blue: #4A90D9; --white: #fff;
+    --g50:#F7F8FA; --g100:#ECEFF3; --g200:#DDE2E8; --g300:#C1C8D2;
+    --g500:#6B7280; --g700:#374151; --g900:#0F172A;
+    --accent: var(--blue); --bg: var(--g50);
+    --text: var(--g900); --text-sec: var(--g500); --border: var(--g200);
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body); font-size: 14px; line-height: 1.55;
+    background: linear-gradient(180deg, var(--g50) 0%, #EAF2FB 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 60px 32px 80px 32px; }
+
+  .brand {
+    font-family: var(--font-body); font-weight: 800; color: var(--navy);
+    font-size: 18px; margin-bottom: 6px; letter-spacing: -0.01em;
+  }
+  .brand .dot { color: var(--accent); }
+  h1 {
+    font-size: 42px; font-weight: 800; letter-spacing: -0.025em;
+    margin: 0 0 12px 0; color: var(--g900); line-height: 1.05;
+  }
+  .lede {
+    font-size: 17px; color: var(--text-sec); max-width: 760px; line-height: 1.55;
+  }
+  .lede strong { color: var(--g900); font-weight: 600; }
+
+  .spikes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 56px; }
+
+  .spike {
+    background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 22px 22px 22px; display: flex; flex-direction: column;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    cursor: pointer; text-decoration: none; color: var(--text);
+  }
+  .spike:hover {
+    transform: translateY(-3px); border-color: var(--accent);
+    box-shadow: 0 14px 36px rgba(74,144,217,0.18);
+    text-decoration: none;
+  }
+  .spike .letter {
+    font-family: var(--font-body); font-size: 60px; font-weight: 900;
+    color: var(--accent); line-height: 1; letter-spacing: -0.03em; margin-bottom: 4px;
+  }
+  .spike .h {
+    font-weight: 700; font-size: 19px; margin-bottom: 6px; color: var(--g900);
+    letter-spacing: -0.01em;
+  }
+  .spike .sub {
+    color: var(--text-sec); font-size: 13.5px; margin-bottom: 14px; line-height: 1.45;
+  }
+  .spike .meta {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  }
+  .spike .tag {
+    font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--g100); color: var(--text-sec);
+  }
+  .spike .tag.best   { background: rgba(4,120,87,0.12); color: #047857; }
+  .spike .tag.wow    { background: rgba(180,83,9,0.12); color: #B45309; }
+
+  .spike ul {
+    list-style: none; padding: 0; margin: 0 0 16px 0;
+    font-size: 13px; color: var(--g700); line-height: 1.55;
+  }
+  .spike ul li { padding: 3px 0; }
+  .spike ul li::before { content: "▸ "; color: var(--accent); font-weight: 700; }
+
+  .spike .cta {
+    margin-top: auto;
+    background: var(--accent); color: white; border-radius: 7px;
+    padding: 9px 14px; font-weight: 600; font-size: 13px; text-align: center;
+    border: 0;
+  }
+  .spike.rec { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(74,144,217,0.08); }
+  .spike.rec .ribbon {
+    position: absolute; top: -10px; right: 16px;
+    background: var(--accent); color: white;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  }
+  .spike { position: relative; }
+
+  .footer {
+    margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+    color: var(--text-sec); font-size: 13px;
+  }
+  .footer .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+  .footer code {
+    background: var(--g100); padding: 1px 7px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  }
+
+  .preamble {
+    background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 22px; margin: 24px 0 0 0; font-size: 14px; color: var(--text);
+  }
+  .preamble p { margin: 0 0 8px 0; }
+  .preamble p:last-child { margin-bottom: 0; }
+  .preamble strong { color: var(--g900); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="brand">GeoCam<span class="dot">.</span></div>
+  <h1>Pick a UX direction.</h1>
+  <p class="lede">
+    Three sketches for the system around <strong>creating projects</strong>, <strong>saving templates</strong>,
+    and <strong>managing reality-capture work at scale</strong>. Each reuses everything we've already built
+    (the 9-phase BPMN, action log, palette, mobile checklist) — what changes is the <em>home shell</em>
+    on top.
+  </p>
+
+  <div class="preamble">
+    <p><strong>Note from Claude</strong> — built these while you slept. Click around, see what feels right. My recommendation is <strong>B (Command Center)</strong> as v1 with A layered on top later, but the strongest signal is what your gut says when you actually use each one.</p>
+    <p>The plan file at <code>C:\Users\myles\.claude\plans\approsch-1-floating-pond.md</code> goes deeper on each, including build cost (~2-6 weeks per variant). All three live on branch <code>ux/spikes</code>.</p>
+  </div>
+
+  <div class="spikes">
+
+    <a class="spike" href="home-A.html">
+      <div class="letter">A</div>
+      <div class="h">Project Page</div>
+      <div class="sub">Notion-style document per project.</div>
+      <div class="meta">
+        <span class="tag">Narrative</span>
+        <span class="tag">Customer-shareable</span>
+      </div>
+      <ul>
+        <li>Each project = a rich doc</li>
+        <li>Embedded canvas + checklist + log</li>
+        <li>Templates are blank pages</li>
+        <li>Best for client handoff</li>
+      </ul>
+      <div class="cta">View Spike A →</div>
+    </a>
+
+    <a class="spike rec" href="home-B.html">
+      <div class="ribbon">Recommended</div>
+      <div class="letter">B</div>
+      <div class="h">Command Center</div>
+      <div class="sub">Linear-style portfolio board.</div>
+      <div class="meta">
+        <span class="tag best">Best for ops</span>
+        <span class="tag">Scales to N projects</span>
+      </div>
+      <ul>
+        <li>4-column board · all projects</li>
+        <li>Templates as first-class rail</li>
+        <li>Bulk ops + filters + saved views</li>
+        <li>Drill-in to today's modeler</li>
+      </ul>
+      <div class="cta">View Spike B →</div>
+    </a>
+
+    <a class="spike" href="home-C.html">
+      <div class="letter">C</div>
+      <div class="h">Reality Map</div>
+      <div class="sub">Geo-first: every project pinned on a world map.</div>
+      <div class="meta">
+        <span class="tag wow">Demo gold</span>
+        <span class="tag">Differentiated</span>
+      </div>
+      <ul>
+        <li>Pins for every project · click to inspect</li>
+        <li>Templates as drag-and-drop stamps</li>
+        <li>Plays to GeoCam's geographic DNA</li>
+        <li>Bigger build (~5–6 wk)</li>
+      </ul>
+      <div class="cta">View Spike C →</div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    <div class="row">
+      <a href="/">Modeler</a>
+      <a href="/m">Mobile checklist</a>
+      <span>·</span>
+      <span>Currently on branch <code>ux/spikes</code></span>
+      <span>·</span>
+      <span>Plan: <code>~/.claude/plans/approsch-1-floating-pond.md</code></span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
