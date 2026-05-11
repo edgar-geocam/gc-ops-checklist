@@ -32,12 +32,14 @@
   .brand { font-family: var(--font-body); font-weight: 700; color: var(--navy); font-size: 15px; }
   .brand .dot { color: var(--accent); }
   .page-name { font-weight: 600; color: var(--text); font-size: 14px; }
-  .view-tabs { display: flex; gap: 4px; margin-left: 14px; }
-  .view-tabs button {
-    background: none; border: 0; padding: 6px 12px; border-radius: 5px;
-    color: var(--text-sec); font-size: 13px; font-weight: 600;
+  .view-tabs { display: flex; gap: 2px; margin-left: 10px; }
+  .view-tabs .vt-tab {
+    background: none; border: 0; padding: 5px 11px; border-radius: 5px;
+    color: var(--text-sec); font-size: 12.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
   }
-  .view-tabs button.active { background: rgba(74,144,217,0.12); color: var(--accent); }
+  .view-tabs .vt-tab:hover { color: var(--text); background: var(--g50); }
+  .view-tabs .vt-tab.active { background: rgba(74,144,217,0.12); color: var(--accent); }
   .top-spacer { flex: 1; }
   .top-search { background: var(--g50); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: inherit; width: 280px; }
   .top-cta { background: var(--accent); color: white; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; font-size: 13px; }
@@ -153,11 +155,12 @@
 <div class="topbar">
   <div class="brand">GeoCam<span class="dot">.</span></div>
   <span class="page-name">Reality Map</span>
-  <div class="view-tabs">
-    <button class="active">🌍 Map</button>
-    <button onclick="window.location='home-B.html'">📋 Board</button>
-    <button onclick="window.location='home-A.html'">📄 Project</button>
-  </div>
+  <nav class="view-tabs" aria-label="View">
+    <a class="vt-tab" href="home-B.html">📋 Board</a>
+    <a class="vt-tab active" href="home-C.html">🌍 Map</a>
+    <a class="vt-tab" href="home-A.html">📄 Page</a>
+    <a class="vt-tab" href="home-D.html">✎ Designer</a>
+  </nav>
   <div class="top-spacer"></div>
   <input class="top-search" placeholder="Search by customer, city, or AOI…">
   <button class="top-cta">+ New Project</button>

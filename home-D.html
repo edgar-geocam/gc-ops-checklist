@@ -30,6 +30,14 @@
   }
   .brand { font-family: var(--font-body); font-weight: 700; color: var(--navy); font-size: 15px; }
   .brand .dot { color: var(--accent); }
+  .view-tabs { display: flex; gap: 2px; margin-left: 10px; }
+  .view-tabs .vt-tab {
+    background: none; border: 0; padding: 5px 11px; border-radius: 5px;
+    color: var(--text-sec); font-size: 12.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .view-tabs .vt-tab:hover { color: var(--text); background: var(--g50); }
+  .view-tabs .vt-tab.active { background: rgba(74,144,217,0.12); color: var(--accent); }
   .crumb { color: var(--text-sec); font-size: 13px; }
   .crumb a { color: var(--text-sec); }
   .crumb .sep { margin: 0 8px; color: var(--g300); }
@@ -341,6 +349,12 @@
 
 <div class="topbar">
   <div class="brand">GeoCam<span class="dot">.</span></div>
+  <nav class="view-tabs" aria-label="View">
+    <a class="vt-tab" href="home-B.html">📋 Board</a>
+    <a class="vt-tab" href="home-C.html">🌍 Map</a>
+    <a class="vt-tab" href="home-A.html">📄 Page</a>
+    <a class="vt-tab active" href="home-D.html">✎ Designer</a>
+  </nav>
   <div class="crumb">
     <a href="spikes.html">Spikes</a>
     <span class="sep">›</span>
